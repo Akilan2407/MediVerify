@@ -1,0 +1,95 @@
+from __future__ import annotations
+
+import logging
+from typing import Generator
+
+from fastapi import Request, Depends, HTTPException, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+from ledger.audit import AuditLogger
+from ledger.blockchain import BlockchainLedger
+from ledger.db import Database
+from ledger.verifier import BillVerifier
+from api.services.ledger_service import LedgerService
+from api.services.audit_service import AuditService
+from api.services.users_service import UsersService, decode_jwt
+from api.services.claims_service import ClaimsService
+
+logger = logging.getLogger(__name__)
+
+security = HTTPBearer()
+
+
+def get_db(request: Request) -> Database:
+    """Return the shared Database instance from app.state."""
+    return request.app.state.db
+
+
+def get_ledger(request: Request) -> BlockchainLedger:
+    """Return the shared BlockchainLedger from app.state."""
+    return request.app.state.ledger
+
+
+def get_verifier(request: Request) -> BillVerifier:
+    """Return the shared BillVerifier from app.state."""
+    return request.app.state.verifier
+
+
+def get_ledger_service(request: Request) -> LedgerService:
+    """Compose and return a LedgerService for this request."""
+    return LedgerService(
+        db=request.app.state.db,
+        ledger=request.app.state.ledger,
+        verifier=request.app.state.verifier,
+        audit_logger=request.app.state.audit_logger,
+    )
+
+
+def get_audit_logger(request: Request) -> AuditLogger:
+    """Return the shared AuditLogger from app.state."""
+    return request.app.state.audit_logger
+
+
+def get_audit_service(request: Request) -> AuditService:
+    """Compose and return an AuditService for this request."""
+    return AuditService(
+        db=request.app.state.db,
+        ledger=request.app.state.ledger,
+        audit_logger=request.app.state.audit_logger,
+    )
+
+
+def get_users_service(request: Request) -> UsersService:
+    """Compose and return a UsersService for this request."""
+    return UsersService(db=request.app.state.db)
+
+
+def get_claims_service(request: Request) -> ClaimsService:
+    """Compose and return a ClaimsService for this request."""
+    return ClaimsService(
+        db=request.app.state.db,
+        ledger=request.app.state.ledger,
+        audit_logger=request.app.state.audit_logger
+    )
+
+
+def get_current_user(
+    cred: HTTPAuthorizationCredentials = Depends(security),
+    db: Database = Depends(get_db)
+) -> dict:
+    """Validate bearer JWT token and return authenticated user details."""
+    payload = decode_jwt(cred.credentials)
+    if not payload or "user_id" not in payload:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid, expired, or malformed authentication credentials."
+        )
+        
+    user = db.fetch_user_by_id(payload["user_id"])
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authenticated user no longer exists in database."
+        )
+        
+    return user
