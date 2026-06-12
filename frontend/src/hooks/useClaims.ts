@@ -83,6 +83,13 @@ export function useUsers() {
   });
 }
 
+export function useHospitals() {
+  return useQuery({
+    queryKey: ['hospitals'],
+    queryFn: () => authService.getHospitals(),
+  });
+}
+
 export function useVerifyHospital() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -117,6 +124,17 @@ export function useLedgerOverview() {
 export function useDeepAudit() {
   return useMutation({
     mutationFn: () => ledgerService.runDeepAudit(),
+  });
+}
+
+export function useAddBillToLedger() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (bill: Record<string, unknown>) => ledgerService.addBillToLedger(bill),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ledger-overview'] });
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
   });
 }
 

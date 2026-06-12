@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Layers, CheckCircle, ShieldAlert, Clock, Plus, Inbox, MessageSquare } from 'lucide-react';
-import { useUserClaims, useUsers } from '../hooks/useClaims';
+import { useUserClaims, useHospitals } from '../hooks/useClaims';
 import { StatCard } from '../components/shared/StatCard';
 import { StatusBadge } from '../components/shared/StatusBadge';
 import { FraudScoreIndicator } from '../components/shared/FraudScoreIndicator';
@@ -17,8 +17,7 @@ interface PatientDashboardProps {
 
 export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser }) => {
   const { data: claims = [], isLoading, refetch } = useUserClaims();
-  const { data: users = [] } = useUsers();
-  const hospitals = users.filter(u => u.user_type === 'hospital');
+  const { data: hospitals = [] } = useHospitals();
 
   const [currentView, setCurrentView] = useState<'overview' | 'submit' | 'documents' | 'settings'>('overview');
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);

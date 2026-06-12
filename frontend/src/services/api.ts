@@ -1,8 +1,18 @@
 import axios from 'axios';
-import { User, Claim, PricingItem, HospitalPerformanceRow, AuditEvent } from '../types';
+import {
+  User,
+  Claim,
+  PricingItem,
+  HospitalPerformanceRow,
+  AuditEvent,
+  AddBillResponse,
+  LedgerAuditResponse,
+  LedgerVerifyResponse,
+  DeepAuditResponse,
+} from '../types';
 
-const API_URL = 'http://localhost:8000/api';
-const ROOT_URL = 'http://localhost:8000';
+const ROOT_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+const API_URL = `${ROOT_URL}/api`;
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -23,13 +33,15 @@ api.interceptors.request.use((config) => {
 });
 
 export const authService = {
-  async login(email: string, password: string): Promise<{ success: boolean; token: string; user_id: string; email: string; user_type: string }> {
+  async login(email: string, password: string): Promise<{ success: boolean; token: string; user_id: string; email: string; user_type: User['user_type']; full_name: string; is_verified: boolean }> {
     const res = await api.post('/auth/login', { email, password });
     localStorage.setItem('token', res.data.token);
     localStorage.setItem('user', JSON.stringify({
       user_id: res.data.user_id,
       email: res.data.email,
       user_type: res.data.user_type,
+      full_name: res.data.full_name,
+      is_verified: res.data.is_verified,
     }));
     return res.data;
   },
@@ -41,6 +53,8 @@ export const authService = {
       user_id: res.data.user_id,
       email: res.data.email,
       user_type: res.data.user_type,
+      full_name: res.data.full_name,
+      is_verified: res.data.is_verified,
     }));
     return res.data;
   },
@@ -62,6 +76,11 @@ export const authService = {
 
   async getAllUsers(): Promise<User[]> {
     const res = await api.get('/users');
+    return res.data;
+  },
+
+  async getHospitals(): Promise<User[]> {
+    const res = await api.get('/hospitals');
     return res.data;
   },
 
@@ -119,14 +138,19 @@ export const claimsService = {
 };
 
 export const ledgerService = {
+  async addBillToLedger(bill: Record<string, unknown>): Promise<AddBillResponse> {
+    const res = await axios.post(`${ROOT_URL}/ledger/add`, { bill });
+    return res.data;
+  },
+
   // Existing ledger overview
-  async getLedgerOverview(): Promise<{ is_valid: boolean; total_blocks: number; tampered: boolean; summary: string }> {
+  async getLedgerOverview(): Promise<LedgerAuditResponse> {
     const res = await axios.get(`${ROOT_URL}/ledger/audit`);
     return res.data;
   },
 
   // Deep audit check
-  async runDeepAudit(): Promise<{ integrity: string; issues: any[]; total_blocks: number; checked_at: string; summary: string }> {
+  async runDeepAudit(): Promise<DeepAuditResponse> {
     const res = await axios.get(`${ROOT_URL}/audit/report`);
     return res.data;
   },
@@ -140,7 +164,7 @@ export const ledgerService = {
   },
 
   // Blockchain verify block by hash
-  async verifyBlockHash(hash: string): Promise<any> {
+  async verifyBlockHash(hash: string): Promise<LedgerVerifyResponse> {
     const res = await axios.get(`${ROOT_URL}/ledger/verify/${hash}`);
     return res.data;
   }

@@ -63,3 +63,50 @@ export interface AuditEvent {
   detail: string | null;
   created_at: string;
 }
+
+export interface LedgerChainError {
+  index: number;
+  reason: string;
+}
+
+export interface AddBillResponse {
+  success: boolean;
+  hash: string;
+  timestamp: string;
+  block_index: number;
+  message: string;
+}
+
+export interface LedgerAuditResponse {
+  is_valid: boolean;
+  total_blocks: number;
+  tampered: boolean;
+  broken_links: LedgerChainError[];
+  summary: string;
+}
+
+export interface LedgerVerifyResponse {
+  verified: boolean;
+  tampered: boolean;
+  message: string;
+  block_index?: number;
+  checked_at: string;
+  chain_errors: LedgerChainError[];
+}
+
+export interface DeepAuditIssue {
+  type: string;
+  severity: string;
+  block_index?: number | null;
+  bill_hash?: string | null;
+  reason: string;
+}
+
+export interface DeepAuditResponse {
+  integrity: 'SAFE' | 'WARNING' | 'COMPROMISED' | string;
+  issues: DeepAuditIssue[];
+  total_blocks: number;
+  events_logged: number;
+  checked_at: string;
+  summary: string;
+}

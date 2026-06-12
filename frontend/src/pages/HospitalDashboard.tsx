@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Clock, CheckCircle, ShieldAlert, BarChart3, Plus, Inbox } from 'lucide-react';
-import { useUserClaims, useUsers, usePricingList, useSubmitClaim } from '../hooks/useClaims';
+import React, { useState } from 'react';
+import { Clock, CheckCircle, ShieldAlert, BarChart3, Inbox } from 'lucide-react';
+import { useUserClaims, usePricingList } from '../hooks/useClaims';
 import { StatCard } from '../components/shared/StatCard';
 import { StatusBadge } from '../components/shared/StatusBadge';
 import { FraudScoreIndicator } from '../components/shared/FraudScoreIndicator';
@@ -20,7 +20,7 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
   const [currentView, setCurrentView] = useState<'overview' | 'batch' | 'verification'>('overview');
 
   const pricingMap: Record<string, number> = {};
-  pricing.forEach(p => { pricingMap[p.item_name] = p.standard_price; });
+  pricing.forEach(p => { pricingMap[p.bill_item_name] = p.standard_price; });
 
   const tabClass = (active: boolean) =>
     `pb-2 font-semibold border-b-2 transition cursor-pointer text-xs ${
