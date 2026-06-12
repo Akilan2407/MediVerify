@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Mail, Lock, UserPlus, LogIn, Sun, Moon } from 'lucide-react';
+import {
+  ShieldCheck,
+  Mail,
+  Lock,
+  UserPlus,
+  LogIn,
+  Sun,
+  Moon,
+  User,
+  Building2,
+  Shield,
+  MonitorCog,
+} from 'lucide-react';
 import { authService } from '../services/api';
 import { toast } from 'react-toastify';
 import { useTheme } from '../context/ThemeContext';
@@ -64,7 +76,6 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       className="min-h-screen flex items-center justify-center px-4 py-12"
       style={{ background: 'var(--bg-primary)' }}
     >
-      {/* Theme toggle — top right */}
       <button
         onClick={toggleTheme}
         id="login-theme-toggle"
@@ -75,22 +86,19 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           top: '1.25rem',
           right: '1.25rem',
           zIndex: 50,
-          padding: '0.6rem',
-          borderRadius: '10px',
+          padding: '0.65rem',
+          borderRadius: '12px',
           cursor: 'pointer',
         }}
       >
         {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
       </button>
 
-      {/* Centered container — max 420px */}
-      <div className="w-full max-w-[420px] animate-fade-up min-w-0">
-        {/* Prevent any child from causing horizontal overflow */}
-        <div className="w-full overflow-hidden min-w-0">
-          {/* ─── Brand Header ─── */}
-          <div className="flex flex-col items-center text-center mb-8">
+      <div className="login-shell w-full max-w-[480px] animate-fade-up min-w-0">
+        <div className="card login-panel w-full min-w-0 overflow-hidden">
+          <div className="flex flex-col items-center text-center gap-2">
             <div
-              className="p-4 rounded-2xl mb-4"
+              className="p-4 rounded-2xl"
               style={{
                 background: 'rgba(59, 130, 246, 0.1)',
                 border: '1px solid rgba(59, 130, 246, 0.2)',
@@ -102,22 +110,20 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
               HealthClaim Verifier
             </h1>
-            <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-sm leading-relaxed max-w-[34rem]" style={{ color: 'var(--text-secondary)' }}>
               Cryptographic Blockchain Verification &amp; Fraud Diagnostics
             </p>
           </div>
 
-          {/* ─── Login Form Card ─── */}
-          <div className="card mb-5 min-w-0 overflow-hidden" style={{ padding: '1.6rem' }}>
+          <div className="login-section min-w-0">
             <h2
-
               className="text-sm font-bold uppercase tracking-widest mb-6"
               style={{ color: 'var(--text-secondary)' }}
             >
               {isRegister ? 'Create Node Account' : 'Authenticate Security Node'}
             </h2>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form id="login-auth-form" onSubmit={handleSubmit} className="space-y-3">
               {isRegister && (
                 <div className="flex flex-col gap-2">
                   <label
@@ -143,14 +149,14 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 >
                   Email Address
                 </label>
-                <div className="relative w-full min-w-0">
+                <div className="relative w-full max-w-[23rem] min-w-0">
                   <input
                     type="email"
                     placeholder="e.g. admin@healthclaim.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="input text-base"
-                    style={{ paddingLeft: '2.25rem' }}
+                    style={{ paddingLeft: '2.6rem' }}
                   />
                   <Mail
                     className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2"
@@ -166,14 +172,14 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 >
                   Node Password
                 </label>
-                <div className="relative w-full min-w-0">
+                <div className="relative w-full max-w-[23rem] min-w-0">
                   <input
                     type="password"
-                    placeholder="••••••••"
+                    placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="input text-base"
-                    style={{ paddingLeft: '2.25rem' }}
+                    style={{ paddingLeft: '3rem' }}
                   />
                   <Lock
                     className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2"
@@ -203,55 +209,53 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="btn btn-primary w-full text-base font-semibold gap-2 mt-3"
-                style={{ padding: '0.8rem 1rem', boxShadow: '0 4px 14px rgba(59,130,246,0.25)' }}
-              >
-                {isRegister ? <UserPlus className="w-5 h-5" /> : <LogIn className="w-5 h-5" />}
-                {isLoading ? 'Processing...' : isRegister ? 'Register' : 'Verify Credentials'}
-              </button>
             </form>
+          </div>
 
-            {/* Toggle form link */}
-            <div className="mt-6 text-center">
+          <div className="login-action-row">
+            <button
+              type="submit"
+              form="login-auth-form"
+              disabled={isLoading}
+              className="btn btn-primary login-submit-btn w-full text-sm font-semibold gap-2"
+              style={{ boxShadow: '0 6px 14px rgba(37,99,235,0.2)' }}
+            >
+              {isRegister ? <UserPlus className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
+              {isLoading ? 'Processing...' : isRegister ? 'Register' : 'Verify Credentials'}
+            </button>
+          </div>
+            <div className="mt-3 text-center">
               <button
                 onClick={() => setIsRegister(!isRegister)}
-                className="text-xs hover:underline"
+                className="text-sm font-semibold hover:underline"
                 style={{ color: 'var(--accent-primary)' }}
               >
                 {isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register Node"}
               </button>
             </div>
-          </div>
 
-          {/* ─── Quick Access ─── */}
-          <div className="card" style={{ padding: '1.5rem' }}>
+          <div className="login-section" style={{ paddingTop: '1.25rem' }}>
             <p
-              className="text-[10px] font-bold uppercase tracking-widest text-center mb-4"
+              className="text-[12px] font-bold uppercase tracking-widest text-center mb-4"
               style={{ color: 'var(--text-secondary)' }}
             >
-              🔒 Sandbox Demo Quick Access
+              Sandbox Demo Quick Access
             </p>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { email: 'patient@healthclaim.com', label: '👤 Patient Portal' },
-                { email: 'hospital@healthclaim.com', label: '🏥 Hospital Provider' },
-                { email: 'insurer@healthclaim.com', label: '🛡️ Insurer Adjuster' },
-                { email: 'admin@healthclaim.com', label: '💻 System Admin' },
-              ].map(({ email: roleEmail, label }) => (
+                { email: 'patient@healthclaim.com', label: 'Patient Portal', icon: User },
+                { email: 'hospital@healthclaim.com', label: 'Hospital Provider', icon: Building2 },
+                { email: 'insurer@healthclaim.com', label: 'Insurer Adjuster', icon: Shield },
+                { email: 'admin@healthclaim.com', label: 'System Admin', icon: MonitorCog },
+              ].map(({ email: roleEmail, label, icon: Icon }) => (
                 <button
                   key={roleEmail}
                   onClick={() => handleQuickLogin(roleEmail)}
-                  className="btn-secondary text-sm text-left"
-                  style={{
-                    padding: '0.75rem 0.9rem',
-                    borderRadius: '10px',
-                    cursor: 'pointer',
-                  }}
+                  className="quick-login-btn btn-secondary text-sm font-semibold"
+                  style={{ cursor: 'pointer' }}
                 >
-                  {label}
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <span>{label}</span>
                 </button>
               ))}
             </div>
@@ -263,4 +267,3 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 };
 
 export default Login;
-
