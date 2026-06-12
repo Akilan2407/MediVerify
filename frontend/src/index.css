@@ -2,80 +2,216 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =========================
+   🎨 DESIGN TOKENS
+========================= */
+:root {
+  --bg-primary: #0b0f19;
+  --bg-secondary: #111827;
+  --bg-elevated: #1f2937;
+
+  --text-primary: #e5e7eb;
+  --text-secondary: #9ca3af;
+
+  --accent-primary: #3b82f6;
+  --accent-secondary: #10b981;
+  --danger: #ef4444;
+
+  --border: rgba(255, 255, 255, 0.08);
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.25);
+
+  --radius: 12px;
+}
+
+/* LIGHT MODE TOKENS */
+html.light {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-elevated: #f1f5f9;
+
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+
+  --border: rgba(0, 0, 0, 0.08);
+}
+
+/* =========================
+   🌐 GLOBAL STYLES
+========================= */
+html {
+  color-scheme: dark;
+}
+
+html.light {
+  color-scheme: light;
+}
+
 body {
-  background-color: #080c14;
+  background: var(--bg-primary);
+  color: var(--text-primary);
   font-family: 'Outfit', sans-serif;
   min-height: 100vh;
-  background-image: 
-    radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.03) 0%, transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.03) 0%, transparent 40%);
-  background-attachment: fixed;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-@keyframes pulse-glow {
-  0%, 100% {
+/* Ensure no element unexpectedly pushes horizontal layout */
+* {
+  min-width: 0;
+}
+
+
+/* subtle gradient background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.06), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.06), transparent 40%);
+}
+
+/* =========================
+   ✨ TRANSITIONS
+========================= */
+*,
+*::before,
+*::after {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* =========================
+   🧩 COMPONENT STYLES
+========================= */
+
+/* Card */
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 1.25rem;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--accent-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+.btn-secondary {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+}
+
+/* Input */
+.input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* =========================
+   🎞️ ANIMATIONS
+========================= */
+
+/* Smooth entry */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
     opacity: 1;
-    box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
-  }
-  50% {
-    opacity: 0.6;
-    box-shadow: 0 0 4px rgba(16, 185, 129, 0.1);
+    transform: translateY(0);
   }
 }
 
-@keyframes flash-border {
-  0%, 100% {
-    border-color: rgba(239, 68, 68, 0.2);
-  }
-  50% {
-    border-color: rgba(239, 68, 68, 0.6);
-    box-shadow: 0 0 8px rgba(239, 68, 68, 0.2);
-  }
+.animate-fade-up {
+  animation: fade-up 0.35s ease forwards;
 }
 
-@keyframes verifying-pulse {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(0.98);
-  }
+/* subtle pulse (professional) */
+@keyframes soft-pulse {
+
+  0%,
   100% {
     opacity: 1;
-    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.85;
   }
 }
 
-@keyframes slide-in {
-  from {
-    transform: translateY(20px) scale(0.95);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+.animate-soft-pulse {
+  animation: soft-pulse 1.5s ease-in-out infinite;
 }
 
-.animate-slide-in {
-  animation: slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Custom scrollbars */
+/* =========================
+   🖱️ SCROLLBAR
+========================= */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 99px;
+  background: var(--border);
+  border-radius: 999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--text-secondary);
+}
+
+/* =========================
+   🎯 UTILITIES
+========================= */
+
+/* glass effect */
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+}
+
+/* danger state */
+.border-danger {
+  border-color: var(--danger);
 }

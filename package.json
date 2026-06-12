@@ -1,0 +1,24 @@
+{
+  "name": "mediverify",
+  "version": "1.0.0",
+  "description": "A high-performance, **local blockchain-like ledger** built in Python and PostgreSQL.   It is append-only, SHA-256 hash-linked, and provides tamper-evident audit logs with $O(1)$ sub-millisecond bill verification capability.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AkilanSPcoder/MediVerify.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AkilanSPcoder/MediVerify/issues"
+  },
+  "homepage": "https://github.com/AkilanSPcoder/MediVerify#readme"
+}

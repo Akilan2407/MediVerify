@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layers, CheckCircle, Clock, ShieldAlert, Users, Award, FileText, Database, ShieldQuestion, Activity, Cpu } from 'lucide-react';
+import { Cpu, Activity, Database, Clock, Users, FileText } from 'lucide-react';
 import { useUserClaims, useUsers, usePricingList, useVerifyHospital, useUpdateUserRole, useAuditLogs } from '../hooks/useClaims';
 import { StatCard } from '../components/shared/StatCard';
 import { UserManagement } from '../components/admin/UserManagement';
@@ -8,7 +8,7 @@ import { FraudCaseInvestigation } from '../components/admin/FraudCaseInvestigati
 import { SystemAnalytics } from '../components/admin/SystemAnalytics';
 import { StandardPricingManager } from '../components/admin/StandardPricingManager';
 import { ActivityLog } from '../components/admin/ActivityLog';
-import { Claim, User } from '../types';
+import { Claim } from '../types';
 
 export const AdminDashboard: React.FC = () => {
   const { data: claims = [], isLoading, refetch: refetchClaims } = useUserClaims();
@@ -19,34 +19,30 @@ export const AdminDashboard: React.FC = () => {
   const verifyHospitalMutation = useVerifyHospital();
   const updateRoleMutation = useUpdateUserRole();
 
-  // Tab views
   const [activeTab, setActiveTab] = useState<'overview' | 'users' | 'verifications' | 'pricing' | 'logs'>('overview');
   const [investigatingClaim, setInvestigatingClaim] = useState<Claim | null>(null);
+
+  const tabClass = (active: boolean) =>
+    `pb-2 font-semibold border-b-2 transition cursor-pointer text-xs ${
+      active ? 'border-blue-500 text-blue-500' : 'border-transparent'
+    }`;
 
   if (isLoading) {
     return (
       <div className="space-y-6 animate-pulse">
-        <div className="h-10 bg-white/5 rounded-xl w-48" />
+        <div className="h-10 rounded-xl w-48" style={{ background: 'var(--bg-elevated)' }} />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="h-28 bg-white/5 rounded-xl" />
+            <div key={i} className="h-28 rounded-xl" style={{ background: 'var(--bg-elevated)' }} />
           ))}
         </div>
-        <div className="h-64 bg-white/5 rounded-xl" />
       </div>
     );
   }
 
-  // Calculate metrics
   const totalClaims = claims.length;
-  const approvedClaims = claims.filter(c => c.claim_status === 'approved').length;
-  const pendingClaims = claims.filter(c => c.claim_status === 'pending').length;
-  const fraudClaims = claims.filter(c => c.claim_status === 'fraud_detected').length;
-
-  // Pending hospital verifications
   const pendingHospitals = users.filter(u => u.user_type === 'hospital' && !u.is_verified);
 
-  // Recent fraud cases (last 5)
   const recentFraudCases = claims
     .filter(c => c.claim_status === 'fraud_detected' || c.fraud_score > 0.6)
     .slice(0, 5);
@@ -74,174 +70,95 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Brand Header */}
-      <div className="pb-2 border-b border-white/5">
-        <h2 className="text-xl font-bold text-white">System Administration Dashboard</h2>
-        <p className="text-xs text-gray-400">Node Management & Core Configuration Engine</p>
+      {/* Header */}
+      <div className="pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
+        <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>System Administration</h2>
+        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Node Management & Core Configuration</p>
       </div>
 
       {investigatingClaim ? (
-        <FraudCaseInvestigation
-          claim={investigatingClaim}
-          onBack={() => { setInvestigatingClaim(null); refetchClaims(); }}
-        />
+        <FraudCaseInvestigation claim={investigatingClaim} onBack={() => { setInvestigatingClaim(null); refetchClaims(); }} />
       ) : (
         <>
-          {/* Sub Navigation */}
-          <div className="flex gap-4 border-b border-white/5 pb-1 text-xs">
-            <button
-              onClick={() => setActiveTab('overview')}
-              className={`pb-2 font-semibold border-b-2 transition ${
-                activeTab === 'overview' ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
-              }`}
-            >
-              Control Center
-            </button>
-            <button
-              onClick={() => setActiveTab('users')}
-              className={`pb-2 font-semibold border-b-2 transition ${
-                activeTab === 'users' ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
-              }`}
-            >
-              User Nodes
-            </button>
-            <button
-              onClick={() => setActiveTab('verifications')}
-              className={`pb-2 font-semibold border-b-2 transition ${
-                activeTab === 'verifications' ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
-              }`}
-            >
+          {/* Tabs */}
+          <div className="flex gap-4 pb-1 flex-wrap" style={{ borderBottom: '1px solid var(--border)' }}>
+            <button onClick={() => setActiveTab('overview')} className={tabClass(activeTab === 'overview')}
+              style={activeTab !== 'overview' ? { color: 'var(--text-secondary)' } : undefined}>Control Center</button>
+            <button onClick={() => setActiveTab('users')} className={tabClass(activeTab === 'users')}
+              style={activeTab !== 'users' ? { color: 'var(--text-secondary)' } : undefined}>User Nodes</button>
+            <button onClick={() => setActiveTab('verifications')} className={tabClass(activeTab === 'verifications')}
+              style={activeTab !== 'verifications' ? { color: 'var(--text-secondary)' } : undefined}>
               Verification Queue ({pendingHospitals.length})
             </button>
-            <button
-              onClick={() => setActiveTab('pricing')}
-              className={`pb-2 font-semibold border-b-2 transition ${
-                activeTab === 'pricing' ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
-              }`}
-            >
-              Code Pricing limits
-            </button>
-            <button
-              onClick={() => setActiveTab('logs')}
-              className={`pb-2 font-semibold border-b-2 transition ${
-                activeTab === 'logs' ? 'border-blue-500 text-white' : 'border-transparent text-gray-500 hover:text-gray-300'
-              }`}
-            >
-              Audit Trail
-            </button>
+            <button onClick={() => setActiveTab('pricing')} className={tabClass(activeTab === 'pricing')}
+              style={activeTab !== 'pricing' ? { color: 'var(--text-secondary)' } : undefined}>Code Pricing</button>
+            <button onClick={() => setActiveTab('logs')} className={tabClass(activeTab === 'logs')}
+              style={activeTab !== 'logs' ? { color: 'var(--text-secondary)' } : undefined}>Audit Trail</button>
           </div>
 
-          {activeTab === 'users' && (
-            <UserManagement
-              users={users}
-              onUpdateRole={handleUpdateRole}
-              onToggleVerification={handleToggleVerification}
-            />
-          )}
-
-          {activeTab === 'verifications' && (
-            <VerificationQueue
-              pendingHospitals={pendingHospitals}
-              onApproveHospital={handleApproveHospital}
-            />
-          )}
-
-          {activeTab === 'pricing' && (
-            <StandardPricingManager pricing={pricing} />
-          )}
-
-          {activeTab === 'logs' && (
-            <ActivityLog logs={logs} />
-          )}
+          {activeTab === 'users' && <UserManagement users={users} onUpdateRole={handleUpdateRole} onToggleVerification={handleToggleVerification} />}
+          {activeTab === 'verifications' && <VerificationQueue pendingHospitals={pendingHospitals} onApproveHospital={handleApproveHospital} />}
+          {activeTab === 'pricing' && <StandardPricingManager pricing={pricing} />}
+          {activeTab === 'logs' && <ActivityLog logs={logs} />}
 
           {activeTab === 'overview' && (
             <div className="space-y-6">
-              {/* Health and Statistics grid */}
+              {/* Stats */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <StatCard
-                  title="Node Uptime"
-                  value="99.98%"
-                  icon={<Cpu className="w-4 h-4 text-emerald-400" />}
-                  glowColor="green"
-                />
-                <StatCard
-                  title="API Response Time"
-                  value="12 ms"
-                  icon={<Activity className="w-4 h-4 text-blue-400" />}
-                  glowColor="blue"
-                />
-                <StatCard
-                  title="Validator Status"
-                  value="ACTIVE"
-                  icon={<Database className="w-4 h-4 text-yellow-400" />}
-                  glowColor="yellow"
-                />
-                <StatCard
-                  title="Pending Clinic Audits"
-                  value={pendingHospitals.length}
-                  icon={<Clock className="w-4 h-4 text-rose-400" />}
-                  glowColor="red"
-                />
+                <StatCard title="Node Uptime" value="99.98%" icon={<Cpu className="w-4 h-4 text-emerald-400" />} glowColor="green" />
+                <StatCard title="API Response" value="12 ms" icon={<Activity className="w-4 h-4 text-blue-400" />} glowColor="blue" />
+                <StatCard title="Validator Status" value="ACTIVE" icon={<Database className="w-4 h-4 text-yellow-400" />} glowColor="yellow" />
+                <StatCard title="Pending Audits" value={pendingHospitals.length} icon={<Clock className="w-4 h-4 text-rose-400" />} glowColor="red" />
               </div>
 
-              {/* Grid block */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left: General Stats and Recent Fraud (2 cols) */}
                 <div className="lg:col-span-2 space-y-6">
-                  {/* Quick Action bar */}
+                  {/* Quick actions */}
                   <div className="grid grid-cols-3 gap-4 text-xs font-semibold">
-                    <button
-                      onClick={() => setActiveTab('users')}
-                      className="bg-blue-500 hover:bg-blue-600 text-white p-3.5 rounded-xl flex items-center justify-center gap-1.5 transition shadow-lg shadow-blue-500/10"
-                    >
+                    <button onClick={() => setActiveTab('users')} className="btn btn-primary gap-1.5 text-xs">
                       <Users className="w-4 h-4" /> Verify User
                     </button>
-                    <button
-                      onClick={() => setActiveTab('pricing')}
-                      className="bg-black/30 hover:bg-white/5 border border-white/10 text-gray-300 p-3.5 rounded-xl flex items-center justify-center gap-1.5 transition"
-                    >
+                    <button onClick={() => setActiveTab('pricing')} className="btn-secondary flex items-center justify-center gap-1.5 text-xs"
+                      style={{ padding: '0.65rem', borderRadius: '10px', cursor: 'pointer' }}>
                       <FileText className="w-4 h-4 text-blue-400" /> Manage Pricing
                     </button>
-                    <button
-                      onClick={() => setActiveTab('logs')}
-                      className="bg-black/30 hover:bg-white/5 border border-white/10 text-gray-300 p-3.5 rounded-xl flex items-center justify-center gap-1.5 transition"
-                    >
+                    <button onClick={() => setActiveTab('logs')} className="btn-secondary flex items-center justify-center gap-1.5 text-xs"
+                      style={{ padding: '0.65rem', borderRadius: '10px', cursor: 'pointer' }}>
                       <Database className="w-4 h-4 text-emerald-400" /> View Logs
                     </button>
                   </div>
 
-                  {/* System Analytics */}
                   <SystemAnalytics />
 
-                  {/* Recent Fraud Cases list */}
-                  <div className="bg-gray-900/40 border border-white/5 rounded-2xl p-5 backdrop-blur-md space-y-4">
-                    <h4 className="text-sm font-bold text-gray-200">Recent Fraud/High Risk Cases</h4>
-                    
+                  {/* Recent fraud table */}
+                  <div className="card">
+                    <h4 className="text-sm font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
+                      Recent Fraud / High Risk Cases
+                    </h4>
                     {recentFraudCases.length > 0 ? (
-                      <div className="border border-white/5 rounded-xl overflow-hidden bg-black/10">
+                      <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
-                            <tr className="bg-white/5 text-gray-400 font-semibold uppercase tracking-wider text-[10px] border-b border-white/5">
-                              <th className="p-3">Claim Ref</th>
-                              <th className="p-3">Provider</th>
-                              <th className="p-3 text-right">Amount</th>
-                              <th className="p-3 text-right">Risk Score</th>
-                              <th className="p-3 text-center">Actions</th>
+                            <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
+                              <th className="p-3 text-[10px] font-semibold uppercase tracking-wider">Claim Ref</th>
+                              <th className="p-3 text-[10px] font-semibold uppercase tracking-wider">Provider</th>
+                              <th className="p-3 text-[10px] font-semibold uppercase tracking-wider text-right">Amount</th>
+                              <th className="p-3 text-[10px] font-semibold uppercase tracking-wider text-right">Risk</th>
+                              <th className="p-3 text-[10px] font-semibold uppercase tracking-wider text-center">Actions</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-white/5 font-mono">
+                          <tbody>
                             {recentFraudCases.map((claim) => (
-                              <tr key={claim.claim_id} className="hover:bg-white/[0.01]">
-                                <td className="p-3 font-sans font-bold text-gray-200">{claim.claim_number}</td>
-                                <td className="p-3 font-sans text-gray-300 truncate max-w-[120px]">{claim.hospital_name || claim.hospital_id}</td>
-                                <td className="p-3 text-right text-gray-200">${claim.total_amount.toFixed(2)}</td>
-                                <td className="p-3 text-right text-rose-400 font-bold">
-                                  {Math.round(claim.fraud_score * 100)}%
-                                </td>
+                              <tr key={claim.claim_id} style={{ borderBottom: '1px solid var(--border)' }}>
+                                <td className="p-3 font-bold" style={{ color: 'var(--text-primary)' }}>{claim.claim_number}</td>
+                                <td className="p-3" style={{ color: 'var(--text-secondary)' }}>{claim.hospital_name || claim.hospital_id}</td>
+                                <td className="p-3 text-right font-mono" style={{ color: 'var(--text-primary)' }}>${claim.total_amount.toFixed(2)}</td>
+                                <td className="p-3 text-right text-rose-500 font-bold font-mono">{Math.round(claim.fraud_score * 100)}%</td>
                                 <td className="p-3 text-center">
                                   <button
                                     onClick={() => setInvestigatingClaim(claim)}
-                                    className="px-2.5 py-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/25 rounded text-[10px] font-semibold transition"
+                                    className="text-[10px] font-semibold px-2.5 py-1 rounded text-rose-500"
+                                    style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', cursor: 'pointer' }}
                                   >
                                     Investigate
                                   </button>
@@ -252,35 +169,33 @@ export const AdminDashboard: React.FC = () => {
                         </table>
                       </div>
                     ) : (
-                      <p className="text-xs text-gray-500 italic py-2 leading-relaxed">
-                        No active fraud cases logged. System operation parameters healthy.
+                      <p className="text-xs italic py-2" style={{ color: 'var(--text-secondary)' }}>
+                        No active fraud cases. System healthy.
                       </p>
                     )}
                   </div>
                 </div>
 
-                {/* Right: Verification queue snippet */}
+                {/* Right column */}
                 <div className="space-y-6">
-                  <VerificationQueue
-                    pendingHospitals={pendingHospitals}
-                    onApproveHospital={handleApproveHospital}
-                  />
-                  
-                  {/* General Block Stats */}
-                  <div className="bg-gray-900/40 border border-white/5 rounded-2xl p-5 backdrop-blur-md space-y-4 text-xs">
-                    <h4 className="text-xs font-bold text-gray-200 uppercase tracking-wider">Blockchain Ledger Health</h4>
-                    <div className="space-y-3">
+                  <VerificationQueue pendingHospitals={pendingHospitals} onApproveHospital={handleApproveHospital} />
+
+                  <div className="card">
+                    <h4 className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: 'var(--text-primary)' }}>
+                      Blockchain Ledger Health
+                    </h4>
+                    <div className="space-y-3 text-xs">
                       <div className="flex justify-between">
-                        <span className="text-gray-500">Genesis Hash Block:</span>
-                        <span className="text-emerald-400 font-semibold font-mono">00000000...</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>Genesis Hash:</span>
+                        <span className="text-emerald-500 font-semibold font-mono">00000000...</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-500">Incremental audit caching:</span>
-                        <span className="text-blue-400 font-semibold">Enabled</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>Audit caching:</span>
+                        <span className="text-blue-500 font-semibold">Enabled</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-500">Total Ledgers Linked:</span>
-                        <span className="text-gray-200 font-bold font-mono">{totalClaims} blocks</span>
+                        <span style={{ color: 'var(--text-secondary)' }}>Total Ledgers:</span>
+                        <span className="font-bold font-mono" style={{ color: 'var(--text-primary)' }}>{totalClaims} blocks</span>
                       </div>
                     </div>
                   </div>

@@ -16,25 +16,40 @@ export const FraudAlert: React.FC<FraudAlertProps> = ({
 }) => {
   const isCritical = score > 0.9;
   const pct = Math.round(score * 100);
-  
-  const bgClass = isCritical 
-    ? 'bg-red-500/10 border-red-500/20 text-red-400' 
-    : 'bg-orange-500/10 border-orange-500/20 text-orange-400';
-    
+
+  const borderColor = isCritical ? 'rgba(239,68,68,0.25)' : 'rgba(249,115,22,0.25)';
+  const bg = isCritical ? 'rgba(239,68,68,0.06)' : 'rgba(249,115,22,0.06)';
+
   return (
-    <div className={`border rounded-xl p-4 flex gap-4 items-start ${bgClass}`}>
-      <div className={`p-2 rounded-lg ${isCritical ? 'bg-red-500/10' : 'bg-orange-500/10'}`}>
-        {isCritical ? <ShieldAlert className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+    <div
+      className="rounded-xl p-4 flex gap-4 items-start"
+      style={{ background: bg, border: `1px solid ${borderColor}` }}
+    >
+      <div
+        className="p-2 rounded-lg"
+        style={{ background: isCritical ? 'rgba(239,68,68,0.1)' : 'rgba(249,115,22,0.1)' }}
+      >
+        {isCritical
+          ? <ShieldAlert className="w-5 h-5 text-red-500" />
+          : <AlertTriangle className="w-5 h-5 text-orange-500" />
+        }
       </div>
       <div className="flex-1">
-        <h4 className="font-semibold text-sm">
+        <h4 className={`font-semibold text-sm ${isCritical ? 'text-red-500' : 'text-orange-500'}`}>
           {isCritical ? 'CRITICAL FRAUD SHIELD ALERT' : 'HIGH RISK AUDIT ALERT'}
         </h4>
-        <p className="text-xs text-gray-400 mt-1">
-          Claim <span className="font-mono font-semibold text-gray-200">{claimNumber}</span> has been flagged by AI rules with a fraud index of <span className="font-mono font-bold text-gray-200">{pct}%</span>.
+        <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+          Claim <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{claimNumber}</span> has been flagged with a fraud index of <span className="font-mono font-bold" style={{ color: 'var(--text-primary)' }}>{pct}%</span>.
         </p>
         {reason && (
-          <p className="text-xs text-gray-300 mt-2 bg-black/20 px-3 py-1.5 rounded-lg border border-white/5 italic">
+          <p
+            className="text-xs mt-2 px-3 py-1.5 rounded-lg italic"
+            style={{
+              color: 'var(--text-secondary)',
+              background: 'var(--bg-elevated)',
+              border: '1px solid var(--border)',
+            }}
+          >
             AI Diagnosis: {reason}
           </p>
         )}
@@ -42,11 +57,11 @@ export const FraudAlert: React.FC<FraudAlertProps> = ({
       {onInvestigate && (
         <button
           onClick={onInvestigate}
-          className={`text-xs px-3 py-1.5 rounded-lg font-semibold border transition-all duration-200 ${
-            isCritical 
-              ? 'bg-red-500 text-white border-red-600 hover:bg-red-600' 
-              : 'bg-orange-500 text-white border-orange-600 hover:bg-orange-600'
-          }`}
+          className="text-xs px-3 py-1.5 rounded-lg font-semibold text-white transition-all"
+          style={{
+            background: isCritical ? '#ef4444' : '#f97316',
+            cursor: 'pointer',
+          }}
         >
           Investigate
         </button>
