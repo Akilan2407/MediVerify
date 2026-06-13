@@ -1,102 +1,194 @@
 from __future__ import annotations
 
 import base64
-import json
-import hmac
 import hashlib
-import uuid
+import hmac
+import json
 import logging
+import os
+import time
+import uuid
 from typing import Any, List, Optional
+
 from fastapi import HTTPException, status
 
 logger = logging.getLogger(__name__)
 
-SECRET_KEY = "healthclaim_verifier_secret_key_change_me_in_prod"
+# ── JWT secret — MUST be set in environment, never hardcoded ──────────────────
+_raw_secret = os.environ.get("JWT_SECRET_KEY")
+if not _raw_secret:
+    # Fall back to a default only in development (warn loudly)
+    _raw_secret = "CHANGE_ME_set_JWT_SECRET_KEY_in_dot_env"
+    logger.warning(
+        "JWT_SECRET_KEY environment variable is not set! "
+        "Using an insecure default — DO NOT use this in production."
+    )
+SECRET_KEY: str = _raw_secret
 
+# Token lifetime in seconds (24 hours)
+JWT_EXPIRY_SECONDS = 86_400
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# JWT helpers
+# ─────────────────────────────────────────────────────────────────────────────
 
 def encode_jwt(payload: dict) -> str:
+    """Sign and encode a JWT with a 24-hour expiry."""
+    full_payload = {
+        **payload,
+        "iat": int(time.time()),
+        "exp": int(time.time()) + JWT_EXPIRY_SECONDS,
+    }
     header = {"alg": "HS256", "typ": "JWT"}
-    header_json = json.dumps(header, separators=(",", ":"))
-    payload_json = json.dumps(payload, separators=(",", ":"))
-    
-    header_b64 = base64.urlsafe_b64encode(header_json.encode()).decode().rstrip("=")
+    header_json  = json.dumps(header,       separators=(",", ":"))
+    payload_json = json.dumps(full_payload, separators=(",", ":"))
+
+    header_b64  = base64.urlsafe_b64encode(header_json.encode()).decode().rstrip("=")
     payload_b64 = base64.urlsafe_b64encode(payload_json.encode()).decode().rstrip("=")
-    
-    sig = hmac.new(SECRET_KEY.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256).digest()
+
+    sig = hmac.new(
+        SECRET_KEY.encode(),
+        f"{header_b64}.{payload_b64}".encode(),
+        hashlib.sha256,
+    ).digest()
     sig_b64 = base64.urlsafe_b64encode(sig).decode().rstrip("=")
     return f"{header_b64}.{payload_b64}.{sig_b64}"
 
 
 def decode_jwt(token: str) -> dict:
+    """Verify signature and expiry; return payload dict or empty dict on failure."""
     try:
         parts = token.split(".")
         if len(parts) != 3:
             return {}
         header_b64, payload_b64, signature_b64 = parts
-        
-        # Verify signature
-        sig_check = hmac.new(SECRET_KEY.encode(), f"{header_b64}.{payload_b64}".encode(), hashlib.sha256).digest()
+
+        # 1. Verify HMAC signature
+        sig_check = hmac.new(
+            SECRET_KEY.encode(),
+            f"{header_b64}.{payload_b64}".encode(),
+            hashlib.sha256,
+        ).digest()
         sig_check_b64 = base64.urlsafe_b64encode(sig_check).decode().rstrip("=")
-        
+
         if not hmac.compare_digest(signature_b64, sig_check_b64):
+            logger.warning("JWT signature verification failed")
             return {}
-            
-        # Add padding back
+
+        # 2. Decode payload — restore Base64 padding
         pad_len = 4 - (len(payload_b64) % 4)
         if pad_len < 4:
             payload_b64 += "=" * pad_len
-            
         payload_data = base64.urlsafe_b64decode(payload_b64.encode()).decode()
-        return json.loads(payload_data)
+        payload = json.loads(payload_data)
+
+        # 3. Check expiry
+        if payload.get("exp", 0) < time.time():
+            logger.warning("JWT token has expired")
+            return {}
+
+        return payload
+
     except Exception as exc:
         logger.warning("JWT decode failed: %s", exc)
         return {}
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Password helpers — PBKDF2-HMAC-SHA256 with per-user salt
+# ─────────────────────────────────────────────────────────────────────────────
+
+_PBKDF2_ITERATIONS = 260_000   # NIST recommended minimum (2023)
+_PBKDF2_ALGO       = "sha256"
+_SALT_BYTES        = 32
+
+
 def hash_password(password: str) -> str:
-    return "sha256:" + hashlib.sha256(password.encode("utf-8")).hexdigest()
+    """Return a salted PBKDF2-HMAC-SHA256 hash in 'pbkdf2:salt_hex:hash_hex' format."""
+    salt  = os.urandom(_SALT_BYTES)
+    dk    = hashlib.pbkdf2_hmac(_PBKDF2_ALGO, password.encode("utf-8"), salt, _PBKDF2_ITERATIONS)
+    return f"pbkdf2:{salt.hex()}:{dk.hex()}"
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    if hashed_password == "sha256:password":
-        return plain_password == "password"
-    return hashed_password == hash_password(plain_password)
+    """Verify *plain_password* against a stored hash.
 
+    Supports two stored formats:
+      - ``pbkdf2:<salt_hex>:<hash_hex>``  — new secure format
+      - ``sha256:<hex>``                  — legacy format (seeded dev users)
+
+    The legacy format is accepted so seeded demo accounts still work, but
+    all *new* registrations always use PBKDF2.
+    """
+    try:
+        if hashed_password.startswith("pbkdf2:"):
+            _, salt_hex, stored_hex = hashed_password.split(":", 2)
+            salt = bytes.fromhex(salt_hex)
+            dk   = hashlib.pbkdf2_hmac(
+                _PBKDF2_ALGO,
+                plain_password.encode("utf-8"),
+                salt,
+                _PBKDF2_ITERATIONS,
+            )
+            # Constant-time comparison to avoid timing attacks
+            return hmac.compare_digest(dk.hex(), stored_hex)
+
+        if hashed_password.startswith("sha256:"):
+            # Legacy format — still used by seeded demo users only
+            expected = "sha256:" + hashlib.sha256(plain_password.encode("utf-8")).hexdigest()
+            return hmac.compare_digest(hashed_password, expected)
+
+        return False
+
+    except Exception as exc:
+        logger.warning("verify_password error: %s", exc)
+        return False
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# UsersService
+# ─────────────────────────────────────────────────────────────────────────────
 
 class UsersService:
     def __init__(self, db: Any) -> None:
         self._db = db
 
     def register(self, req: Any) -> dict:
-        user_id = f"{req.user_type.upper()}-{uuid.uuid4().hex[:6]}"
+        user_id     = f"{req.user_type.upper()}-{uuid.uuid4().hex[:6]}"
         is_verified = False if req.user_type == "hospital" else True
-        
         password_hashed = hash_password(req.password)
-        
+
         user_record = {
-            "user_id": user_id,
-            "email": req.email,
+            "user_id":       user_id,
+            "email":         req.email,
             "password_hash": password_hashed,
-            "user_type": req.user_type,
-            "full_name": req.full_name,
-            "is_verified": is_verified
+            "user_type":     req.user_type,
+            "full_name":     req.full_name,
+            "is_verified":   is_verified,
         }
-        
+
         success = self._db.insert_user(user_record)
         if not success:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="A user with this email address already exists."
+                detail="A user with this email address already exists.",
             )
-            
-        token = encode_jwt({"user_id": user_id, "email": req.email, "user_type": req.user_type})
-        return {
-            "success": True,
-            "user_id": user_id,
-            "email": req.email,
+
+        token = encode_jwt({
+            "user_id":   user_id,
+            "email":     req.email,
             "user_type": req.user_type,
-            "token": token,
-            "message": "User registered successfully."
+        })
+        return {
+            "success":     True,
+            "user_id":     user_id,
+            "email":       req.email,
+            "user_type":   req.user_type,
+            "full_name":   req.full_name,
+            "is_verified": is_verified,
+            "token":       token,
+            "message":     "User registered successfully.",
         }
 
     def login(self, req: Any) -> dict:
@@ -104,32 +196,41 @@ class UsersService:
         if not user or not verify_password(req.password, user["password_hash"]):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid email or password."
+                detail="Invalid email or password.",
             )
-            
-        token = encode_jwt({"user_id": user["user_id"], "email": user["email"], "user_type": user["user_type"]})
-        return {
-            "success": True,
-            "user_id": user["user_id"],
-            "email": user["email"],
+
+        token = encode_jwt({
+            "user_id":   user["user_id"],
+            "email":     user["email"],
             "user_type": user["user_type"],
-            "token": token,
-            "message": "Login successful."
+        })
+        return {
+            "success":     True,
+            "user_id":     user["user_id"],
+            "email":       user["email"],
+            "user_type":   user["user_type"],
+            "full_name":   user["full_name"],
+            "is_verified": user["is_verified"],
+            "token":       token,
+            "message":     "Login successful.",
         }
 
     def list_users(self) -> List[dict]:
         return self._db.fetch_all_users()
+
+    def list_hospitals(self) -> List[dict]:
+        return [u for u in self._db.fetch_all_users() if u["user_type"] == "hospital"]
 
     def verify_hospital(self, hospital_id: str, is_verified: bool) -> dict:
         success = self._db.update_user_verification(hospital_id, is_verified)
         if not success:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="Hospital user not found."
+                detail="Hospital user not found.",
             )
         return {
             "success": True,
-            "message": f"Hospital verification updated to {is_verified}."
+            "message": f"Hospital verification updated to {is_verified}.",
         }
 
     def update_user_role(self, user_id: str, new_role: str) -> dict:
@@ -137,9 +238,9 @@ class UsersService:
         if not success:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
-                detail="User not found."
+                detail="User not found.",
             )
         return {
             "success": True,
-            "message": f"User role updated to {new_role}."
+            "message": f"User role updated to {new_role}.",
         }

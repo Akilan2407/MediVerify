@@ -56,20 +56,6 @@ def get_user_claims(
     return svc.fetch_user_claims(current_user["user_id"], current_user["user_type"])
 
 
-@router.get(
-    "/{claim_id}",
-    response_model=ClaimInfo,
-    status_code=status.HTTP_200_OK,
-    summary="Get detailed claim information",
-)
-def get_claim_details(
-    claim_id: str = Path(..., description="The ID of the claim"),
-    current_user: dict = Depends(get_current_user),
-    svc: ClaimsService = Depends(get_claims_service),
-) -> dict:
-    return svc.fetch_claim_by_id(claim_id)
-
-
 @router.post(
     "/approve",
     response_model=ActionResponse,
@@ -109,6 +95,7 @@ def reject_claim(
 
 
 # ── Standard Pricing Reference Endpoints ─────────────────────────────────────
+# NOTE: These MUST be defined before /{claim_id} to avoid path-parameter shadowing.
 
 @router.get(
     "/pricing/list",
@@ -143,6 +130,8 @@ def update_pricing(
 
 
 # ── Hospital Performance Endpoints ───────────────────────────────────────────
+# NOTE: Also must be before /{claim_id} — "hospitals" would otherwise be
+# captured as a claim_id path parameter.
 
 @router.get(
     "/hospitals/performance",
@@ -160,3 +149,19 @@ def get_hospital_performance(
             detail="Access denied."
         )
     return svc.fetch_hospital_performance()
+
+
+# ── Dynamic path — MUST be last to avoid shadowing static routes above ────────
+
+@router.get(
+    "/{claim_id}",
+    response_model=ClaimInfo,
+    status_code=status.HTTP_200_OK,
+    summary="Get detailed claim information",
+)
+def get_claim_details(
+    claim_id: str = Path(..., description="The ID of the claim"),
+    current_user: dict = Depends(get_current_user),
+    svc: ClaimsService = Depends(get_claims_service),
+) -> dict:
+    return svc.fetch_claim_by_id(claim_id)

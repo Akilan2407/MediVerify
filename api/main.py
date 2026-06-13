@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 import os
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
+from typing import AsyncGenerator, List
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -108,9 +108,17 @@ def create_app() -> FastAPI:
     )
 
     # ── Middleware ────────────────────────────────────────────────────────────
+    # BUG-007 FIX: Cannot combine allow_origins=["*"] with allow_credentials=True.
+    # Load explicit allowed origins from environment; fall back to localhost dev origins.
+    _origins_env = os.getenv("FRONTEND_ORIGINS", "")
+    allowed_origins: List[str] = (
+        [o.strip() for o in _origins_env.split(",") if o.strip()]
+        if _origins_env
+        else ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"]
+    )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=allowed_origins,
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],

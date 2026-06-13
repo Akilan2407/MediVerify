@@ -65,6 +65,19 @@ def list_users(
     return svc.list_users()
 
 
+@router.get(
+    "/hospitals",
+    response_model=List[UserInfo],
+    status_code=status.HTTP_200_OK,
+    summary="Get hospital providers for claim submission",
+)
+def list_hospitals(
+    current_user: dict = Depends(get_current_user),
+    svc: UsersService = Depends(get_users_service),
+) -> List[dict]:
+    return svc.list_hospitals()
+
+
 @router.post(
     "/hospitals/verify",
     response_model=UserVerifyResponse,

@@ -10,13 +10,16 @@ Responsibilities
 from __future__ import annotations
 
 import logging
+import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .db import Database
-from .hashing import GENESIS_HASH, compute_block_hash, hash_payload
+from .hashing import GENESIS_HASH, compute_block_hash
+from .bill_hasher import BillHasher
 from .models import LedgerRecord
+
 
 logger = logging.getLogger(__name__)
 
@@ -77,6 +80,10 @@ class BlockchainLedger:
 
     def __init__(self, db: Database) -> None:
         self._db = db
+        # Application-level lock to prevent TOCTOU race condition in add_record.
+        # (BUG-012 fix: concurrent calls could fetch the same tip index and then
+        #  one insert would silently fail with ON CONFLICT DO NOTHING.)
+        self._write_lock = threading.Lock()
         # Incremental verification cache
         self._last_verified_index: int = -1
         self._last_verified_hash: str = ""
@@ -93,7 +100,7 @@ class BlockchainLedger:
     # ------------------------------------------------------------------
 
     def add_record(self, data: Any) -> LedgerRecord:
-        """Append a new block to the chain.
+        """Append a new block to the chain (thread-safe).
 
         Args:
             data: Any JSON-serialisable value (dict, str, list, …).
@@ -106,8 +113,23 @@ class BlockchainLedger:
             RuntimeError: If the insert conflicts (should never happen
                           in normal operation — signals a DB issue).
         """
-        # 1. Derive bill_hash from raw payload
-        bill_hash = hash_payload(data)
+        with self._write_lock:  # BUG-012 fix: serialise concurrent inserts
+            return self._add_record_locked(data)
+
+    def _add_record_locked(self, data: Any) -> LedgerRecord:
+        """Internal implementation — caller MUST hold self._write_lock."""
+        # 1. Derive bill_hash from raw payload using the same canonicaliser as
+        #    BillHasher / BillVerifier so hashes are consistent end-to-end.
+        #    (BUG-013 fix: was hash_payload(data) which used plain json.dumps
+        #     without float normalisation, producing different hashes from the
+        #     verify path for payloads containing floats.)
+        if isinstance(data, dict):
+            bill_hash = BillHasher.quick_hash(data)
+        else:
+            # Non-dict payloads (str/bytes) fall back to hash_payload behaviour
+            from .hashing import hash_payload
+            bill_hash = hash_payload(data)
+
 
         # 2. Fetch chain tip to get previous_hash and next index
         tip = self._db.fetch_latest_block()

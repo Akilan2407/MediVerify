@@ -14,24 +14,36 @@ import {
 const ROOT_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
 const API_URL = `${ROOT_URL}/api`;
 
+// ── Authenticated instance for /api/* routes ──────────────────────────────
 export const api = axios.create({
   baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// Attach JWT token automatically
-api.interceptors.request.use((config) => {
+// ── Authenticated instance for /ledger/* and /audit/* routes ─────────────
+// These sit outside the /api prefix but on the same server, so they need
+// their own base-URL instance. The JWT interceptor is attached identically.
+const ledgerApi = axios.create({
+  baseURL: ROOT_URL,
+  headers: { 'Content-Type': 'application/json' },
+});
+
+// Shared JWT interceptor — reused for both instances
+const jwtInterceptor = (config: any) => {
   const token = localStorage.getItem('token');
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
-}, (error) => {
-  return Promise.reject(error);
-});
+};
+const jwtErrorHandler = (error: any) => Promise.reject(error);
 
+api.interceptors.request.use(jwtInterceptor, jwtErrorHandler);
+ledgerApi.interceptors.request.use(jwtInterceptor, jwtErrorHandler);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Auth Service
+// ─────────────────────────────────────────────────────────────────────────────
 export const authService = {
   async login(email: string, password: string): Promise<{ success: boolean; token: string; user_id: string; email: string; user_type: User['user_type']; full_name: string; is_verified: boolean }> {
     const res = await api.post('/auth/login', { email, password });
@@ -95,6 +107,9 @@ export const authService = {
   }
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Claims Service
+// ─────────────────────────────────────────────────────────────────────────────
 export const claimsService = {
   async submitClaim(claimData: { patient_id: string; hospital_id: string; total_amount: number; bill_items: any[] }): Promise<any> {
     const res = await api.post('/claims/submit', claimData);
@@ -137,35 +152,36 @@ export const claimsService = {
   }
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Ledger & Audit Service
+// Uses `ledgerApi` (baseURL = ROOT_URL) — same JWT interceptor as `api`.
+// No more repeated localStorage.getItem('token') in every method.
+// ─────────────────────────────────────────────────────────────────────────────
 export const ledgerService = {
   async addBillToLedger(bill: Record<string, unknown>): Promise<AddBillResponse> {
-    const res = await axios.post(`${ROOT_URL}/ledger/add`, { bill });
+    const res = await ledgerApi.post('/ledger/add', { bill });
     return res.data;
   },
 
-  // Existing ledger overview
   async getLedgerOverview(): Promise<LedgerAuditResponse> {
-    const res = await axios.get(`${ROOT_URL}/ledger/audit`);
+    const res = await ledgerApi.get('/ledger/audit');
     return res.data;
   },
 
-  // Deep audit check
   async runDeepAudit(): Promise<DeepAuditResponse> {
-    const res = await axios.get(`${ROOT_URL}/audit/report`);
+    const res = await ledgerApi.get('/audit/report');
     return res.data;
   },
 
-  // Audit event log viewer
   async getAuditLogs(action?: string): Promise<AuditEvent[]> {
-    const param = action ? `?action=${action}` : '';
-    const res = await axios.get(`${ROOT_URL}/audit/log${param}`);
+    const params = action ? { action } : {};
+    const res = await ledgerApi.get('/audit/log', { params });
     // Backend returns { total: X, limit: Y, offset: Z, events: [...] }
     return res.data.events || [];
   },
 
-  // Blockchain verify block by hash
   async verifyBlockHash(hash: string): Promise<LedgerVerifyResponse> {
-    const res = await axios.get(`${ROOT_URL}/ledger/verify/${hash}`);
+    const res = await ledgerApi.get(`/ledger/verify/${hash}`);
     return res.data;
   }
 };

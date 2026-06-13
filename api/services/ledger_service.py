@@ -7,7 +7,7 @@ All domain exceptions are caught here and re-raised as HTTPExceptions.
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from fastapi import HTTPException, status
 

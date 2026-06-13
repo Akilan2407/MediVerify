@@ -6,6 +6,8 @@ from typing import Any, List, Optional
 from datetime import datetime
 from fastapi import HTTPException, status
 
+from ledger.audit import AuditAction, AuditStatus  # BUG-015 fix: use enums
+
 logger = logging.getLogger(__name__)
 
 
@@ -20,13 +22,22 @@ class ClaimsService:
         claim_id = f"CLAIM-{uuid.uuid4().hex[:8]}"
         claim_number = f"CLM-{uuid.uuid4().hex[:6].upper()}"
         
-        # Verify hospital verification status
+        # Verify hospital exists and is of the correct type
         hospital = self._db.fetch_user_by_id(req.hospital_id)
         if not hospital or hospital["user_type"] != "hospital":
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Invalid hospital provider identifier."
             )
+
+        # BUG-010 fix: reject claims from unverified hospitals
+        if not hospital["is_verified"]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="This hospital provider has not been verified by an administrator. "
+                       "Claims cannot be submitted until verification is approved."
+            )
+
             
         # Get standard pricing index
         pricing = self._db.fetch_standard_pricing()
@@ -102,10 +113,10 @@ class ClaimsService:
                 detail="Failed to submit claim to internal database."
             )
             
-        # Log event
+        # Log event — BUG-015 fix: use AuditAction/AuditStatus enums
         self._audit_logger.log(
-            action="upload",
-            status="success",
+            AuditAction.UPLOAD,
+            status=AuditStatus.SUCCESS,
             bill_hash=None,
             block_index=None,
             actor=req.hospital_id,
@@ -166,7 +177,7 @@ class ClaimsService:
         success = self._db.update_claim_status(
             claim_id=claim_id,
             status="approved",
-            blockchain_tx_hash=record.current_hash,
+            blockchain_tx_hash=record.bill_hash,
             blockchain_verified=True
         )
         
@@ -176,10 +187,10 @@ class ClaimsService:
                 detail="Claim state update failed."
             )
             
-        # Log to audit trail
+        # Log to audit trail — BUG-015 fix: use AuditAction/AuditStatus enums
         self._audit_logger.log(
-            action="verification",
-            status="success",
+            AuditAction.VERIFICATION,
+            status=AuditStatus.SUCCESS,
             bill_hash=record.bill_hash,
             block_index=record.index,
             actor=actor_id,
@@ -218,10 +229,10 @@ class ClaimsService:
                 detail="Claim state update failed."
             )
             
-        # Log to audit trail
+        # Log to audit trail — BUG-015 fix: use AuditAction/AuditStatus enums
         self._audit_logger.log(
-            action="verification",
-            status="failure",
+            AuditAction.VERIFICATION,
+            status=AuditStatus.FAILURE,
             bill_hash=None,
             block_index=None,
             actor=actor_id,

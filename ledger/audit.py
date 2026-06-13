@@ -31,6 +31,9 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+# BUG-016 fix: imports moved out of the per-block loop
+from ledger.hashing import GENESIS_HASH, compute_block_hash
+
 logger = logging.getLogger(__name__)
 
 
@@ -300,7 +303,6 @@ class AuditAnalyzer:
                 continue
 
             # Check B: genesis sentinel
-            from ledger.hashing import GENESIS_HASH
             if i == 0 and block.previous_hash != GENESIS_HASH:
                 issues.append(IntegrityIssue(
                     type="GENESIS_MISMATCH",
@@ -334,7 +336,6 @@ class AuditAnalyzer:
                     ))
 
             # Check D: hash recomputation (detects field-level modification)
-            from ledger.hashing import compute_block_hash
             recomputed = compute_block_hash(
                 block.index,
                 block.timestamp,

@@ -585,39 +585,60 @@ class Database:
             return claim
 
     def fetch_claims_by_user(self, user_id: str, user_type: str) -> List[dict]:
+        """Return claims with both patient_name and hospital_name always populated.
+
+        BUG-006 fix: previous per-type queries omitted one of the name joins,
+        causing Pydantic validation errors on the claims-list endpoint.
+        BUG-014 fix: use parameterized query for all user types; pass empty
+        tuple instead of None for admin/insurer so the cursor stays clean.
+        """
         if user_type == "patient":
             sql = """
-            SELECT c.*, h.full_name as hospital_name
+            SELECT c.*,
+                   p.full_name AS patient_name,
+                   h.full_name AS hospital_name
             FROM claims c
+            JOIN users p ON c.patient_id  = p.user_id
             JOIN users h ON c.hospital_id = h.user_id
             WHERE c.patient_id = %s
             ORDER BY c.created_at DESC;
             """
+            params = (user_id,)
         elif user_type == "hospital":
             sql = """
-            SELECT c.*, p.full_name as patient_name
+            SELECT c.*,
+                   p.full_name AS patient_name,
+                   h.full_name AS hospital_name
             FROM claims c
-            JOIN users p ON c.patient_id = p.user_id
+            JOIN users p ON c.patient_id  = p.user_id
+            JOIN users h ON c.hospital_id = h.user_id
             WHERE c.hospital_id = %s
             ORDER BY c.created_at DESC;
             """
+            params = (user_id,)
         else:
+            # insurer / admin — return all claims
             sql = """
-            SELECT c.*, p.full_name as patient_name, h.full_name as hospital_name
+            SELECT c.*,
+                   p.full_name AS patient_name,
+                   h.full_name AS hospital_name
             FROM claims c
-            JOIN users p ON c.patient_id = p.user_id
+            JOIN users p ON c.patient_id  = p.user_id
             JOIN users h ON c.hospital_id = h.user_id
             ORDER BY c.created_at DESC;
             """
+            params = ()  # BUG-014 fix: empty tuple instead of None
+
         with self._cursor() as cur:
-            cur.execute(sql, (user_id,) if user_type in ("patient", "hospital") else None)
+            cur.execute(sql, params)
             claims = []
             for r in cur.fetchall():
                 d = dict(r)
                 d["total_amount"] = float(d["total_amount"])
-                d["fraud_score"] = float(d["fraud_score"])
+                d["fraud_score"]  = float(d["fraud_score"])
                 claims.append(d)
             return claims
+
 
     def fetch_all_claims(self) -> List[dict]:
         sql = """
@@ -705,9 +726,16 @@ class Database:
             report = []
             for r in cur.fetchall():
                 d = dict(r)
-                d["avg_fraud_score"] = float(d["avg_fraud_score"]) if d["avg_fraud_score"] else 0.0
+                # BUG-011 fix: LEFT JOIN can produce NULL aggregate values for
+                # hospitals with zero claims; guard all numeric columns explicitly.
+                d["total_claims"]    = int(d["total_claims"])    if d["total_claims"]    is not None else 0
+                d["approved_claims"] = int(d["approved_claims"]) if d["approved_claims"] is not None else 0
+                d["rejected_claims"] = int(d["rejected_claims"]) if d["rejected_claims"] is not None else 0
+                d["fraud_claims"]    = int(d["fraud_claims"])    if d["fraud_claims"]    is not None else 0
+                d["avg_fraud_score"] = float(d["avg_fraud_score"]) if d["avg_fraud_score"] is not None else 0.0
                 report.append(d)
             return report
+
 
 
 # ---------------------------------------------------------------------------

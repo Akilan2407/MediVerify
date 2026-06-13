@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Layers, CheckCircle, ShieldAlert, Clock, Plus, Inbox, MessageSquare } from 'lucide-react';
+import {
+  Layers, CheckCircle, ShieldAlert, Clock,
+  Plus, Inbox, MessageSquare, FileText, Settings, ArrowRight
+} from 'lucide-react';
 import { useUserClaims, useHospitals } from '../hooks/useClaims';
 import { StatCard } from '../components/shared/StatCard';
 import { StatusBadge } from '../components/shared/StatusBadge';
@@ -42,18 +45,11 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
     return () => clearTimeout(timer);
   }, [claims, refetch]);
 
-  const tabClass = (active: boolean) =>
-    `pb-2 font-semibold border-b-2 transition cursor-pointer text-xs ${
-      active
-        ? 'border-blue-500 text-blue-500'
-        : 'border-transparent hover:opacity-80'
-    }`;
-
   if (isLoading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-10 rounded-xl w-48" style={{ background: 'var(--bg-elevated)' }} />
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="dash-page animate-pulse">
+        <div className="h-12 rounded-xl w-64" style={{ background: 'var(--bg-elevated)' }} />
+        <div className="stats-grid">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="h-28 rounded-xl" style={{ background: 'var(--bg-elevated)' }} />
           ))}
@@ -63,31 +59,32 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
     );
   }
 
-  const totalClaims = claims.length;
+  const totalClaims    = claims.length;
   const approvedClaims = claims.filter(c => c.claim_status === 'approved').length;
-  const pendingClaims = claims.filter(c => c.claim_status === 'pending').length;
-  const fraudClaims = claims.filter(c => c.claim_status === 'fraud_detected').length;
+  const pendingClaims  = claims.filter(c => c.claim_status === 'pending').length;
+  const fraudClaims    = claims.filter(c => c.claim_status === 'fraud_detected').length;
 
   const handleClaimSubmitSuccess = () => { refetch(); setCurrentView('overview'); };
   const criticalClaim = claims.find(c => c.fraud_risk_level === 'critical' && c.claim_status === 'pending');
 
+  const tabs = [
+    { id: 'overview',   label: 'Overview',   icon: <Layers   className="w-3.5 h-3.5" /> },
+    { id: 'documents',  label: 'Documents',  icon: <FileText  className="w-3.5 h-3.5" /> },
+    { id: 'settings',   label: 'Settings',   icon: <Settings  className="w-3.5 h-3.5" /> },
+  ] as const;
+
   return (
-    <div className="space-y-6">
+    <div className="dash-page animate-fade-up">
       {/* Header */}
-      <div className="flex justify-between items-center pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
+      <div className="dash-header">
         <div>
-          <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-            Welcome Back, {currentUser.full_name}
+          <h2 className="dash-title">
+            Welcome Back, <span style={{ color: 'var(--accent-primary)' }}>{currentUser.full_name}</span>
           </h2>
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Patient Claim Workspace • Node {currentUser.user_id}
-          </p>
+          <p className="dash-subtitle">Patient Claim Workspace &nbsp;·&nbsp; Node {currentUser.user_id}</p>
         </div>
         {currentView === 'overview' && !selectedClaim && (
-          <button
-            onClick={() => setCurrentView('submit')}
-            className="btn btn-primary text-xs font-semibold gap-1.5"
-          >
+          <button onClick={() => setCurrentView('submit')} className="btn btn-primary">
             <Plus className="w-4 h-4" /> Submit New Claim
           </button>
         )}
@@ -97,100 +94,110 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
         <ClaimDetails claim={selectedClaim} onBack={() => { setSelectedClaim(null); refetch(); }} />
       ) : (
         <>
-          {/* Tabs */}
-          <div className="flex gap-5 pb-1" style={{ borderBottom: '1px solid var(--border)' }}>
-            <button onClick={() => setCurrentView('overview')} className={tabClass(currentView === 'overview')}
-              style={currentView !== 'overview' ? { color: 'var(--text-secondary)' } : undefined}>
-              Claims Overview
-            </button>
-            <button onClick={() => setCurrentView('documents')} className={tabClass(currentView === 'documents')}
-              style={currentView !== 'documents' ? { color: 'var(--text-secondary)' } : undefined}>
-              Documents Pinboard
-            </button>
-            <button onClick={() => setCurrentView('settings')} className={tabClass(currentView === 'settings')}
-              style={currentView !== 'settings' ? { color: 'var(--text-secondary)' } : undefined}>
-              Settings
-            </button>
+          {/* Tab bar */}
+          <div className="dash-tabs">
+            {tabs.map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setCurrentView(tab.id)}
+                className={`dash-tab ${currentView === tab.id ? 'active' : ''}`}
+              >
+                <span className="flex items-center gap-1.5">{tab.icon}{tab.label}</span>
+              </button>
+            ))}
           </div>
 
           {currentView === 'submit' && (
-            <ClaimSubmissionForm patientId={currentUser.user_id} hospitals={hospitals} onSuccess={handleClaimSubmitSuccess} onCancel={() => setCurrentView('overview')} />
+            <ClaimSubmissionForm
+              patientId={currentUser.user_id}
+              hospitals={hospitals}
+              onSuccess={handleClaimSubmitSuccess}
+              onCancel={() => setCurrentView('overview')}
+            />
           )}
 
           {currentView === 'documents' && <DocumentGallery />}
 
           {currentView === 'settings' && (
             <div className="card">
-              <h4 className="font-bold text-sm" style={{ color: 'var(--text-primary)' }}>Security Profile Config</h4>
-              <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Manage encryption tunnels and validator nodes.</p>
-              <div className="mt-4 p-4 rounded-xl text-xs space-y-2 max-w-sm" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-                <div className="flex justify-between">
-                  <span style={{ color: 'var(--text-secondary)' }}>Mnemonic backup:</span>
-                  <span className="text-emerald-500 font-semibold">Configured</span>
+              <h4 className="section-title">Security Profile Config</h4>
+              <p className="text-sm mb-4" style={{ color: 'var(--text-muted)' }}>
+                Manage encryption tunnels and validator nodes.
+              </p>
+              <div className="info-block max-w-sm">
+                <div className="info-block-row">
+                  <span>Mnemonic backup</span>
+                  <span className="text-emerald-400">Configured</span>
                 </div>
-                <div className="flex justify-between">
-                  <span style={{ color: 'var(--text-secondary)' }}>Encryption Tunnel:</span>
-                  <span className="text-blue-500 font-mono">AES-256 GCM</span>
+                <div className="info-block-row">
+                  <span>Encryption Tunnel</span>
+                  <span className="font-mono text-blue-400">AES-256 GCM</span>
+                </div>
+                <div className="info-block-row">
+                  <span>Node ID</span>
+                  <span className="font-mono text-[11px]">{currentUser.user_id}</span>
                 </div>
               </div>
             </div>
           )}
 
           {currentView === 'overview' && (
-            <div className="space-y-6">
+            <div className="dash-page">
               {criticalClaim && (
-                <FraudAlert claimNumber={criticalClaim.claim_number} score={criticalClaim.fraud_score} reason={criticalClaim.ai_verification_result} onInvestigate={() => setSelectedClaim(criticalClaim)} />
+                <FraudAlert
+                  claimNumber={criticalClaim.claim_number}
+                  score={criticalClaim.fraud_score}
+                  reason={criticalClaim.ai_verification_result}
+                  onInvestigate={() => setSelectedClaim(criticalClaim)}
+                />
               )}
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <StatCard title="Billed Claims" value={totalClaims} icon={<Layers className="w-4 h-4 text-blue-400" />} glowColor="blue" />
-                <StatCard title="Approved Claims" value={approvedClaims} icon={<CheckCircle className="w-4 h-4 text-emerald-400" />} glowColor="green" />
-                <StatCard title="Pending Audits" value={pendingClaims} icon={<Clock className="w-4 h-4 text-yellow-400" />} glowColor="yellow" />
-                <StatCard title="Fraud Flagged" value={fraudClaims} icon={<ShieldAlert className="w-4 h-4 text-rose-400" />} glowColor="red" />
+              {/* KPI row */}
+              <div className="stats-grid">
+                <StatCard title="Billed Claims"    value={totalClaims}    icon={<Layers      className="w-4 h-4 text-blue-400"    />} glowColor="blue"   />
+                <StatCard title="Approved Claims"  value={approvedClaims} icon={<CheckCircle className="w-4 h-4 text-emerald-400" />} glowColor="green"  />
+                <StatCard title="Pending Audits"   value={pendingClaims}  icon={<Clock       className="w-4 h-4 text-yellow-400"  />} glowColor="yellow" />
+                <StatCard title="Fraud Flagged"    value={fraudClaims}    icon={<ShieldAlert className="w-4 h-4 text-rose-400"    />} glowColor="red"    />
               </div>
 
-              {/* Claims Table */}
+              {/* Claims table */}
               <div className="card">
-                <h4 className="text-sm font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
-                  Recent Claim Invoices (Last 5 Claims)
-                </h4>
+                <div className="flex justify-between items-center mb-4">
+                  <h4 className="section-title" style={{ marginBottom: 0 }}>Recent Claim Invoices</h4>
+                  <span className="text-[11px] px-2 py-0.5 rounded-full font-semibold font-mono"
+                    style={{ background: 'var(--bg-elevated)', color: 'var(--text-muted)' }}>
+                    Last {Math.min(claims.length, 5)} of {claims.length}
+                  </span>
+                </div>
 
                 {claims.length > 0 ? (
-                  <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
-                    <table className="w-full text-left text-xs border-collapse">
+                  <div className="data-table-wrap">
+                    <table className="data-table">
                       <thead>
-                        <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
-                          <th className="p-3 text-[10px] font-semibold uppercase tracking-wider">Claim Ref</th>
-                          <th className="p-3 text-[10px] font-semibold uppercase tracking-wider">Hospital Provider</th>
-                          <th className="p-3 text-[10px] font-semibold uppercase tracking-wider text-right">Billed Total ($)</th>
-                          <th className="p-3 text-[10px] font-semibold uppercase tracking-wider">Fraud Score</th>
-                          <th className="p-3 text-[10px] font-semibold uppercase tracking-wider">Status</th>
-                          <th className="p-3 text-[10px] font-semibold uppercase tracking-wider text-center">Inspect</th>
+                        <tr>
+                          <th>Claim Ref</th>
+                          <th>Hospital Provider</th>
+                          <th className="text-right">Billed Total</th>
+                          <th>Fraud Score</th>
+                          <th>Status</th>
+                          <th className="text-center">Inspect</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {claims.slice(0, 5).map((claim) => (
-                          <tr
-                            key={claim.claim_id}
-                            className="transition-colors"
-                            style={{ borderBottom: '1px solid var(--border)' }}
-                          >
-                            <td className="p-3 font-bold" style={{ color: 'var(--text-primary)' }}>{claim.claim_number}</td>
-                            <td className="p-3" style={{ color: 'var(--text-secondary)' }}>{claim.hospital_name || claim.hospital_id}</td>
-                            <td className="p-3 text-right font-mono" style={{ color: 'var(--text-primary)' }}>${claim.total_amount.toFixed(2)}</td>
-                            <td className="p-3 w-40">
-                              <FraudScoreIndicator score={claim.fraud_score} />
-                            </td>
-                            <td className="p-3">
-                              <StatusBadge status={claim.claim_status} />
-                            </td>
-                            <td className="p-3 text-center">
+                        {claims.slice(0, 5).map(claim => (
+                          <tr key={claim.claim_id}>
+                            <td className="td-bold td-mono">{claim.claim_number}</td>
+                            <td className="td-secondary">{claim.hospital_name || claim.hospital_id}</td>
+                            <td className="td-mono text-right">${claim.total_amount.toFixed(2)}</td>
+                            <td style={{ width: '9rem' }}><FraudScoreIndicator score={claim.fraud_score} /></td>
+                            <td><StatusBadge status={claim.claim_status} /></td>
+                            <td className="text-center">
                               <button
                                 onClick={() => setSelectedClaim(claim)}
-                                className="btn-secondary text-[10px] font-semibold"
-                                style={{ padding: '0.25rem 0.6rem', borderRadius: '6px', cursor: 'pointer' }}
+                                className="btn btn-secondary btn-sm"
+                                style={{ gap: '0.3rem' }}
                               >
-                                View File
+                                View <ArrowRight className="w-3 h-3" />
                               </button>
                             </td>
                           </tr>
@@ -199,11 +206,9 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                     </table>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center p-10 text-center rounded-xl" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-                    <Inbox className="w-10 h-10 mb-2" style={{ color: 'var(--text-secondary)' }} />
-                    <p className="text-xs italic" style={{ color: 'var(--text-secondary)' }}>
-                      No claim histories registered. Click 'Submit New Claim' above to seed.
-                    </p>
+                  <div className="empty-state">
+                    <Inbox className="w-10 h-10 empty-state-icon" />
+                    <p>No claim histories registered. Click <strong>Submit New Claim</strong> to get started.</p>
                   </div>
                 )}
               </div>
@@ -214,4 +219,5 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
     </div>
   );
 };
+
 export default PatientDashboard;

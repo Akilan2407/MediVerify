@@ -27,6 +27,8 @@ class UserAuthResponse(BaseModel):
     user_id: str
     email: str
     user_type: str
+    full_name: str
+    is_verified: bool
     token: str
     message: str
 

@@ -76,6 +76,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       className="min-h-screen flex items-center justify-center px-4 py-12"
       style={{ background: 'var(--bg-primary)' }}
     >
+      {/* Theme toggle */}
       <button
         onClick={toggleTheme}
         id="login-theme-toggle"
@@ -86,48 +87,62 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           top: '1.25rem',
           right: '1.25rem',
           zIndex: 50,
-          padding: '0.65rem',
-          borderRadius: '12px',
+          padding: '0.6rem',
+          borderRadius: '10px',
           cursor: 'pointer',
         }}
       >
         {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
       </button>
 
-      <div className="login-shell w-full max-w-[480px] animate-fade-up min-w-0">
-        <div className="card login-panel w-full min-w-0 overflow-hidden">
-          <div className="flex flex-col items-center text-center gap-2">
+      <div className="login-shell w-full max-w-[460px] animate-fade-up min-w-0">
+        <div className="card login-panel w-full min-w-0">
+
+          {/* ── Brand header ── */}
+          <div className="flex flex-col items-center text-center gap-3">
             <div
               className="p-4 rounded-2xl"
               style={{
-                background: 'rgba(59, 130, 246, 0.1)',
-                border: '1px solid rgba(59, 130, 246, 0.2)',
+                background: 'rgba(59, 130, 246, 0.10)',
+                border: '1px solid rgba(59, 130, 246, 0.22)',
                 color: 'var(--accent-primary)',
+                boxShadow: '0 0 28px rgba(59,130,246,0.12)',
               }}
             >
-              <ShieldCheck className="w-9 h-9" />
+              <ShieldCheck className="w-10 h-10" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              HealthClaim Verifier
-            </h1>
-            <p className="text-sm leading-relaxed max-w-[34rem]" style={{ color: 'var(--text-secondary)' }}>
-              Cryptographic Blockchain Verification &amp; Fraud Diagnostics
-            </p>
+            <div>
+              <h1
+                className="text-2xl font-bold tracking-tight"
+                style={{ color: 'var(--text-primary)', letterSpacing: '-0.01em' }}
+              >
+                HealthClaim Verifier
+              </h1>
+              <p
+                className="text-sm mt-1"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Cryptographic Blockchain Verification &amp; Fraud Diagnostics
+              </p>
+            </div>
           </div>
 
+          {/* ── Auth form section ── */}
           <div className="login-section min-w-0">
             <h2
-              className="text-sm font-bold uppercase tracking-widest mb-6"
-              style={{ color: 'var(--text-secondary)' }}
+              className="text-[11px] font-bold uppercase tracking-widest mb-5"
+              style={{ color: 'var(--text-muted)', letterSpacing: '0.10em' }}
             >
               {isRegister ? 'Create Node Account' : 'Authenticate Security Node'}
             </h2>
 
-            <form id="login-auth-form" onSubmit={handleSubmit} className="space-y-3">
+            <form id="login-auth-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+
+              {/* Full Name — register only */}
               {isRegister && (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5">
                   <label
-                    className="text-[12px] font-semibold uppercase tracking-wide"
+                    className="text-[11px] font-semibold uppercase tracking-wider"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     Full Name
@@ -137,61 +152,56 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     placeholder="John Doe"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="input text-base"
+                    className="input"
                   />
                 </div>
               )}
 
-              <div className="flex flex-col gap-2">
+              {/* Email */}
+              <div className="flex flex-col gap-1.5">
                 <label
-                  className="text-[12px] font-semibold uppercase tracking-wide"
+                  className="text-[11px] font-semibold uppercase tracking-wider"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Email Address
                 </label>
-                <div className="relative w-full max-w-[23rem] min-w-0">
+                <div className="input-icon-wrap">
                   <input
                     type="email"
                     placeholder="e.g. admin@healthclaim.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="input text-base"
-                    style={{ paddingLeft: '2.6rem' }}
+                    className="input"
                   />
-                  <Mail
-                    className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2"
-                    style={{ color: 'var(--text-secondary)' }}
-                  />
+                  <Mail className="w-4 h-4 input-icon" />
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2">
+              {/* Password */}
+              <div className="flex flex-col gap-1.5">
                 <label
-                  className="text-[12px] font-semibold uppercase tracking-wide"
+                  className="text-[11px] font-semibold uppercase tracking-wider"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Node Password
                 </label>
-                <div className="relative w-full max-w-[23rem] min-w-0">
+                <div className="input-icon-wrap">
                   <input
                     type="password"
                     placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="input text-base"
-                    style={{ paddingLeft: '3rem' }}
+                    className="input"
                   />
-                  <Lock
-                    className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2"
-                    style={{ color: 'var(--text-secondary)' }}
-                  />
+                  <Lock className="w-4 h-4 input-icon" />
                 </div>
               </div>
 
+              {/* Role selector — register only */}
               {isRegister && (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-1.5">
                   <label
-                    className="text-[12px] font-semibold uppercase tracking-wide"
+                    className="text-[11px] font-semibold uppercase tracking-wider"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     Node Type (Role)
@@ -199,7 +209,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                   <select
                     value={userType}
                     onChange={(e) => setUserType(e.target.value)}
-                    className="input text-base"
+                    className="input"
                   >
                     <option value="patient">Patient User</option>
                     <option value="hospital">Hospital Provider</option>
@@ -208,58 +218,63 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                   </select>
                 </div>
               )}
-
             </form>
           </div>
 
-          <div className="login-action-row">
+          {/* ── Submit button ── */}
+          <div className="login-action-row flex flex-col gap-3">
             <button
               type="submit"
               form="login-auth-form"
               disabled={isLoading}
-              className="btn btn-primary login-submit-btn w-full text-sm font-semibold gap-2"
-              style={{ boxShadow: '0 6px 14px rgba(37,99,235,0.2)' }}
+              className="btn btn-primary login-submit-btn"
+              style={{ opacity: isLoading ? 0.75 : 1 }}
             >
               {isRegister ? <UserPlus className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-              {isLoading ? 'Processing...' : isRegister ? 'Register' : 'Verify Credentials'}
+              {isLoading ? 'Processing…' : isRegister ? 'Register Node' : 'Verify Credentials'}
             </button>
-          </div>
-            <div className="mt-3 text-center">
+
+            <div className="text-center">
               <button
                 onClick={() => setIsRegister(!isRegister)}
                 className="text-sm font-semibold hover:underline"
-                style={{ color: 'var(--accent-primary)' }}
+                style={{ color: 'var(--accent-primary)', cursor: 'pointer' }}
               >
-                {isRegister ? 'Already have an account? Sign In' : "Don't have an account? Register Node"}
+                {isRegister
+                  ? 'Already have an account? Sign In'
+                  : "Don't have an account? Register Node"}
               </button>
             </div>
+          </div>
 
-          <div className="login-section" style={{ paddingTop: '1.25rem' }}>
+          {/* ── Quick-access sandbox ── */}
+          <div className="login-section" style={{ paddingTop: '1.5rem' }}>
             <p
-              className="text-[12px] font-bold uppercase tracking-widest text-center mb-4"
-              style={{ color: 'var(--text-secondary)' }}
+              className="text-[11px] font-bold uppercase tracking-widest text-center mb-4"
+              style={{ color: 'var(--text-muted)', letterSpacing: '0.10em' }}
             >
               Sandbox Demo Quick Access
             </p>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { email: 'patient@healthclaim.com', label: 'Patient Portal', icon: User },
+                { email: 'patient@healthclaim.com',  label: 'Patient Portal',    icon: User },
                 { email: 'hospital@healthclaim.com', label: 'Hospital Provider', icon: Building2 },
-                { email: 'insurer@healthclaim.com', label: 'Insurer Adjuster', icon: Shield },
-                { email: 'admin@healthclaim.com', label: 'System Admin', icon: MonitorCog },
+                { email: 'insurer@healthclaim.com',  label: 'Insurer Adjuster',  icon: Shield },
+                { email: 'admin@healthclaim.com',    label: 'System Admin',      icon: MonitorCog },
               ].map(({ email: roleEmail, label, icon: Icon }) => (
                 <button
                   key={roleEmail}
                   onClick={() => handleQuickLogin(roleEmail)}
-                  className="quick-login-btn btn-secondary text-sm font-semibold"
+                  className="quick-login-btn btn-secondary"
                   style={{ cursor: 'pointer' }}
                 >
-                  <Icon className="w-5 h-5 shrink-0" />
-                  <span>{label}</span>
+                  <Icon className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                  <span style={{ color: 'var(--text-primary)' }}>{label}</span>
                 </button>
               ))}
             </div>
           </div>
+
         </div>
       </div>
     </div>
