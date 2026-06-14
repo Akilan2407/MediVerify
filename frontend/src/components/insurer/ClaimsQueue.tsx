@@ -68,7 +68,7 @@ export const ClaimsQueue: React.FC<ClaimsQueueProps> = ({ claims, onReview }) =>
       {/* Table */}
       <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-left border-collapse" style={{ minWidth: '700px', fontSize: '0.82rem' }}>
             <thead>
               <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
                 <th className="p-3 text-[10px] font-semibold uppercase">Claim Ref</th>
@@ -99,8 +99,8 @@ export const ClaimsQueue: React.FC<ClaimsQueueProps> = ({ claims, onReview }) =>
                       {claim.claim_number}
                       {isHighRisk && claim.claim_status === 'pending' && <ShieldAlert className="w-3.5 h-3.5 text-red-500 inline ml-1.5 align-middle" />}
                     </td>
-                    <td className="p-3 truncate max-w-[120px]" style={{ color: 'var(--text-secondary)' }}>{claim.patient_name || claim.patient_id}</td>
-                    <td className="p-3 truncate max-w-[120px]" style={{ color: 'var(--text-secondary)' }}>{claim.hospital_name || claim.hospital_id}</td>
+                    <td className="p-3 font-mono text-[11px]" style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }}>{claim.patient_name || claim.patient_id}</td>
+                    <td className="p-3 font-mono text-[11px]" style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '160px' }}>{claim.hospital_name || claim.hospital_id}</td>
                     <td className="p-3 font-mono" style={{ color: 'var(--text-primary)' }}>${claim.total_amount.toFixed(2)}</td>
                     <td className="p-3 w-40"><FraudScoreIndicator score={claim.fraud_score} /></td>
                     <td className="p-3 font-mono" style={{ color: 'var(--text-secondary)' }}>{new Date(claim.created_at).toLocaleDateString()}</td>

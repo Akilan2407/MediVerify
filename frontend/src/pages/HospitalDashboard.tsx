@@ -130,11 +130,11 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
                     </thead>
                     <tbody>
                       {claims.slice(0, 6).map(claim => (
-                        <tr key={claim.claim_id}>
-                          <td className="td-bold td-mono">{claim.claim_number}</td>
-                          <td className="td-secondary">{claim.patient_name || claim.patient_id}</td>
-                          <td className="td-mono text-right">${claim.total_amount.toFixed(2)}</td>
-                          <td style={{ width: '8rem' }}><FraudScoreIndicator score={claim.fraud_score} /></td>
+                          <tr key={claim.claim_id}>
+                          <td className="td-bold td-mono" style={{ whiteSpace: 'nowrap' }}>{claim.claim_number}</td>
+                          <td className="td-secondary" style={{ maxWidth: '160px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{claim.patient_name || claim.patient_id}</td>
+                          <td className="td-mono text-right" style={{ whiteSpace: 'nowrap' }}>${claim.total_amount.toFixed(2)}</td>
+                          <td style={{ minWidth: '8rem', maxWidth: '10rem' }}><FraudScoreIndicator score={claim.fraud_score} /></td>
                           <td><StatusBadge status={claim.claim_status} /></td>
                         </tr>
                       ))}

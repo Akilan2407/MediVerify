@@ -44,7 +44,7 @@ export const UserManagement: React.FC<UserManagementProps> = ({ users, onUpdateR
 
       <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full text-left border-collapse" style={{ minWidth: '640px', fontSize: '0.82rem' }}>
             <thead>
               <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
                 <th className="p-3 text-[10px] font-semibold uppercase">User ID</th>

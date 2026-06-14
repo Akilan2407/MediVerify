@@ -11,6 +11,8 @@ import {
   Building2,
   Shield,
   MonitorCog,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { authService } from '../services/api';
 import { toast } from 'react-toastify';
@@ -28,6 +30,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [fullName, setFullName] = useState('');
   const [userType, setUserType] = useState('patient');
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,13 +190,38 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 </label>
                 <div className="input-icon-wrap">
                   <input
-                    type="password"
-                    placeholder="Password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="input"
+                    style={{ paddingRight: '2.75rem' }}
                   />
+                  {/* Lock icon — left side (same as email's Mail icon) */}
                   <Lock className="w-4 h-4 input-icon" />
+                  {/* Eye toggle — right side */}
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    title={showPassword ? 'Hide password' : 'Show password'}
+                    style={{
+                      position: 'absolute',
+                      right: '0.75rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'none',
+                      border: 'none',
+                      cursor: 'pointer',
+                      padding: '0',
+                      display: 'flex',
+                      alignItems: 'center',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    {showPassword
+                      ? <EyeOff className="w-4 h-4" />
+                      : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 

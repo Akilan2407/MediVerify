@@ -217,7 +217,7 @@ html.light body::after {
   box-shadow: var(--shadow-sm);
   padding: 1.75rem;
   position: relative;
-  overflow: hidden;
+  overflow: visible; /* Allow inner tables and tooltips to overflow without clipping */
 }
 
 .card::before {
@@ -227,12 +227,20 @@ html.light body::after {
   border-radius: inherit;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.02) 0%, transparent 55%);
   pointer-events: none;
+  border-radius: inherit;
+  z-index: 0;
+}
+
+/* Children above the shine overlay */
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .card:hover {
   border-color: var(--border-hover);
   box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  /* Removed translateY — it causes adjacent cards to overlap on hover */
 }
 
 /* ── Accent-border card variants ── */
@@ -268,25 +276,31 @@ html.light body::after {
 .dash-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;        /* Vertically center title + action button */
   gap: 1rem;
-  padding-bottom: 1.25rem;
+  flex-wrap: wrap;            /* Action button wraps below on narrow screens — never overlaps */
+  padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--border);
 }
 
 .dash-title {
-  font-size: 1.3rem;
+  font-size: 1.5rem;          /* Increased from 1.3rem for stronger visual hierarchy */
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
+  /* Prevent very long names from breaking the layout */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .dash-subtitle {
-  font-size: 0.78rem;
-  margin-top: 0.25rem;
+  font-size: 0.82rem;         /* Increased from 0.78rem */
+  margin-top: 0.3rem;
   color: var(--text-muted);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.015em;
 }
 
 /* ── Tab bar ── */
@@ -297,7 +311,15 @@ html.light body::after {
   border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  width: fit-content;
+  width: 100%;            /* Full width so it doesn't overflow the header */
+  max-width: fit-content;
+  overflow-x: auto;       /* Scroll horizontally when tabs don't fit (e.g. Admin 5 tabs) */
+  flex-shrink: 0;
+  scrollbar-width: none;  /* Hide scrollbar on Firefox */
+}
+
+.dash-tabs::-webkit-scrollbar {
+  display: none;          /* Hide scrollbar on Chrome/Safari */
 }
 
 .dash-tab {
@@ -328,25 +350,33 @@ html.light body::after {
 .stats-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-@media (min-width: 768px) {
+@media (min-width: 600px) {
   .stats-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .stats-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 /* ── Two-column content grid ── */
 .content-grid {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.5rem;
   grid-template-columns: 1fr;
 }
 
 @media (min-width: 1024px) {
   .content-grid {
-    grid-template-columns: 2fr 1fr;
+    /* 5fr 2fr gives the right sidebar 28% — enough for cards but not cramped */
+    grid-template-columns: minmax(0, 5fr) minmax(280px, 2fr);
+    align-items: start; /* Prevent columns stretching to equal height and overflowing */
   }
 }
 
@@ -401,15 +431,20 @@ html.light body::after {
    ============================================================ */
 .data-table-wrap {
   border-radius: var(--radius-sm);
-  overflow: hidden;
+  overflow-x: auto;          /* Horizontal scroll when table wider than container */
+  overflow-y: visible;
   border: 1px solid var(--border);
+  /* Prevent the border-radius from clipping the scroll area */
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
   width: 100%;
+  min-width: 560px;          /* Never compress below this — text stays on one line */
   text-align: left;
-  font-size: 0.78rem;
+  font-size: 0.82rem;        /* Bumped up from 0.78rem for legibility */
   border-collapse: collapse;
+  table-layout: auto;        /* Columns size to content */
 }
 
 .data-table thead tr {
@@ -418,19 +453,20 @@ html.light body::after {
 }
 
 .data-table th {
-  padding: 0.75rem 1rem;
-  font-size: 0.65rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   color: var(--text-muted);
-  white-space: nowrap;
+  white-space: nowrap;       /* Header text never wraps */
 }
 
 .data-table td {
-  padding: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+  max-width: 220px;          /* Prevent a single column from stretching the whole table */
 }
 
 .data-table tbody tr:last-child td {
@@ -438,22 +474,27 @@ html.light body::after {
 }
 
 .data-table tbody tr:hover td {
-  background: rgba(124, 58, 237, 0.03);
+  background: rgba(124, 58, 237, 0.04);
 }
 
 .data-table .td-mono {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 500;
+  white-space: nowrap;       /* Hashes/amounts never wrap */
 }
 
 .data-table .td-bold {
   font-weight: 700;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .data-table .td-secondary {
   color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ============================================================

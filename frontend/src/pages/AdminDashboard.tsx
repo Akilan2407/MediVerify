@@ -139,14 +139,14 @@ export const AdminDashboard: React.FC = () => {
                 {/* Left column */}
                 <div className="dash-page" style={{ gap: '1.25rem' }}>
                   {/* Quick action buttons */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <button onClick={() => setActiveTab('users')}         className="btn btn-primary text-xs">
+                  <div className="flex flex-wrap gap-3">
+                    <button onClick={() => setActiveTab('users')}         className="btn btn-primary text-xs flex-1 min-w-[130px]">
                       <Users className="w-4 h-4" /> Verify User
                     </button>
-                    <button onClick={() => setActiveTab('pricing')}       className="btn btn-secondary text-xs">
+                    <button onClick={() => setActiveTab('pricing')}       className="btn btn-secondary text-xs flex-1 min-w-[130px]">
                       <FileText className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} /> Manage Pricing
                     </button>
-                    <button onClick={() => setActiveTab('logs')}          className="btn btn-secondary text-xs">
+                    <button onClick={() => setActiveTab('logs')}          className="btn btn-secondary text-xs flex-1 min-w-[130px]">
                       <Database className="w-4 h-4" style={{ color: 'var(--accent-secondary)' }} /> View Logs
                     </button>
                   </div>
