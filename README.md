@@ -1,207 +1,395 @@
-# MediVerify — Optimized Blockchain Ledger
+# MediVerify — Medical Claim Blockchain Ledger
 
-A high-performance, **local blockchain-like ledger** built in Python and PostgreSQL.  
-It is append-only, SHA-256 hash-linked, and provides tamper-evident audit logs with $O(1)$ sub-millisecond bill verification capability.
-
----
-
-## Performance Optimizations
-
-This system is optimized for high-throughput healthcare environments to handle **10,000+ records** and verify bills in **$<1$ second** (typically under **1 ms**):
-
-- **Incremental Verification**: Instead of loading the entire chain and re-calculating all hashes ($O(N)$), the system caches validated block hashes. A quick $O(1)$ database check on the tip hash verifies if the historical chain remains intact.
-- **Hash Caching**: An in-memory thread-safe LRU `HashCache` caches verified bill hashes, avoiding database round-trips for repeat lookups and speeding up checks by over **400×** (~0.005 ms).
-- **Efficient DB Indexing**: Employs unique indexing on `bill_hash` and DESC indexing on `index` to allow instant $O(1)$ single-record queries and tip lookups.
+> **A full-stack medical insurance claim verification platform** — combining an append-only, SHA-256 hash-linked blockchain ledger, AI-assisted fraud detection, real-time WebSocket push notifications, and a multi-role React dashboard into a single deployable system.
 
 ---
 
-## Project Layout
+## ✨ Feature Overview
+
+| Layer | Highlights |
+|-------|-----------|
+| **Blockchain Ledger** | Append-only, SHA-256 hash-linked blocks · tamper-evident audit trail · O(1) incremental verification |
+| **Fraud Detection** | Per-claim fraud scoring with configurable rules · price deviation analysis · risk tiering (low / medium / high / critical) |
+| **Role-Based Access** | Patient · Hospital · Insurer · Admin — each with scoped dashboards and permissions |
+| **Real-Time Updates** | Native WebSocket push (`/ws/claims`) — patients receive instant status changes when claims are approved or rejected |
+| **REST API** | FastAPI with auto-generated OpenAPI docs · Pydantic-validated request/response schemas |
+| **Rate Limiting** | Token-bucket per-IP rate limiter built in · stricter sub-limit on auth endpoints (brute-force protection) |
+| **Health Probes** | `/health`, `/health/db`, `/health/chain` — ready for Docker / Kubernetes / load balancers |
+| **Structured Logging** | Human-readable text or JSON-lines mode for log aggregators (Loki / Datadog / CloudWatch) |
+| **Background Audits** | Chain integrity scans can run in a background thread without blocking HTTP responses |
+| **Typed Config** | Pydantic `Settings` validates all environment variables at startup — fails fast with descriptive errors |
+
+---
+
+## 🗂️ Project Layout
 
 ```text
 MediVerify/
-├── ledger/
-│   ├── __init__.py       # Public API surface
-│   ├── models.py         # LedgerRecord (immutable frozen dataclass)
-│   ├── hashing.py        # SHA-256 helpers (hash_payload, compute_block_hash)
-│   ├── db.py             # PostgreSQL persistence & connection pool
-│   ├── blockchain.py     # BlockchainLedger core class (incremental validation)
-│   ├── bill_hasher.py    # Canonicalization, deep sorting & duplicate checks
-│   ├── verifier.py       # BillVerifier orchestrating 3-stage validation
-│   ├── cache.py          # Thread-safe LRU cache with hit stats
-│   ├── audit.py          # Immutable audit trail + deep-scan analyzer
-│   └── config.py         # DSN and logging config from environment
+├── ledger/                     # Core blockchain engine (pure Python)
+│   ├── models.py               # LedgerRecord (immutable frozen dataclass)
+│   ├── hashing.py              # SHA-256 helpers (hash_payload, compute_block_hash)
+│   ├── db.py                   # PostgreSQL persistence & ThreadedConnectionPool
+│   ├── blockchain.py           # BlockchainLedger — incremental validation & caching
+│   ├── bill_hasher.py          # Canonical JSON, deep-sort, duplicate detection
+│   ├── verifier.py             # BillVerifier — 3-stage validation pipeline
+│   ├── cache.py                # Thread-safe LRU hash cache with hit stats
+│   ├── audit.py                # Immutable audit trail + deep-scan AuditAnalyzer
+│   ├── config.py               # DSN builder + text/JSON logging configurator
+│   └── settings.py             # Pydantic BaseSettings — typed, validated env config
 ├── api/
-│   ├── routers/          # FastAPI routers (/ledger, /audit)
-│   ├── services/         # Business logic services (LedgerService, AuditService)
-│   ├── schemas/          # Pydantic validation schemas
-│   ├── middleware.py     # Request logging and tracing middleware
-│   ├── dependencies.py   # FastAPI dependency injection
-│   └── main.py           # FastAPI ASGI entry point
+│   ├── routers/
+│   │   ├── ledger.py           # POST /ledger/add, GET /ledger/verify, GET /ledger/audit
+│   │   ├── audit.py            # GET /audit/report, POST /audit/report/trigger, GET /audit/report/cached, GET /audit/log
+│   │   ├── users.py            # POST /api/auth/register, /auth/login, GET /api/users, /api/hospitals
+│   │   ├── claims.py           # POST /api/claims/submit, /approve, /reject · GET /api/claims/user
+│   │   ├── health.py           # GET /health, /health/db, /health/chain
+│   │   └── ws.py               # WS /ws/claims — real-time claim status push
+│   ├── services/
+│   │   ├── ledger_service.py   # Business logic for bill add/verify
+│   │   ├── audit_service.py    # Sync + async background audit scanning
+│   │   ├── claims_service.py   # Claim lifecycle: submit → fraud score → approve/reject
+│   │   └── users_service.py    # PBKDF2 password hashing, HMAC-SHA256 JWT auth
+│   ├── schemas/                # Pydantic request/response models
+│   ├── middleware.py           # RequestLoggingMiddleware + RateLimitMiddleware
+│   ├── ws.py                   # ConnectionManager — multi-user WebSocket registry
+│   ├── dependencies.py         # FastAPI dependency injection helpers
+│   └── main.py                 # FastAPI ASGI factory with lifespan management
+├── frontend/                   # React + Vite + TypeScript dashboard
+│   └── src/
+│       ├── pages/              # PatientDashboard, InsurerDashboard, AdminDashboard
+│       ├── components/         # Shared UI components + role-specific panels
+│       ├── hooks/              # React Query hooks (useClaims, useUsers, …)
+│       └── types/              # TypeScript type definitions
 ├── tests/
-│   ├── test_hashing.py   # Hashing module unit tests
-│   ├── test_blockchain.py# Ledger integrity integration tests
-│   ├── test_bill_hasher.py# Canonical JSON serialization tests
-│   ├── test_verifier.py  # Validation happy-path & tamper tests
-│   └── test_api.py       # API endpoint tests (HTTP clients)
-├── main.py               # CLI demo / smoke test
-├── requirements.txt      # Project dependencies
-├── pyproject.toml        # Pytest config
-└── .env.example          # Environment variables template
+│   ├── test_hashing.py         # SHA-256 hashing unit tests
+│   ├── test_blockchain.py      # Ledger integrity integration tests
+│   ├── test_bill_hasher.py     # Canonical JSON serialization tests
+│   ├── test_verifier.py        # Validation happy-path & tamper detection tests
+│   ├── test_api.py             # FastAPI endpoint tests (HTTP clients)
+│   └── test_audit.py           # Audit log & deep-scan tests
+├── main.py                     # CLI demo / smoke test
+├── requirements.txt            # Python dependencies
+├── pyproject.toml              # Pytest configuration
+├── .env.example                # Environment variables template
+└── .gitignore
 ```
 
 ---
 
-## Quick Start
+## 🚀 Quick Start
 
-### 1. Install dependencies
+### Prerequisites
+- Python **3.11+**
+- Node.js **18+**
+- PostgreSQL database (local or [Supabase](https://supabase.com))
+
+---
+
+### 1. Clone & Install Python dependencies
 
 ```bash
+git clone https://github.com/AkilanSPcoder/MediVerify.git
+cd MediVerify
+
+python -m venv venv
+
+# Windows
+.\venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-### 2. Configure PostgreSQL
+### 2. Configure environment
 
 ```bash
 cp .env.example .env
-# Edit .env and set your LEDGER_DATABASE_URL DSN
+# Open .env and set your database URL and JWT secret
 ```
 
-### 3. Run tests (offline, no PostgreSQL service required)
+Key variables in `.env`:
 
-```bash
-pytest
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `LEDGER_DATABASE_URL` | ✅ | Full PostgreSQL DSN |
+| `JWT_SECRET_KEY` | ✅ | Random 32-byte hex string (`python -c "import secrets; print(secrets.token_hex(32))"`) |
+| `FRONTEND_ORIGINS` | | Comma-separated CORS origins (default: localhost) |
+| `LEDGER_LOG_FORMAT` | | `text` (default) or `json` |
+| `RATE_LIMIT_PER_MINUTE` | | Global per-IP limit (default: `120`) |
+| `AUTH_RATE_LIMIT_PER_MINUTE` | | Auth endpoint limit (default: `30`) |
+
+### 3. Run the Backend API
+
+```powershell
+# With venv activated
+uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### 4. Run the CLI demo
+| URL | Description |
+|-----|-------------|
+| `http://localhost:8000/docs` | Interactive Swagger UI |
+| `http://localhost:8000/health` | Liveness probe |
+| `http://localhost:8000/health/db` | Database readiness probe |
 
-```bash
-python main.py
-```
+### 4. Run the Frontend
 
-### 5. Run the Backend API
-
-```bash
-uvicorn api.main:app --reload
-```
-
-### 6. Run the Frontend React UI
-
-```bash
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-> If PowerShell script execution is disabled on your system, execute the command with bypass policy:
->
-> ```powershell
-> powershell -ExecutionPolicy Bypass -Command "npm run dev"
-> ```
+Frontend available at **`http://localhost:5173`**
 
----
+> **PowerShell tip:** If script execution is blocked, run: `powershell -ExecutionPolicy Bypass -Command "npm run dev"`
 
-## Data Models
+### 5. Run Tests
 
-### Block Structure
-
-| Field           | Type        | Description                                                                                           |
-|-----------------|-------------|-------------------------------------------------------------------------------------------------------|
-| `index`         | `BIGINT`    | Sequential block index (0-based, Primary Key)                                                        |
-| `timestamp`     | `TIMESTAMPTZ`| UTC timestamp with microsecond precision                                                             |
-| `bill_hash`     | `CHAR(64)`  | SHA-256 hex digest of the canonicalized bill payload (Unique)                                        |
-| `previous_hash` | `CHAR(64)`  | The `current_hash` of the preceding block                                                            |
-| `current_hash`  | `CHAR(64)`  | SHA-256 hex digest of `index\|timestamp\|bill_hash\|previous_hash` (Unique)                          |
-
-The genesis block (index 0) has `previous_hash` equal to `0` repeated 64 times.
-
----
-
-## Core API Usage
-
-### Adding and Verifying Bills
-
-```python
-from ledger.db import Database
-from ledger.blockchain import BlockchainLedger
-from ledger.verifier import BillVerifier
-from ledger.cache import HashCache
-
-# 1. Connect to PostgreSQL
-with Database("postgresql://user:pass@localhost:5432/medverify") as db:
-    # 2. Instantiate ledger and cache
-    ledger = BlockchainLedger(db)
-    cache = HashCache(maxsize=4096)
-    verifier = BillVerifier(db, ledger, cache)
-
-    # 3. Add a new bill to the blockchain
-    bill_data = {"patient_id": "P101", "bill_amount": 2500.0, "service": "X-Ray"}
-    record = ledger.add_record(bill_data)
-    print(f"Added block #{record.index} with hash {record.current_hash[:16]}…")
-
-    # 4. Verify a bill in O(1) time
-    result = verifier.verify_bill(bill_data)
-    print(result.verified)  # True (if chain is valid and bill exists)
-    print(result.message)   # "Bill is authentic"
+```bash
+pytest tests/ -v
 ```
 
-### Checking Chain Integrity & Audit Reports
+All **170 tests** run offline — no PostgreSQL required.
 
-```python
-# Run a quick incremental validation
-result = ledger.verify_chain_integrity(force=False)
-print(f"Chain status: {'VALID' if result.is_valid else 'COMPROMISED'}")
+---
 
-# Run a full deep-scan audit (useful for nightly audits)
-from ledger.audit import AuditAnalyzer
-analyzer = AuditAnalyzer(db, ledger)
-report = analyzer.run()
-print(report.summary)  # e.g. "Chain SAFE — 10000 block(s) verified, no issues detected."
+## 🔑 Default Login Accounts
+
+Seeded automatically on first database connection:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@healthclaim.com` | `password` |
+| Insurer | `insurer@healthclaim.com` | `password` |
+| Hospital | `hospital@healthclaim.com` | `password` |
+| Patient | `patient@healthclaim.com` | `password` |
+
+---
+
+## 📡 API Reference
+
+### Authentication & Users
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/auth/register` | None | Register a new user account |
+| `POST` | `/api/auth/login` | None | Login and receive JWT token |
+| `GET` | `/api/users` | Admin | List all users |
+| `GET` | `/api/hospitals` | Any | List hospital providers |
+| `POST` | `/api/hospitals/verify` | Admin | Verify / unverify a hospital |
+| `POST` | `/api/users/role` | Admin | Update a user's role |
+
+### Claims Management
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/claims/submit` | Hospital / Patient | Submit a new medical claim |
+| `GET` | `/api/claims/user` | Any | Get claims for the logged-in user |
+| `GET` | `/api/claims/{id}` | Any | Get a single claim with bill items |
+| `POST` | `/api/claims/approve` | Insurer | Approve claim & write to blockchain |
+| `POST` | `/api/claims/reject` | Insurer | Reject claim with reason |
+| `GET` | `/api/claims/pricing` | Any | Get standard pricing reference list |
+| `POST` | `/api/claims/pricing/update` | Admin | Update a standard price entry |
+| `GET` | `/api/claims/analytics/hospital-performance` | Insurer / Admin | Hospital fraud & approval metrics |
+
+### Blockchain Ledger
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/ledger/add` | Any | Hash and append a bill to the chain |
+| `GET` | `/ledger/verify/{hash}` | Any | Verify bill authenticity (O(1)) |
+| `GET` | `/ledger/audit` | Any | Full chain integrity audit |
+| `GET` | `/ledger/blocks` | Any | Paginated block list |
+| `GET` | `/ledger/block/{index}` | Any | Fetch a single block by index |
+
+### Audit Log
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/audit/report` | Any | Run synchronous deep-scan integrity report |
+| `POST` | `/audit/report/trigger` | Any | Trigger background scan (non-blocking, returns `202`) |
+| `GET` | `/audit/report/cached` | Any | Return last cached audit result instantly |
+| `GET` | `/audit/log` | Any | Paginated audit event log with optional action filter |
+
+### Health Probes
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `GET` | `/health` | None | Liveness probe — always `200 OK` |
+| `GET` | `/health/db` | None | Readiness probe — checks DB pool |
+| `GET` | `/health/chain` | None | Chain length and tip block preview |
+
+### Real-Time WebSocket
+
+| Endpoint | Auth | Description |
+|----------|------|-------------|
+| `WS /ws/claims?token=<jwt>` | JWT (query param) | Subscribe to real-time claim status updates |
+
+**Push event format (server → client):**
+```json
+{
+  "type": "claim_update",
+  "claim_id": "CLAIM-abc12345",
+  "claim_number": "CLM-AB1234",
+  "new_status": "approved",
+  "actor_id": "INSURER-01",
+  "message": "Claim approved and locked on blockchain."
+}
 ```
 
 ---
 
-## How Verification & Integrity Works
+## 🔐 Security Architecture
 
-### Bill Authenticity Checks (3 Stages)
-
-1. **Recompute Hash**: Derives the canonical SHA-256 hash from the submitted JSON payload (normalizing types and lexicographically sorting keys).
-2. **Ledger Lookup**: Queries the database (or LRU cache) for a block matching the hash.
-3. **Chain Integrity Check**:
-   - Checks that the tip hash in the database matches the cached valid tip state. If they match, historical links are cryptographically guaranteed to be unaltered.
-   - If not cached, it runs an incremental check verifying only the blocks appended since the last scan.
+| Component | Implementation |
+|-----------|----------------|
+| **Password hashing** | PBKDF2-HMAC-SHA256, 260,000 iterations, per-user random salt |
+| **JWT tokens** | HMAC-SHA256 signed, configurable expiry via `JWT_SECRET_KEY` |
+| **Rate limiting** | Token-bucket per IP — 120 req/min global, 30 req/min on `/api/auth/*` |
+| **CORS** | Explicit allow-list via `FRONTEND_ORIGINS` (wildcard + credentials disallowed) |
+| **Input validation** | Pydantic v2 schemas on all request bodies with field-level constraints |
+| **SQL injection** | Parameterised queries throughout (`psycopg2` `%s` / `%(name)s`) |
+| **Blockchain tamper evidence** | Cryptographic hash chain — any modification breaks all subsequent `current_hash` values |
 
 ---
 
-## Database Schema
+## ⚡ Performance Design
 
-The tables are automatically initialized on the first database connection:
+| Mechanism | Benefit |
+|-----------|---------|
+| **Incremental chain verification** | O(1) check on tip hash — no full re-scan needed for every request |
+| **LRU hash cache** (`HashCache`) | In-memory hit avoids DB round-trip; >400× speedup (~0.005 ms) for repeat lookups |
+| **ThreadedConnectionPool** | Up to 10 concurrent DB connections shared across request threads |
+| **Background audit scan** | `POST /audit/report/trigger` runs O(N) scan in thread pool — zero HTTP blocking |
+| **DB indices** | `bill_hash` (unique), `index DESC` (tip lookup), `claim_status`, `patient_id`, `hospital_id` |
+| **Thread-safe write lock** | `BlockchainLedger._write_lock` prevents TOCTOU race conditions on concurrent inserts |
+
+---
+
+## 🗄️ Database Schema
+
+All tables are auto-created on first connection:
 
 ```sql
-CREATE TABLE IF NOT EXISTS ledger_blocks (
-    index          BIGINT PRIMARY KEY,
-    timestamp      TIMESTAMPTZ  NOT NULL,
-    bill_hash      CHAR(64)     NOT NULL UNIQUE,
-    previous_hash  CHAR(64)     NOT NULL,
-    current_hash   CHAR(64)     NOT NULL UNIQUE
+-- Blockchain blocks
+CREATE TABLE ledger_blocks (
+    index         BIGINT PRIMARY KEY,
+    timestamp     TIMESTAMPTZ NOT NULL,
+    bill_hash     CHAR(64)    NOT NULL UNIQUE,
+    previous_hash CHAR(64)    NOT NULL,
+    current_hash  CHAR(64)    NOT NULL UNIQUE
 );
 
--- Indices for rapid querying
-CREATE INDEX IF NOT EXISTS idx_ledger_blocks_index ON ledger_blocks (index ASC);
-CREATE INDEX IF NOT EXISTS idx_ledger_latest ON ledger_blocks (index DESC);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_ledger_bill_hash ON ledger_blocks (bill_hash);
-
--- Immutable Audit Log
-CREATE TABLE IF NOT EXISTS audit_log (
-    id           BIGSERIAL    PRIMARY KEY,
-    action       VARCHAR(32)  NOT NULL,
-    status       VARCHAR(16)  NOT NULL,
-    bill_hash    CHAR(64),
-    block_index  BIGINT,
-    actor        VARCHAR(256),
-    detail       TEXT,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+-- User accounts (patients, hospitals, insurers, admins)
+CREATE TABLE users (
+    user_id       VARCHAR(64)  PRIMARY KEY,
+    email         VARCHAR(256) NOT NULL UNIQUE,
+    password_hash TEXT         NOT NULL,
+    user_type     VARCHAR(16)  NOT NULL,   -- patient|hospital|insurer|admin
+    full_name     VARCHAR(256) NOT NULL,
+    is_verified   BOOLEAN      NOT NULL DEFAULT FALSE,
+    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_audit_log_action ON audit_log (action, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_audit_log_bill_hash ON audit_log (bill_hash) WHERE bill_hash IS NOT NULL;
+-- Medical claims
+CREATE TABLE claims (
+    claim_id              VARCHAR(64)   PRIMARY KEY,
+    claim_number          VARCHAR(32)   NOT NULL UNIQUE,
+    patient_id            VARCHAR(64)   NOT NULL REFERENCES users(user_id),
+    hospital_id           VARCHAR(64)   NOT NULL REFERENCES users(user_id),
+    total_amount          NUMERIC       NOT NULL,
+    claim_status          VARCHAR(32)   NOT NULL DEFAULT 'pending',
+    fraud_score           NUMERIC       NOT NULL DEFAULT 0.0,
+    fraud_risk_level      VARCHAR(16)   NOT NULL DEFAULT 'low',
+    ai_verification_result TEXT,
+    blockchain_tx_hash    VARCHAR(64),
+    blockchain_verified   BOOLEAN       NOT NULL DEFAULT FALSE,
+    created_at            TIMESTAMPTZ   NOT NULL DEFAULT NOW()
+);
+
+-- Itemised bill lines
+CREATE TABLE bill_items (
+    id               BIGSERIAL    PRIMARY KEY,
+    claim_id         VARCHAR(64)  NOT NULL REFERENCES claims(claim_id) ON DELETE CASCADE,
+    bill_category    VARCHAR(128) NOT NULL,
+    bill_item_name   VARCHAR(256) NOT NULL,
+    quantity         INTEGER      NOT NULL DEFAULT 1,
+    unit_price       NUMERIC      NOT NULL,
+    total_price      NUMERIC      NOT NULL,
+    price_deviation  NUMERIC      NOT NULL DEFAULT 0.0,
+    is_validated     BOOLEAN      NOT NULL DEFAULT TRUE
+);
+
+-- Standard pricing reference
+CREATE TABLE standard_pricing (
+    id               SERIAL       PRIMARY KEY,
+    bill_category    VARCHAR(128) NOT NULL,
+    bill_item_name   VARCHAR(256) NOT NULL UNIQUE,
+    standard_price   NUMERIC      NOT NULL
+);
+
+-- Immutable audit trail
+CREATE TABLE audit_log (
+    id          BIGSERIAL    PRIMARY KEY,
+    action      VARCHAR(32)  NOT NULL,
+    status      VARCHAR(16)  NOT NULL,
+    bill_hash   CHAR(64),
+    block_index BIGINT,
+    actor       VARCHAR(256),
+    detail      TEXT,
+    created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+```
+
+---
+
+## 🧪 Test Suite
+
+```bash
+pytest tests/ -v --tb=short
+```
+
+| File | Coverage |
+|------|---------|
+| `test_hashing.py` | SHA-256 payload hashing, block hash determinism |
+| `test_blockchain.py` | Chain integrity, incremental vs full scan, tamper detection |
+| `test_bill_hasher.py` | Canonical JSON, float normalisation, duplicate detection |
+| `test_verifier.py` | 3-stage bill verification pipeline, cache hits, tamper responses |
+| `test_api.py` | HTTP endpoint contracts (add/verify/audit) |
+| `test_audit.py` | Audit log ingestion, deep-scan report, paginated event queries |
+
+**Result: 170 tests · 0 failures**
+
+---
+
+## 🛠️ Configuration Reference
+
+All variables can be set in `.env` (copy from `.env.example`):
+
+```env
+# Database
+LEDGER_DATABASE_URL=postgresql://user:pass@host:5432/medverify
+
+# Security (REQUIRED — generate with: python -c "import secrets; print(secrets.token_hex(32))")
+JWT_SECRET_KEY=your_secret_here
+
+# CORS (comma-separated, no trailing slash)
+FRONTEND_ORIGINS=http://localhost:5173,http://localhost:3000
+
+# Logging: "text" (default) or "json" (for log aggregators)
+LEDGER_LOG_LEVEL=INFO
+LEDGER_LOG_FORMAT=text
+
+# Rate limiting
+RATE_LIMIT_PER_MINUTE=120
+AUTH_RATE_LIMIT_PER_MINUTE=30
+
+# DB connection pool
+DB_POOL_MIN=1
+DB_POOL_MAX=10
+
+# Background audit cache TTL (seconds)
+AUDIT_CACHE_TTL_SECONDS=300
 ```
