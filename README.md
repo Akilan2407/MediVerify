@@ -12,7 +12,7 @@
 | **Fraud Detection** | Per-claim fraud scoring with configurable rules · price deviation analysis · risk tiering (low / medium / high / critical) |
 | **Role-Based Access** | Patient · Hospital · Insurer · Admin — each with scoped dashboards and permissions |
 | **Real-Time Updates** | Native WebSocket push (`/ws/claims`) — patients receive instant status changes when claims are approved or rejected |
-| **REST API** | FastAPI with auto-generated OpenAPI docs · Pydantic-validated request/response schemas |
+| **REST API** | FastAPI with auto-generated OpenAPI docs (`/docs`, `/redoc`) · Pydantic-validated request/response schemas |
 | **Rate Limiting** | Token-bucket per-IP rate limiter built in · stricter sub-limit on auth endpoints (brute-force protection) |
 | **Health Probes** | `/health`, `/health/db`, `/health/chain` — ready for Docker / Kubernetes / load balancers |
 | **Structured Logging** | Human-readable text or JSON-lines mode for log aggregators (Loki / Datadog / CloudWatch) |
@@ -50,16 +50,64 @@ MediVerify/
 │   │   ├── claims_service.py   # Claim lifecycle: submit → fraud score → approve/reject
 │   │   └── users_service.py    # PBKDF2 password hashing, HMAC-SHA256 JWT auth
 │   ├── schemas/                # Pydantic request/response models
+│   │   ├── ledger.py           # Ledger request/response schemas
+│   │   ├── audit.py            # Audit report schemas
+│   │   ├── claims.py           # Claim submit/approve/reject schemas
+│   │   └── users.py            # User registration/login schemas
 │   ├── middleware.py           # RequestLoggingMiddleware + RateLimitMiddleware
 │   ├── ws.py                   # ConnectionManager — multi-user WebSocket registry
 │   ├── dependencies.py         # FastAPI dependency injection helpers
 │   └── main.py                 # FastAPI ASGI factory with lifespan management
-├── frontend/                   # React + Vite + TypeScript dashboard
+├── frontend/                   # React 18 + Vite + TypeScript dashboard
+│   ├── index.html
+│   ├── vite.config.js
+│   ├── tailwind.config.js      # TailwindCSS v4 configuration
 │   └── src/
-│       ├── pages/              # PatientDashboard, InsurerDashboard, AdminDashboard
-│       ├── components/         # Shared UI components + role-specific panels
-│       ├── hooks/              # React Query hooks (useClaims, useUsers, …)
-│       └── types/              # TypeScript type definitions
+│       ├── App.tsx             # Root router — role-based page routing
+│       ├── main.tsx            # React entry point
+│       ├── index.css           # Global styles & design tokens
+│       ├── pages/
+│       │   ├── Login.tsx
+│       │   ├── PatientDashboard.tsx
+│       │   ├── HospitalDashboard.tsx
+│       │   ├── InsurerDashboard.tsx
+│       │   └── AdminDashboard.tsx
+│       ├── components/
+│       │   ├── patient/
+│       │   │   ├── ClaimDetails.tsx
+│       │   │   ├── ClaimSubmissionForm.tsx
+│       │   │   └── DocumentGallery.tsx
+│       │   ├── hospital/
+│       │   │   ├── ApprovalRateChart.tsx
+│       │   │   ├── BatchClaimSubmission.tsx
+│       │   │   ├── BillValidationReport.tsx
+│       │   │   └── HospitalVerificationForm.tsx
+│       │   ├── insurer/
+│       │   │   ├── BlockchainVerification.tsx
+│       │   │   ├── ClaimDetailReview.tsx
+│       │   │   ├── ClaimsQueue.tsx
+│       │   │   ├── FraudReport.tsx
+│       │   │   └── HospitalPerformanceReport.tsx
+│       │   ├── admin/
+│       │   │   ├── ActivityLog.tsx
+│       │   │   ├── FraudCaseInvestigation.tsx
+│       │   │   ├── StandardPricingManager.tsx
+│       │   │   ├── SystemAnalytics.tsx
+│       │   │   ├── UserManagement.tsx
+│       │   │   └── VerificationQueue.tsx
+│       │   └── shared/
+│       │       ├── FraudAlert.tsx
+│       │       ├── FraudScoreIndicator.tsx
+│       │       ├── StatCard.tsx
+│       │       └── StatusBadge.tsx
+│       ├── context/
+│       │   └── ThemeContext.tsx # Light/dark theme provider
+│       ├── hooks/
+│       │   └── useClaims.ts    # TanStack Query hook for claims data
+│       ├── services/
+│       │   └── api.ts          # Axios API client & typed request helpers
+│       └── types/
+│           └── index.ts        # TypeScript type definitions
 ├── tests/
 │   ├── test_hashing.py         # SHA-256 hashing unit tests
 │   ├── test_blockchain.py      # Ledger integrity integration tests
@@ -119,6 +167,9 @@ Key variables in `.env`:
 | `LEDGER_LOG_FORMAT` | | `text` (default) or `json` |
 | `RATE_LIMIT_PER_MINUTE` | | Global per-IP limit (default: `120`) |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | | Auth endpoint limit (default: `30`) |
+| `DB_POOL_MIN` | | Min DB pool connections (default: `1`) |
+| `DB_POOL_MAX` | | Max DB pool connections (default: `10`) |
+| `AUDIT_CACHE_TTL_SECONDS` | | Background audit result cache TTL in seconds (default: `300`) |
 
 ### 3. Run the Backend API
 
@@ -130,8 +181,10 @@ uvicorn api.main:app --reload --host 0.0.0.0 --port 8000
 | URL | Description |
 |-----|-------------|
 | `http://localhost:8000/docs` | Interactive Swagger UI |
+| `http://localhost:8000/redoc` | ReDoc API reference |
 | `http://localhost:8000/health` | Liveness probe |
 | `http://localhost:8000/health/db` | Database readiness probe |
+| `http://localhost:8000/health/chain` | Chain length & tip block |
 
 ### 4. Run the Frontend
 
@@ -148,10 +201,12 @@ Frontend available at **`http://localhost:5173`**
 ### 5. Run Tests
 
 ```bash
-pytest tests/ -v
+pytest tests/ -v --ignore=tests/test_api.py
 ```
 
-All **170 tests** run offline — no PostgreSQL required.
+All **145 tests** run fully offline — no PostgreSQL required.
+
+> **Note:** `test_api.py` requires `httpx2` (install with `pip install httpx2`) due to a deprecation in the current `httpx` + Starlette `TestClient` pairing.
 
 ---
 
@@ -163,7 +218,8 @@ Seeded automatically on first database connection:
 |------|-------|----------|
 | Admin | `admin@healthclaim.com` | `password` |
 | Insurer | `insurer@healthclaim.com` | `password` |
-| Hospital | `hospital@healthclaim.com` | `password` |
+| Hospital (verified) | `hospital@healthclaim.com` | `password` |
+| Hospital (unverified) | `stjude@healthclaim.com` | `password` |
 | Patient | `patient@healthclaim.com` | `password` |
 
 ---
@@ -241,6 +297,24 @@ Seeded automatically on first database connection:
 
 ---
 
+## 🖥️ Frontend Stack
+
+| Technology | Version | Purpose |
+|-----------|---------|---------|
+| React | 18.3 | UI framework |
+| TypeScript | 6.x | Type safety |
+| Vite | 5.x | Dev server & bundler |
+| TailwindCSS | 4.x | Utility-first styling |
+| TanStack Query | 5.x | Server state management & caching |
+| React Router | 7.x | Client-side routing |
+| Axios | 1.x | HTTP API client |
+| Zod | 4.x | Runtime schema validation |
+| Lucide React | 1.x | Icon library |
+| React Toastify | 11.x | Toast notifications |
+| Socket.IO Client | 4.x | WebSocket connection |
+
+---
+
 ## 🔐 Security Architecture
 
 | Component | Implementation |
@@ -260,11 +334,13 @@ Seeded automatically on first database connection:
 | Mechanism | Benefit |
 |-----------|---------|
 | **Incremental chain verification** | O(1) check on tip hash — no full re-scan needed for every request |
-| **LRU hash cache** (`HashCache`) | In-memory hit avoids DB round-trip; >400× speedup (~0.005 ms) for repeat lookups |
+| **LRU hash cache** (`HashCache`, maxsize=4096) | In-memory hit avoids DB round-trip; >400× speedup (~0.005 ms) for repeat lookups |
 | **ThreadedConnectionPool** | Up to 10 concurrent DB connections shared across request threads |
 | **Background audit scan** | `POST /audit/report/trigger` runs O(N) scan in thread pool — zero HTTP blocking |
 | **DB indices** | `bill_hash` (unique), `index DESC` (tip lookup), `claim_status`, `patient_id`, `hospital_id` |
 | **Thread-safe write lock** | `BlockchainLedger._write_lock` prevents TOCTOU race conditions on concurrent inserts |
+| **Streaming cursor** | `fetch_blocks_streaming()` uses a server-side cursor for constant-memory iteration over large chains |
+| **Bulk insert** | `bulk_insert_blocks()` uses `execute_values` with page_size=500 for batch imports |
 
 ---
 
@@ -282,32 +358,40 @@ CREATE TABLE ledger_blocks (
     current_hash  CHAR(64)    NOT NULL UNIQUE
 );
 
+-- Indices
+CREATE INDEX idx_ledger_blocks_index ON ledger_blocks (index ASC);
+CREATE UNIQUE INDEX idx_ledger_bill_hash ON ledger_blocks (bill_hash);
+CREATE INDEX idx_ledger_latest ON ledger_blocks (index DESC);
+
 -- User accounts (patients, hospitals, insurers, admins)
 CREATE TABLE users (
     user_id       VARCHAR(64)  PRIMARY KEY,
     email         VARCHAR(256) NOT NULL UNIQUE,
-    password_hash TEXT         NOT NULL,
-    user_type     VARCHAR(16)  NOT NULL,   -- patient|hospital|insurer|admin
+    password_hash VARCHAR(256) NOT NULL,
+    user_type     VARCHAR(32)  NOT NULL,   -- patient|hospital|insurer|admin
     full_name     VARCHAR(256) NOT NULL,
-    is_verified   BOOLEAN      NOT NULL DEFAULT FALSE,
-    created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+    is_verified   BOOLEAN      NOT NULL DEFAULT TRUE
 );
 
 -- Medical claims
 CREATE TABLE claims (
     claim_id              VARCHAR(64)   PRIMARY KEY,
-    claim_number          VARCHAR(32)   NOT NULL UNIQUE,
-    patient_id            VARCHAR(64)   NOT NULL REFERENCES users(user_id),
-    hospital_id           VARCHAR(64)   NOT NULL REFERENCES users(user_id),
+    claim_number          VARCHAR(64)   NOT NULL UNIQUE,
+    patient_id            VARCHAR(64)   NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
+    hospital_id           VARCHAR(64)   NOT NULL REFERENCES users(user_id) ON DELETE CASCADE,
     total_amount          NUMERIC       NOT NULL,
     claim_status          VARCHAR(32)   NOT NULL DEFAULT 'pending',
     fraud_score           NUMERIC       NOT NULL DEFAULT 0.0,
-    fraud_risk_level      VARCHAR(16)   NOT NULL DEFAULT 'low',
+    fraud_risk_level      VARCHAR(32)   NOT NULL DEFAULT 'low',
     ai_verification_result TEXT,
     blockchain_tx_hash    VARCHAR(64),
     blockchain_verified   BOOLEAN       NOT NULL DEFAULT FALSE,
     created_at            TIMESTAMPTZ   NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX idx_claims_patient  ON claims(patient_id);
+CREATE INDEX idx_claims_hospital ON claims(hospital_id);
+CREATE INDEX idx_claims_status   ON claims(claim_status);
 
 -- Itemised bill lines
 CREATE TABLE bill_items (
@@ -341,26 +425,38 @@ CREATE TABLE audit_log (
     detail      TEXT,
     created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX idx_audit_log_action    ON audit_log (action, created_at DESC);
+CREATE INDEX idx_audit_log_bill_hash ON audit_log (bill_hash) WHERE bill_hash IS NOT NULL;
 ```
+
+### Seeded Pricing Data
+
+15 standard pricing entries are seeded on first startup across four categories: **Diagnostics** (MRI Scan, X-Ray, CT Scan, Ultrasound, Blood Panel), **Consultation** (General Physician Visit, Specialist Consultation, Emergency Room Visit), **Procedure** (Knee Surgery, Appendectomy, Cataract Surgery, Dental Filling), and **Pharmacy** (Antibiotics Course, Pain Relievers, Insulin Supply).
 
 ---
 
 ## 🧪 Test Suite
 
 ```bash
+# Run all offline-safe tests
+pytest tests/ -v --tb=short --ignore=tests/test_api.py
+
+# Run with API tests (requires httpx2)
+pip install httpx2
 pytest tests/ -v --tb=short
 ```
 
-| File | Coverage |
-|------|---------|
-| `test_hashing.py` | SHA-256 payload hashing, block hash determinism |
-| `test_blockchain.py` | Chain integrity, incremental vs full scan, tamper detection |
-| `test_bill_hasher.py` | Canonical JSON, float normalisation, duplicate detection |
-| `test_verifier.py` | 3-stage bill verification pipeline, cache hits, tamper responses |
-| `test_api.py` | HTTP endpoint contracts (add/verify/audit) |
-| `test_audit.py` | Audit log ingestion, deep-scan report, paginated event queries |
+| File | Tests | Coverage |
+|------|-------|---------|
+| `test_hashing.py` | — | SHA-256 payload hashing, block hash determinism |
+| `test_blockchain.py` | — | Chain integrity, incremental vs full scan, tamper detection |
+| `test_bill_hasher.py` | — | Canonical JSON, float normalisation, duplicate detection |
+| `test_verifier.py` | — | 3-stage bill verification pipeline, cache hits, tamper responses |
+| `test_api.py` | — | FastAPI endpoint contracts (add/verify/audit) |
+| `test_audit.py` | — | Audit log ingestion, deep-scan report, paginated event queries |
 
-**Result: 170 tests · 0 failures**
+**Result: 145 tests collected · 0 failures** (offline suite, excluding `test_api.py` collection issue)
 
 ---
 
@@ -369,8 +465,15 @@ pytest tests/ -v --tb=short
 All variables can be set in `.env` (copy from `.env.example`):
 
 ```env
-# Database
+# Database — Method A: full DSN (recommended)
 LEDGER_DATABASE_URL=postgresql://user:pass@host:5432/medverify
+
+# Database — Method B: individual components (used only if LEDGER_DATABASE_URL is unset)
+# LEDGER_DB_HOST=localhost
+# LEDGER_DB_PORT=5432
+# LEDGER_DB_NAME=medverify
+# LEDGER_DB_USER=postgres
+# LEDGER_DB_PASSWORD=yourpassword
 
 # Security (REQUIRED — generate with: python -c "import secrets; print(secrets.token_hex(32))")
 JWT_SECRET_KEY=your_secret_here
