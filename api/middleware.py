@@ -1,17 +1,20 @@
 """
-api/middleware.py — Structured request/response logging middleware.
+api/middleware.py — Request/response middleware stack.
 
-Logs every request with method, path, status code, and duration.
+Contains two middlewares:
+  1. RequestLoggingMiddleware — structured access log with timing + correlation ID
+  2. RateLimitMiddleware      — per-IP token-bucket rate limiter (no external deps)
 """
 from __future__ import annotations
 
 import logging
+import threading
 import time
 import uuid
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 
 logger = logging.getLogger("api.access")
 
@@ -61,3 +64,119 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         # Attach correlation ID to response headers for client-side tracing
         response.headers["X-Request-ID"] = req_id
         return response
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Rate Limiting
+# ─────────────────────────────────────────────────────────────────────────────
+
+class RateLimitMiddleware(BaseHTTPMiddleware):
+    """Per-IP token-bucket rate limiter.
+
+    Two configurable limits:
+      • *requests_per_minute*      — applied to all endpoints (default 120)
+      • *auth_requests_per_minute* — applied only to ``/api/auth/*`` paths
+                                     to throttle brute-force login attempts
+                                     (default 30)
+
+    Returns ``429 Too Many Requests`` with a ``Retry-After: 60`` header when
+    a bucket is exhausted. No external dependencies — state is in-process.
+
+    Token-bucket algorithm
+    ----------------------
+    Each IP starts with a full bucket of *limit* tokens.
+    Tokens refill at *limit / 60* per second (continuous).
+    Each request consumes one token.
+    If no token is available the request is rejected.
+
+    Args:
+        requests_per_minute:      Global per-IP cap (all paths).
+        auth_requests_per_minute: Stricter cap for ``/api/auth/*``.
+    """
+
+    # Paths that receive the stricter auth sub-limit
+    _AUTH_PREFIX = "/api/auth/"
+
+    def __init__(
+        self,
+        app,
+        requests_per_minute: int = 120,
+        auth_requests_per_minute: int = 30,
+    ) -> None:
+        super().__init__(app)
+        self._global_limit = max(1, requests_per_minute)
+        self._auth_limit   = max(1, auth_requests_per_minute)
+
+        # buckets: ip → {"tokens": float, "last": monotonic_time}
+        # Two dicts — one per limit tier — so auth and global don't share tokens.
+        self._global_buckets: dict[str, dict] = {}
+        self._auth_buckets:   dict[str, dict] = {}
+        self._lock = threading.Lock()
+
+        logger.info(
+            "RateLimitMiddleware: global=%d req/min, auth=%d req/min",
+            self._global_limit,
+            self._auth_limit,
+        )
+
+    def _consume(
+        self,
+        buckets: dict,
+        ip: str,
+        limit: int,
+    ) -> bool:
+        """Try to consume one token from *ip*'s bucket.
+
+        Returns True (request allowed) or False (rate limited).
+        """
+        now = time.monotonic()
+        with self._lock:
+            bucket = buckets.get(ip)
+            if bucket is None:
+                bucket = {"tokens": float(limit), "last": now}
+                buckets[ip] = bucket
+
+            # Refill tokens proportional to time elapsed
+            elapsed = now - bucket["last"]
+            bucket["tokens"] = min(
+                float(limit),
+                bucket["tokens"] + elapsed * (limit / 60.0),
+            )
+            bucket["last"] = now
+
+            if bucket["tokens"] >= 1.0:
+                bucket["tokens"] -= 1.0
+                return True   # ← request allowed
+            return False      # ← rate limited
+
+    async def dispatch(self, request: Request, call_next) -> Response:
+        ip = (request.client.host if request.client else "unknown")
+
+        # Check global limit first
+        if not self._consume(self._global_buckets, ip, self._global_limit):
+            logger.warning("Rate limited (global): ip=%s path=%s", ip, request.url.path)
+            return JSONResponse(
+                status_code=429,
+                content={
+                    "error": "Too Many Requests",
+                    "detail": "Global rate limit exceeded. Please slow down.",
+                    "code": 429,
+                },
+                headers={"Retry-After": "60"},
+            )
+
+        # Apply the stricter auth sub-limit for login/register paths
+        if request.url.path.startswith(self._AUTH_PREFIX):
+            if not self._consume(self._auth_buckets, ip, self._auth_limit):
+                logger.warning("Rate limited (auth): ip=%s path=%s", ip, request.url.path)
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "error": "Too Many Requests",
+                        "detail": "Authentication rate limit exceeded. Please wait before retrying.",
+                        "code": 429,
+                    },
+                    headers={"Retry-After": "60"},
+                )
+
+        return await call_next(request)

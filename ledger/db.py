@@ -289,7 +289,9 @@ class Database:
             if cur.fetchone()["count"] == 0:
                 logger.info("Seeding default role users (hashed password: 'password')...")
                 # Using dummy hash for testing convenience
-                dummy_hash = "sha256:password"  # simple format, we will verify this format
+                import hashlib
+                pw_hash = hashlib.sha256(b"password").hexdigest()
+                dummy_hash = f"sha256:{pw_hash}"  # simple format, we will verify this format
                 users = [
                     ("ADMIN-01", "admin@healthclaim.com", dummy_hash, "admin", "System Admin", True),
                     ("INSURER-01", "insurer@healthclaim.com", dummy_hash, "insurer", "Shield Insurance Ltd", True),

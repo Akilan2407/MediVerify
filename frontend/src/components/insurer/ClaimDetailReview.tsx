@@ -59,7 +59,7 @@ export const ClaimDetailReview: React.FC<ClaimDetailReviewProps> = ({ claim, onB
 
     try {
       await rejectClaimMutation.mutateAsync({
-        claim_id: claim.claim_id,
+        claimId: claim.claim_id,
         reason: finalReason
       });
       toast.success('Claim rejected successfully');

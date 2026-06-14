@@ -92,3 +92,57 @@ def get_audit_log(
     svc: AuditService = Depends(get_audit_service),
 ) -> AuditLogResponse:
     return svc.get_log(action=action, limit=limit, offset=offset)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# POST /audit/report/trigger  — Fire-and-forget background scan
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.post(
+    "/report/trigger",
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="Trigger a background chain integrity scan (non-blocking)",
+    description=(
+        "Starts a full chain integrity scan in a background thread and returns "
+        "immediately with `202 Accepted`. The result can be retrieved via "
+        "`GET /audit/report/cached` once the scan completes.\n\n"
+        "If a scan is already running, or the cached result is fresher than "
+        "`ttl_seconds`, the call is a no-op."
+    ),
+    responses={
+        202: {"description": "Scan triggered or skipped (see `triggered` field)"},
+    },
+)
+async def trigger_audit_report(
+    ttl_seconds: int = Query(
+        default=300,
+        ge=10,
+        le=3600,
+        description="Minimum age (seconds) of cached result before a new scan runs",
+    ),
+    svc: AuditService = Depends(get_audit_service),
+) -> dict:
+    result = await svc.run_in_background(ttl_seconds=ttl_seconds)
+    return result
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GET /audit/report/cached  — Return last cached result
+# ─────────────────────────────────────────────────────────────────────────────
+
+@router.get(
+    "/report/cached",
+    status_code=status.HTTP_200_OK,
+    summary="Return the most recent cached audit result (instant, no scan)",
+    description=(
+        "Returns the last completed audit scan result from the in-memory cache "
+        "without running a new scan. Use `POST /audit/report/trigger` to kick off "
+        "a background scan first.\n\n"
+        "- `available: false` means no scan has completed yet in this session.\n"
+        "- `is_running: true` means a scan is currently in progress."
+    ),
+)
+def get_cached_audit_report(
+    svc: AuditService = Depends(get_audit_service),
+) -> dict:
+    return svc.get_cached_report()

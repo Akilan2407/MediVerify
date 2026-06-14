@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import uuid
 from typing import Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import HTTPException, status
 
 from ledger.audit import AuditAction, AuditStatus  # BUG-015 fix: use enums
@@ -72,10 +72,7 @@ class ClaimsService:
         base_fraud = 0.05
         # Add +0.25 per flagged item
         base_fraud += flagged_count * 0.25
-        # Add +0.30 if hospital is unverified
-        if not hospital["is_verified"]:
-            base_fraud += 0.30
-            
+        
         fraud_score = min(round(base_fraud, 2), 1.00)
         
         # Determine risk level
@@ -167,7 +164,7 @@ class ClaimsService:
             "hospital_id": claim["hospital_id"],
             "total_amount": claim["total_amount"],
             "fraud_score": claim["fraud_score"],
-            "approved_at": datetime.utcnow().isoformat()
+            "approved_at": datetime.now(timezone.utc).isoformat()
         }
         
         # Write to ledger blocks

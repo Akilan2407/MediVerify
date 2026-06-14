@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import logging
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Path, status
+
+from fastapi import APIRouter, Depends, HTTPException, Path, Request, status
+from fastapi.concurrency import run_in_threadpool
 
 from api.dependencies import get_claims_service, get_current_user
 from api.schemas.claims import (
@@ -62,8 +64,9 @@ def get_user_claims(
     status_code=status.HTTP_200_OK,
     summary="Approve claim and lock on blockchain (Insurer only)",
 )
-def approve_claim(
+async def approve_claim(
     body: ClaimApproveRequest,
+    request: Request,
     current_user: dict = Depends(get_current_user),
     svc: ClaimsService = Depends(get_claims_service),
 ) -> dict:
@@ -72,7 +75,28 @@ def approve_claim(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied. Insurers only."
         )
-    return svc.approve_claim(body.claim_id, current_user["user_id"])
+    # Fetch claim first so we know the patient_id for WS targeting
+    claim = await run_in_threadpool(svc.fetch_claim_by_id, body.claim_id)
+    result = await run_in_threadpool(svc.approve_claim, body.claim_id, current_user["user_id"])
+
+    # Push real-time status update to the claim's patient (fire-and-forget)
+    try:
+        mgr = request.app.state.connection_manager
+        await mgr.broadcast_to_user(
+            claim["patient_id"],
+            {
+                "type":         "claim_update",
+                "claim_id":     body.claim_id,
+                "claim_number": claim["claim_number"],
+                "new_status":   "approved",
+                "actor_id":     current_user["user_id"],
+                "message":      result.get("message", "Claim approved."),
+            },
+        )
+    except Exception as exc:
+        logger.warning("WS broadcast failed (approve): %s", exc)
+
+    return result
 
 
 @router.post(
@@ -81,8 +105,9 @@ def approve_claim(
     status_code=status.HTTP_200_OK,
     summary="Reject claim with reason (Insurer only)",
 )
-def reject_claim(
+async def reject_claim(
     body: ClaimRejectRequest,
+    request: Request,
     current_user: dict = Depends(get_current_user),
     svc: ClaimsService = Depends(get_claims_service),
 ) -> dict:
@@ -91,7 +116,32 @@ def reject_claim(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied. Insurers only."
         )
-    return svc.reject_claim(body.claim_id, body.rejection_reason, current_user["user_id"])
+    # Fetch claim first so we know the patient_id for WS targeting
+    claim = await run_in_threadpool(svc.fetch_claim_by_id, body.claim_id)
+    result = await run_in_threadpool(
+        svc.reject_claim, body.claim_id, body.rejection_reason, current_user["user_id"]
+    )
+
+    # Push real-time status update to the claim's patient (fire-and-forget)
+    new_status = "fraud_detected" if "fraud" in body.rejection_reason.lower() else "rejected"
+    try:
+        mgr = request.app.state.connection_manager
+        await mgr.broadcast_to_user(
+            claim["patient_id"],
+            {
+                "type":         "claim_update",
+                "claim_id":     body.claim_id,
+                "claim_number": claim["claim_number"],
+                "new_status":   new_status,
+                "actor_id":     current_user["user_id"],
+                "message":      result.get("message", "Claim rejected."),
+            },
+        )
+    except Exception as exc:
+        logger.warning("WS broadcast failed (reject): %s", exc)
+
+    return result
+
 
 
 # ── Standard Pricing Reference Endpoints ─────────────────────────────────────

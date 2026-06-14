@@ -86,4 +86,21 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as exc:
+        import psycopg2
+        if isinstance(exc, psycopg2.OperationalError):
+            print(
+                f"\n❌ Database connection failed: {exc}\n\n"
+                "Troubleshooting steps:\n"
+                "  1. Check that LEDGER_DATABASE_URL in .env points to a running PostgreSQL instance.\n"
+                "  2. If using Supabase, ensure the project is not paused and the hostname is correct.\n"
+                "  3. Verify network connectivity to the database host.\n"
+                "  4. For local testing, start PostgreSQL and update .env with localhost credentials.\n",
+                file=sys.stderr,
+            )
+        else:
+            print(f"\n❌ Unexpected error: {exc}", file=sys.stderr)
+            raise
+        sys.exit(1)

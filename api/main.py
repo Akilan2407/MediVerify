@@ -3,10 +3,13 @@ api/main.py — FastAPI application factory.
 
 Startup sequence:
   1. Load .env (python-dotenv)
-  2. Configure structured logging
-  3. Connect to PostgreSQL (shared singleton on app.state)
-  4. Register middleware, routers, and exception handlers
-  5. Expose OpenAPI docs at /docs and /redoc
+  2. Validate typed Settings (pydantic-settings) — fails fast on bad config
+  3. Configure structured logging
+  4. Connect to PostgreSQL (shared singleton on app.state)
+  5. Instantiate ConnectionManager for real-time WebSocket push
+  6. Register middleware stack (CORS → RateLimit → RequestLogging)
+  7. Register routers (health, ledger, audit, users, claims, websocket)
+  8. Expose OpenAPI docs at /docs and /redoc
 
 Shutdown sequence:
   1. Close the database connection gracefully
@@ -35,13 +38,17 @@ from ledger.blockchain import BlockchainLedger
 from ledger.cache import HashCache
 from ledger.config import configure_logging, get_dsn
 from ledger.db import Database
+from ledger.settings import get_settings
 from ledger.verifier import BillVerifier
 
-from api.middleware import RequestLoggingMiddleware
+from api.middleware import RequestLoggingMiddleware, RateLimitMiddleware
+from api.ws import ConnectionManager
 from api.routers import ledger as ledger_router
 from api.routers import audit as audit_router
 from api.routers import users as users_router
 from api.routers import claims as claims_router
+from api.routers import health as health_router
+from api.routers import ws as ws_router
 
 logger = logging.getLogger(__name__)
 
@@ -53,27 +60,46 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Manage application-wide resources."""
-    configure_logging(os.getenv("LEDGER_LOG_LEVEL", "INFO"))
-    logger.info("🚀 MediVerify API starting up …")
 
-    dsn = get_dsn()
+    # ── 1. Load and validate typed settings ──────────────────────────────────
+    settings = get_settings()
+    configure_logging(settings.ledger_log_level, settings.ledger_log_format)
+
+    logger.info("🚀 MediVerify API starting up …")
+    logger.info(
+        "Config: log_level=%s log_format=%s rate_limit=%d auth_limit=%d",
+        settings.ledger_log_level,
+        settings.ledger_log_format,
+        settings.rate_limit_per_minute,
+        settings.auth_rate_limit_per_minute,
+    )
+
+    # ── 2. Connect to database ────────────────────────────────────────────────
+    dsn = settings.get_dsn()
     logger.info("Connecting to PostgreSQL @ %s", dsn.split("@")[-1])  # mask creds
 
-    db = Database(dsn)
+    db = Database(dsn, pool_min=settings.db_pool_min, pool_max=settings.db_pool_max)
     db.connect()
 
-    cache         = HashCache(maxsize=4096)
-    ledger        = BlockchainLedger(db)
-    verifier      = BillVerifier(db, ledger, cache)
-    audit_logger  = AuditLogger(db)
+    # ── 3. Instantiate core services ──────────────────────────────────────────
+    cache              = HashCache(maxsize=4096)
+    ledger             = BlockchainLedger(db)
+    verifier           = BillVerifier(db, ledger, cache)
+    audit_logger       = AuditLogger(db)
+    connection_manager = ConnectionManager()
 
-    # Attach to app.state so dependencies can retrieve them
-    app.state.db           = db
-    app.state.ledger       = ledger
-    app.state.verifier     = verifier
-    app.state.audit_logger = audit_logger
+    # ── 4. Attach everything to app.state ─────────────────────────────────────
+    app.state.db                 = db
+    app.state.ledger             = ledger
+    app.state.verifier           = verifier
+    app.state.audit_logger       = audit_logger
+    app.state.connection_manager = connection_manager
+    app.state.settings           = settings
 
-    logger.info("✅ Connected. Ledger length = %d block(s).", ledger.chain_length())
+    logger.info(
+        "✅ Connected. Ledger length = %d block(s).",
+        ledger.chain_length(),
+    )
 
     yield  # ← application runs here
 
@@ -87,6 +113,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def create_app() -> FastAPI:
+    settings = get_settings()
+
     app = FastAPI(
         title="MediVerify Ledger API",
         description=(
@@ -94,11 +122,17 @@ def create_app() -> FastAPI:
             "## Endpoints\n"
             "| Method | Path | Purpose |\n"
             "|--------|------|---------|\n"
-            "| POST   | `/ledger/add`            | Hash and store a bill |\n"
-            "| GET    | `/ledger/verify/{hash}`  | Verify bill authenticity |\n"
-            "| GET    | `/ledger/audit`           | Full chain integrity audit |\n"
-            "| GET    | `/audit/report`           | Deep-scan integrity report |\n"
-            "| GET    | `/audit/log`              | Paginated audit event trail |\n"
+            "| GET    | `/health`                    | Liveness probe |\n"
+            "| GET    | `/health/db`                 | DB readiness probe |\n"
+            "| GET    | `/health/chain`              | Chain length + tip |\n"
+            "| POST   | `/ledger/add`                | Hash and store a bill |\n"
+            "| GET    | `/ledger/verify/{hash}`      | Verify bill authenticity |\n"
+            "| GET    | `/ledger/audit`              | Full chain integrity audit |\n"
+            "| GET    | `/audit/report`              | Deep-scan integrity report |\n"
+            "| POST   | `/audit/report/trigger`      | Trigger background scan |\n"
+            "| GET    | `/audit/report/cached`       | Last cached audit result |\n"
+            "| GET    | `/audit/log`                 | Paginated audit event trail |\n"
+            "| WS     | `/ws/claims?token=<jwt>`     | Real-time claim updates |\n"
         ),
         version="1.0.0",
         contact={"name": "MediVerify Team"},
@@ -107,29 +141,38 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",
     )
 
-    # ── Middleware ────────────────────────────────────────────────────────────
-    # BUG-007 FIX: Cannot combine allow_origins=["*"] with allow_credentials=True.
-    # Load explicit allowed origins from environment; fall back to localhost dev origins.
-    _origins_env = os.getenv("FRONTEND_ORIGINS", "")
-    allowed_origins: List[str] = (
-        [o.strip() for o in _origins_env.split(",") if o.strip()]
-        if _origins_env
-        else ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173"]
-    )
+    # ── Middleware stack ───────────────────────────────────────────────────────
+    # Order matters: outermost middleware runs first on request, last on response.
+    # Stack (request order): CORS → RateLimit → RequestLogging → route handler
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=allowed_origins,
+        allow_origins=settings.get_allowed_origins(),
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(
+        RateLimitMiddleware,
+        requests_per_minute=settings.rate_limit_per_minute,
+        auth_requests_per_minute=settings.auth_rate_limit_per_minute,
+    )
     app.add_middleware(RequestLoggingMiddleware)
 
     # ── Routers ───────────────────────────────────────────────────────────────
+    # Health endpoints — no /api prefix, no auth, used by infra probes
+    app.include_router(health_router.router)
+
+    # Ledger & audit endpoints (legacy prefix from original implementation)
     app.include_router(ledger_router.router)
     app.include_router(audit_router.router)
+
+    # User / claims endpoints (scoped under /api)
     app.include_router(users_router.router, prefix="/api")
     app.include_router(claims_router.router, prefix="/api")
+
+    # WebSocket endpoint for real-time push notifications
+    app.include_router(ws_router.router)
 
     # ── Exception handlers ────────────────────────────────────────────────────
     _register_exception_handlers(app)
