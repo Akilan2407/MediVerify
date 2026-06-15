@@ -1,4 +1,5 @@
 import React from 'react';
+import { TrendingUp } from 'lucide-react';
 
 interface ApprovalRateChartProps {
   approvedCount: number;
@@ -8,72 +9,102 @@ interface ApprovalRateChartProps {
 
 export const ApprovalRateChart: React.FC<ApprovalRateChartProps> = ({ approvedCount, rejectedCount, pendingCount }) => {
   const total = approvedCount + rejectedCount + pendingCount;
-  const approvedPct = total > 0 ? Math.round((approvedCount / total) * 100) : 0;
-  const rejectedPct = total > 0 ? Math.round((rejectedCount / total) * 100) : 0;
-  const pendingPct = total > 0 ? Math.round((pendingCount / total) * 100) : 0;
+  const approvedPct = total > 0 ? (approvedCount / total) : 0;
+  const rejectedPct = total > 0 ? (rejectedCount / total) : 0;
+  const pendingPct  = total > 0 ? (pendingCount  / total) : 0;
 
-  const C = 251.32;
-  const approvedStroke = (approvedPct / 100) * C;
-  const rejectedStroke = (rejectedPct / 100) * C;
-  const pendingStroke = (pendingPct / 100) * C;
-  const approvedOffset = 0;
-  const pendingOffset = -approvedStroke;
-  const rejectedOffset = -(approvedStroke + pendingStroke);
+  /* SVG donut — r=38, circumference = 2π×38 ≈ 238.76 */
+  const R = 38, C = 2 * Math.PI * R;
+  const segments = [
+    { pct: approvedPct, color: '#10B981', offset: 0 },
+    { pct: pendingPct,  color: '#F59E0B', offset: approvedPct * C },
+    { pct: rejectedPct, color: '#EF4444', offset: (approvedPct + pendingPct) * C },
+  ];
+
+  const displayPct = Math.round(approvedPct * 100);
 
   return (
-    <div className="card flex flex-col gap-4">
-      <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Claims Approval Ratios</h4>
+    <div className="card">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <h4 style={{ fontSize: '0.80rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <TrendingUp style={{ width: 14, height: 14, color: '#10B981' }} />
+          Claims Approval Ratios
+        </h4>
+        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' }}>
+          {total} total
+        </span>
+      </div>
 
       {total > 0 ? (
-        <div className="flex flex-col sm:flex-row items-center gap-6 justify-center py-2">
-          {/* Donut SVG */}
-          <div className="relative w-36 h-36">
-            <svg viewBox="0 0 100 100" className="w-full h-full transform -rotate-90">
-              <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--bg-elevated)" strokeWidth="10" />
-              {approvedPct > 0 && (
-                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#10b981" strokeWidth="10"
-                  strokeDasharray={`${approvedStroke} ${C}`} strokeDashoffset={approvedOffset} className="transition-all duration-500" />
-              )}
-              {pendingPct > 0 && (
-                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#f59e0b" strokeWidth="10"
-                  strokeDasharray={`${pendingStroke} ${C}`} strokeDashoffset={pendingOffset} className="transition-all duration-500" />
-              )}
-              {rejectedPct > 0 && (
-                <circle cx="50" cy="50" r="40" fill="transparent" stroke="#ef4444" strokeWidth="10"
-                  strokeDasharray={`${rejectedStroke} ${C}`} strokeDashoffset={rejectedOffset} className="transition-all duration-500" />
-              )}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', justifyContent: 'center', flexWrap: 'wrap', paddingBottom: '0.5rem' }}>
+          {/* Donut */}
+          <div style={{ position: 'relative', width: 120, height: 120, flexShrink: 0 }}>
+            <svg viewBox="0 0 80 80" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
+              {/* Track */}
+              <circle cx="40" cy="40" r={R} fill="transparent" stroke="var(--bg-elevated)" strokeWidth="10" />
+              {/* Segments */}
+              {segments.map((seg, i) => seg.pct > 0 && (
+                <circle
+                  key={i}
+                  cx="40" cy="40" r={R}
+                  fill="transparent"
+                  stroke={seg.color}
+                  strokeWidth="10"
+                  strokeDasharray={`${seg.pct * C} ${C}`}
+                  strokeDashoffset={-seg.offset}
+                  strokeLinecap="round"
+                  style={{ transition: 'stroke-dasharray 0.6s ease, stroke-dashoffset 0.6s ease' }}
+                />
+              ))}
             </svg>
-            <div className="absolute inset-0 flex flex-col justify-center items-center">
-              <span className="text-2xl font-bold font-mono" style={{ color: 'var(--text-primary)' }}>{approvedPct}%</span>
-              <span className="text-[9px] uppercase tracking-widest font-semibold" style={{ color: 'var(--text-secondary)' }}>Approved</span>
+            {/* Centre text */}
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ fontSize: '1.5rem', fontWeight: 800, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-primary)', lineHeight: 1 }}>
+                {displayPct}%
+              </span>
+              <span style={{ fontSize: '0.55rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)', fontWeight: 700 }}>
+                Approved
+              </span>
             </div>
           </div>
 
           {/* Legend */}
-          <div className="flex-1 flex flex-col gap-2.5 text-xs">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', minWidth: 120 }}>
             {[
-              { label: 'Approved', count: approvedCount, pct: approvedPct, color: 'bg-emerald-500' },
-              { label: 'Pending', count: pendingCount, pct: pendingPct, color: 'bg-yellow-500' },
-              { label: 'Rejected', count: rejectedCount, pct: rejectedPct, color: 'bg-rose-500' },
-            ].map((item, idx) => (
-              <div key={idx} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className={`w-3 h-3 rounded-full ${item.color}`} />
-                  <span style={{ color: 'var(--text-secondary)' }}>{item.label}</span>
+              { label: 'Approved', count: approvedCount, pct: Math.round(approvedPct * 100), color: '#10B981' },
+              { label: 'Pending',  count: pendingCount,  pct: Math.round(pendingPct  * 100), color: '#F59E0B' },
+              { label: 'Rejected', count: rejectedCount, pct: Math.round(rejectedPct * 100), color: '#EF4444' },
+            ].map(item => (
+              <div key={item.label} style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem' }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-secondary)' }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: item.color, display: 'inline-block', flexShrink: 0 }} />
+                    {item.label}
+                  </span>
+                  <span style={{ fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-primary)' }}>
+                    {item.count}
+                  </span>
                 </div>
-                <span className="font-semibold font-mono" style={{ color: 'var(--text-primary)' }}>
-                  {item.count} ({item.pct}%)
-                </span>
+                <div style={{ height: 4, borderRadius: 999, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
+                  <div style={{
+                    height: '100%',
+                    width: `${Math.max(item.pct, item.count > 0 ? 3 : 0)}%`,
+                    background: item.color,
+                    borderRadius: 999,
+                    transition: 'width 0.6s ease',
+                  }} />
+                </div>
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center p-8 text-center rounded-xl" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-          <span className="text-xs italic" style={{ color: 'var(--text-secondary)' }}>No claim records available.</span>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', borderRadius: 'var(--radius-sm)', background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
+          <span style={{ fontSize: '0.78rem', fontStyle: 'italic', color: 'var(--text-secondary)' }}>No claim records available.</span>
         </div>
       )}
     </div>
   );
 };
+
 export default ApprovalRateChart;

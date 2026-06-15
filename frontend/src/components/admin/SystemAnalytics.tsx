@@ -1,61 +1,176 @@
 import React from 'react';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, TrendingUp, Users } from 'lucide-react';
 
 export const SystemAnalytics: React.FC = () => {
   const claimsTrend = [120, 150, 220, 190, 270, 310];
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-  const points = claimsTrend.map((val, idx) => `${idx * 40 + 20},${90 - (val / 350) * 80}`).join(' ');
 
-  const usersCount = { admin: 3, insurer: 12, hospital: 45, patient: 280 };
-  const maxUsers = 300;
+  /* Build SVG polyline points + area path */
+  const maxVal = Math.max(...claimsTrend);
+  const W = 240, H = 90, padL = 24, padR = 12, padT = 10, padB = 24;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const pts = claimsTrend.map((v, i) => ({
+    x: padL + (i / (claimsTrend.length - 1)) * chartW,
+    y: padT + chartH - (v / maxVal) * chartH,
+  }));
+  const polyPoints = pts.map(p => `${p.x},${p.y}`).join(' ');
+  const areaPath = [
+    `M ${pts[0].x},${padT + chartH}`,
+    ...pts.map(p => `L ${p.x},${p.y}`),
+    `L ${pts[pts.length - 1].x},${padT + chartH}`,
+    'Z',
+  ].join(' ');
+
+  /* Donut data */
+  const userDistribution = [
+    { label: 'Patients',  count: 280, color: '#F59E0B', pct: 83 },
+    { label: 'Hospitals', count: 45,  color: '#10B981', pct: 13 },
+    { label: 'Insurers',  count: 12,  color: '#0EA5E9', pct: 4  },
+    { label: 'Admins',    count: 3,   color: '#7C3AED', pct: 1  },
+  ];
+  const total = userDistribution.reduce((s, d) => s + d.count, 0);
+  const C = 2 * Math.PI * 36; // circumference for r=36
+  let offset = 0;
+  const arcs = userDistribution.map(d => {
+    const dash = (d.count / total) * C;
+    const arc = { dasharray: `${dash} ${C}`, dashoffset: -offset, color: d.color };
+    offset += dash;
+    return arc;
+  });
 
   return (
-    <div className="card space-y-6">
-      <div className="flex justify-between items-center pb-2" style={{ borderBottom: '1px solid var(--border)' }}>
-        <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>System Metrics & Analytics</h4>
-        <span className="flex items-center gap-1 text-[10px] bg-blue-500/10 text-blue-400 border border-blue-500/15 px-2 py-0.5 rounded font-mono">
-          <BarChart3 className="w-3.5 h-3.5" /> Telemetry
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+      {/* Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <TrendingUp style={{ width: 16, height: 16, color: '#7C3AED' }} />
+          System Metrics & Analytics
+        </h3>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.68rem', background: 'rgba(14,165,233,0.10)', color: '#38bdf8', border: '1px solid rgba(14,165,233,0.18)', padding: '0.2rem 0.55rem', borderRadius: 6, fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>
+          <BarChart3 style={{ width: 12, height: 12 }} /> Live Telemetry
         </span>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Claims Trend */}
-        <div className="rounded-xl p-4 space-y-3" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-          <h5 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Claims Trend (6 Months)</h5>
-          <div className="h-32 w-full">
-            <svg viewBox="0 0 240 100" className="w-full h-full">
-              <line x1="20" y1="10" x2="220" y2="10" stroke="var(--border)" strokeWidth="0.5" strokeDasharray="3 3" />
-              <line x1="20" y1="50" x2="220" y2="50" stroke="var(--border)" strokeWidth="0.5" strokeDasharray="3 3" />
-              <line x1="20" y1="90" x2="220" y2="90" stroke="var(--border)" strokeWidth="1" />
-              <polyline fill="none" stroke="#3b82f6" strokeWidth="2.5" points={points} className="transition-all duration-500" />
-              {claimsTrend.map((val, idx) => (
-                <circle key={idx} cx={idx * 40 + 20} cy={90 - (val / 350) * 80} r="3.5"
-                  fill="var(--bg-primary)" stroke="#3b82f6" strokeWidth="2" />
+      {/* Charts row */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.25rem' }}>
+
+        {/* Claims Trend — area chart */}
+        <div className="glass-card" style={{ padding: '1.25rem' }}>
+          <div style={{ marginBottom: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h5 style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-secondary)' }}>
+              Claims Trend (6 Months)
+            </h5>
+            <span style={{ fontSize: '0.68rem', color: '#10B981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+              ▲ +{Math.round(((claimsTrend[5] - claimsTrend[0]) / claimsTrend[0]) * 100)}%
+            </span>
+          </div>
+          <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 100 }}>
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%"   stopColor="#7C3AED" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.01" />
+              </linearGradient>
+            </defs>
+            {/* Grid lines */}
+            {[0, 0.5, 1].map((f, i) => (
+              <line key={i}
+                x1={padL} y1={padT + f * chartH}
+                x2={W - padR} y2={padT + f * chartH}
+                stroke="var(--border)" strokeWidth={f === 1 ? 1.2 : 0.5} strokeDasharray={f === 1 ? undefined : '3 3'}
+              />
+            ))}
+            {/* Area fill */}
+            <path d={areaPath} fill="url(#areaGrad)" />
+            {/* Line */}
+            <polyline fill="none" stroke="#7C3AED" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={polyPoints} />
+            {/* Dots */}
+            {pts.map((p, i) => (
+              <circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 4.5 : 3}
+                fill={i === pts.length - 1 ? '#7C3AED' : 'var(--bg-primary)'}
+                stroke="#7C3AED" strokeWidth="2"
+              />
+            ))}
+            {/* Month labels */}
+            {pts.map((p, i) => (
+              <text key={i} x={p.x} y={H - 4} fill="var(--text-muted)" fontSize="7" textAnchor="middle" fontFamily="JetBrains Mono, monospace">
+                {months[i]}
+              </text>
+            ))}
+            {/* Value labels on last point */}
+            <text x={pts[pts.length - 1].x} y={pts[pts.length - 1].y - 7} fill="#7C3AED" fontSize="8" textAnchor="middle" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+              {claimsTrend[claimsTrend.length - 1]}
+            </text>
+          </svg>
+        </div>
+
+        {/* User Distribution — donut */}
+        <div className="glass-card" style={{ padding: '1.25rem' }}>
+          <div style={{ marginBottom: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h5 style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+              <Users style={{ width: 12, height: 12 }} /> User Distribution
+            </h5>
+            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' }}>{total} total</span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+            {/* Donut SVG */}
+            <div style={{ position: 'relative', width: 88, height: 88, flexShrink: 0 }}>
+              <svg viewBox="0 0 80 80" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
+                <circle cx="40" cy="40" r="36" fill="transparent" stroke="var(--bg-elevated)" strokeWidth="9" />
+                {arcs.map((arc, i) => (
+                  <circle key={i} cx="40" cy="40" r="36" fill="transparent"
+                    stroke={arc.color} strokeWidth="9"
+                    strokeDasharray={arc.dasharray}
+                    strokeDashoffset={arc.dashoffset}
+                    style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+                  />
+                ))}
+              </svg>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <span style={{ fontSize: '1rem', fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'JetBrains Mono, monospace', lineHeight: 1 }}>{total}</span>
+                <span style={{ fontSize: '0.55rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Users</span>
+              </div>
+            </div>
+
+            {/* Legend */}
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+              {userDistribution.map(item => (
+                <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: item.color, flexShrink: 0 }} />
+                  <span style={{ flex: 1, fontSize: '0.72rem', color: 'var(--text-secondary)' }}>{item.label}</span>
+                  <span style={{ fontSize: '0.70rem', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-primary)' }}>{item.count}</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', width: 26, textAlign: 'right' }}>{item.pct}%</span>
+                </div>
               ))}
-              {months.map((m, idx) => (
-                <text key={idx} x={idx * 40 + 20} y="99" fill="var(--text-secondary)" fontSize="7" textAnchor="middle">{m}</text>
-              ))}
-            </svg>
+            </div>
           </div>
         </div>
 
-        {/* User Distribution */}
-        <div className="rounded-xl p-4 space-y-3" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-          <h5 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>User Distribution</h5>
-          <div className="space-y-2.5 pt-2">
+        {/* System Health Bars */}
+        <div className="glass-card" style={{ padding: '1.25rem' }}>
+          <h5 style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-secondary)', marginBottom: '0.85rem' }}>
+            System Health
+          </h5>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
             {[
-              { label: 'System Admin', count: usersCount.admin, pct: Math.round((usersCount.admin / maxUsers) * 100), color: 'bg-indigo-500' },
-              { label: 'Insurer', count: usersCount.insurer, pct: Math.round((usersCount.insurer / maxUsers) * 100), color: 'bg-emerald-500' },
-              { label: 'Hospital', count: usersCount.hospital, pct: Math.round((usersCount.hospital / maxUsers) * 100), color: 'bg-blue-500' },
-              { label: 'Patient', count: usersCount.patient, pct: Math.round((usersCount.patient / maxUsers) * 100), color: 'bg-orange-500' },
-            ].map((node, i) => (
-              <div key={i} className="space-y-1">
-                <div className="flex justify-between text-[10px]">
-                  <span style={{ color: 'var(--text-secondary)' }}>{node.label}</span>
-                  <span className="font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>{node.count}</span>
+              { label: 'API Throughput',  value: 94, color: '#10B981', suffix: '%' },
+              { label: 'DB Query Avg',    value: 12, color: '#0EA5E9', suffix: ' ms', max: 50 },
+              { label: 'Fraud Detection', value: 98, color: '#7C3AED', suffix: '%' },
+              { label: 'Cache Hit Rate',  value: 87, color: '#F59E0B', suffix: '%' },
+            ].map(item => (
+              <div key={item.label}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: '0.3rem' }}>
+                  <span style={{ color: 'var(--text-secondary)' }}>{item.label}</span>
+                  <span style={{ fontWeight: 800, fontFamily: 'JetBrains Mono, monospace', color: item.color }}>{item.value}{item.suffix}</span>
                 </div>
-                <div className="w-full rounded-full h-1.5 overflow-hidden" style={{ background: 'var(--border)' }}>
-                  <div className={`h-1.5 rounded-full transition-all duration-500 ${node.color}`} style={{ width: `${Math.max(node.pct, 3)}%` }} />
+                <div style={{ height: 5, borderRadius: 999, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
+                  <div style={{
+                    height: '100%',
+                    width: `${item.max ? (item.value / item.max) * 100 : item.value}%`,
+                    borderRadius: 999,
+                    background: `linear-gradient(90deg, ${item.color}99, ${item.color})`,
+                    transition: 'width 0.7s ease',
+                  }} />
                 </div>
               </div>
             ))}
@@ -65,4 +180,5 @@ export const SystemAnalytics: React.FC = () => {
     </div>
   );
 };
+
 export default SystemAnalytics;

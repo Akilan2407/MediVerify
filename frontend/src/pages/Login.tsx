@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   ShieldCheck,
   Mail,
@@ -10,7 +10,7 @@ import {
   User,
   Building2,
   Shield,
-  MonitorCog,
+  Cpu,
   Eye,
   EyeOff,
 } from 'lucide-react';
@@ -18,19 +18,79 @@ import { authService } from '../services/api';
 import { toast } from 'react-toastify';
 import { useTheme } from '../context/ThemeContext';
 
+/* ─── Role definitions ─── */
+const ROLES = [
+  {
+    id: 'patient',
+    label: 'Patient',
+    icon: User,
+    accent: '#10B981',
+    fill: 'rgba(16,185,129,0.15)',
+    border: 'rgba(16,185,129,0.4)',
+    description: 'View & track your medical bills',
+  },
+  {
+    id: 'hospital',
+    label: 'Hospital',
+    icon: Building2,
+    accent: '#0EA5E9',
+    fill: 'rgba(14,165,233,0.15)',
+    border: 'rgba(14,165,233,0.4)',
+    description: 'Submit & verify patient bills',
+  },
+  {
+    id: 'insurer',
+    label: 'Insurer',
+    icon: Shield,
+    accent: '#F59E0B',
+    fill: 'rgba(245,158,11,0.15)',
+    border: 'rgba(245,158,11,0.4)',
+    description: 'Adjudicate claims with confidence',
+  },
+  {
+    id: 'admin',
+    label: 'Admin',
+    icon: Cpu,
+    accent: '#7C3AED',
+    fill: 'rgba(124,58,237,0.15)',
+    border: 'rgba(124,58,237,0.4)',
+    description: 'Monitor the entire network',
+  },
+] as const;
+
+type RoleId = typeof ROLES[number]['id'];
+
 interface LoginProps {
   onLoginSuccess: () => void;
+  onBack?: () => void;
 }
 
-export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
+export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
   const { theme, toggleTheme } = useTheme();
-  const [isRegister, setIsRegister] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
-  const [userType, setUserType] = useState('patient');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isRegister, setIsRegister]     = useState(false);
+  const [email, setEmail]               = useState('');
+  const [password, setPassword]         = useState('');
+  const [fullName, setFullName]         = useState('');
+  const [userType, setUserType]         = useState<RoleId>('patient');
+  const [isLoading, setIsLoading]       = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Slider state
+  const sliderRef   = useRef<HTMLDivElement>(null);
+  const [thumbLeft, setThumbLeft] = useState(0);
+
+  const activeIndex = ROLES.findIndex((r) => r.id === userType);
+  const activeRole  = ROLES[activeIndex];
+
+  /* Compute slider thumb position whenever active role changes */
+  useEffect(() => {
+    if (!sliderRef.current) return;
+    const containerW = sliderRef.current.offsetWidth;
+    const step = containerW / ROLES.length;
+    setThumbLeft(activeIndex * step);
+  }, [activeIndex]);
+
+  const handleRoleChange = (id: RoleId) => setUserType(id);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,15 +98,10 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
       toast.warning('Please enter your email and password.');
       return;
     }
-
     setIsLoading(true);
     try {
       if (isRegister) {
-        if (!fullName) {
-          toast.warning('Please enter your full name.');
-          setIsLoading(false);
-          return;
-        }
+        if (!fullName) { toast.warning('Please enter your full name.'); setIsLoading(false); return; }
         await authService.register(email, password, userType, fullName);
         toast.success('Registration successful!');
       } else {
@@ -61,30 +116,51 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     }
   };
 
-  const handleQuickLogin = async (roleEmail: string) => {
-    setIsLoading(true);
-    try {
-      await authService.login(roleEmail, 'password');
-      toast.success(`Logged in as ${roleEmail.split('@')[0].toUpperCase()}`);
-      onLoginSuccess();
-    } catch {
-      toast.error('Quick access failed. Confirm database seed credentials.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div
-      className="min-h-screen flex items-center justify-center px-4 py-12"
-      style={{ background: 'var(--bg-primary)' }}
+      style={{
+        height: '100vh',
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '0 1rem',
+        background: 'var(--bg-primary)',
+      }}
     >
+      {/* Ambient blob */}
+      <div
+        style={{
+          position: 'fixed',
+          inset: 0,
+          pointerEvents: 'none',
+          zIndex: 0,
+          background: `radial-gradient(ellipse 60% 55% at 20% 30%, ${activeRole.fill}, transparent 65%),
+                       radial-gradient(ellipse 45% 40% at 80% 75%, rgba(124,58,237,0.07), transparent 60%)`,
+          transition: 'background 0.5s ease',
+        }}
+      />
+
+      {/* Inline keyframes */}
+      <style>{`
+        @keyframes fadeUp {
+          from { opacity:0; transform:translateY(14px); }
+          to   { opacity:1; transform:translateY(0); }
+        }
+        .login-card { animation: fadeUp 0.45s ease both; }
+        .role-thumb {
+          transition: left 0.3s cubic-bezier(0.34,1.56,0.64,1),
+                      background 0.3s ease,
+                      box-shadow 0.3s ease;
+        }
+        .role-btn { transition: color 0.2s ease; }
+      `}</style>
+
       {/* Theme toggle */}
       <button
         onClick={toggleTheme}
         id="login-theme-toggle"
         title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        className="btn-secondary"
         style={{
           position: 'fixed',
           top: '1.25rem',
@@ -92,62 +168,202 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           zIndex: 50,
           padding: '0.6rem',
           borderRadius: '10px',
+          background: 'var(--bg-elevated)',
+          border: '1px solid var(--border)',
           cursor: 'pointer',
+          color: 'var(--text-secondary)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
       </button>
 
-      <div className="login-shell w-full max-w-[460px] animate-fade-up min-w-0">
-        <div className="card login-panel w-full min-w-0">
+      {/* Card */}
+      <div className="login-card w-full min-w-0" style={{ position: 'relative', zIndex: 1, maxWidth: '420px' }}>
+        <div
+          className="card login-panel w-full min-w-0"
+          style={{
+            borderTop: `2px solid ${activeRole.accent}`,
+            boxShadow: `0 24px 64px rgba(0,0,0,0.45), 0 0 0 1px ${activeRole.border}`,
+            transition: 'border-color 0.35s ease, box-shadow 0.35s ease',
+            padding: '1.1rem 1.25rem',
+          }}
+        >
+
+          {/* ── Back to Home ── */}
+          {onBack && (
+            <button
+              onClick={onBack}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.35rem',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: 'var(--text-muted)',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                marginBottom: '1.25rem',
+                padding: '0',
+                letterSpacing: '0.01em',
+                transition: 'color 0.15s ease',
+              }}
+              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = activeRole.accent)}
+              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)')}
+            >
+              ← Back to Home
+            </button>
+          )}
 
           {/* ── Brand header ── */}
-          <div className="flex flex-col items-center text-center gap-3">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div
-              className="p-4 rounded-2xl"
               style={{
-                background: 'rgba(59, 130, 246, 0.10)',
-                border: '1px solid rgba(59, 130, 246, 0.22)',
-                color: 'var(--accent-primary)',
-                boxShadow: '0 0 28px rgba(59,130,246,0.12)',
+                padding: '0.6rem',
+                borderRadius: '12px',
+                background: activeRole.fill,
+                border: `1px solid ${activeRole.border}`,
+                color: activeRole.accent,
+                boxShadow: `0 0 20px ${activeRole.fill}`,
+                transition: 'all 0.35s ease',
+                flexShrink: 0,
               }}
             >
-              <ShieldCheck className="w-10 h-10" />
+              <ShieldCheck style={{ width: '22px', height: '22px' }} />
             </div>
             <div>
               <h1
-                className="text-2xl font-bold tracking-tight"
-                style={{ color: 'var(--text-primary)', letterSpacing: '-0.01em' }}
+                style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1 }}
               >
-                HealthClaim Verifier
+                MediVerify
               </h1>
-              <p
-                className="text-sm mt-1"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                Cryptographic Blockchain Verification &amp; Fraud Diagnostics
+              <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                Cryptographic Blockchain · Medical Ledger
               </p>
             </div>
           </div>
 
-          {/* ── Auth form section ── */}
-          <div className="login-section min-w-0">
-            <h2
-              className="text-[11px] font-bold uppercase tracking-widest mb-5"
-              style={{ color: 'var(--text-muted)', letterSpacing: '0.10em' }}
+          {/* ══ LOGIN AS — Role Slider ══ */}
+          <div style={{ marginTop: '1rem' }}>
+            <p
+              style={{
+                fontSize: '0.64rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.10em',
+                color: 'var(--text-muted)',
+                marginBottom: '0.45rem',
+              }}
             >
-              {isRegister ? 'Create Node Account' : 'Authenticate Security Node'}
+              Login as
+            </p>
+
+            {/* Slider track */}
+            <div
+              ref={sliderRef}
+              style={{
+                position: 'relative',
+                display: 'flex',
+                borderRadius: '14px',
+                background: 'var(--bg-elevated)',
+                border: '1px solid var(--border)',
+                padding: '4px',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Sliding thumb */}
+              <div
+                className="role-thumb"
+                style={{
+                  position: 'absolute',
+                  top: '4px',
+                  bottom: '4px',
+                  left: `calc(${thumbLeft}px + 4px)`,
+                  width: `calc(${100 / ROLES.length}% - 8px)`,
+                  borderRadius: '10px',
+                  background: `linear-gradient(135deg, ${activeRole.accent}CC, ${activeRole.accent}99)`,
+                  boxShadow: `0 4px 14px ${activeRole.accent}55`,
+                  zIndex: 0,
+                }}
+              />
+
+              {/* Role buttons */}
+              {ROLES.map((role) => {
+                const Icon    = role.icon;
+                const isActive = role.id === userType;
+                return (
+                  <button
+                    key={role.id}
+                    type="button"
+                    className="role-btn"
+                    onClick={() => handleRoleChange(role.id)}
+                    style={{
+                      flex: 1,
+                      position: 'relative',
+                      zIndex: 1,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '3px',
+                      padding: '0.4rem 0.2rem',
+                      borderRadius: '10px',
+                      border: 'none',
+                      background: 'transparent',
+                      cursor: 'pointer',
+                      color: isActive ? '#fff' : 'var(--text-muted)',
+                      fontWeight: isActive ? 700 : 500,
+                    }}
+                  >
+                    <Icon style={{ width: '14px', height: '14px', flexShrink: 0 }} />
+                    <span style={{ fontSize: '0.65rem', letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
+                      {role.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Role description badge */}
+            <div
+              style={{
+                marginTop: '0.4rem',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.35rem 0.7rem',
+                borderRadius: '7px',
+                background: activeRole.fill,
+                border: `1px solid ${activeRole.border}`,
+                transition: 'all 0.3s ease',
+              }}
+            >
+              {React.createElement(activeRole.icon, {
+                style: { width: '13px', height: '13px', color: activeRole.accent, flexShrink: 0 },
+              })}
+              <span style={{ fontSize: '0.7rem', color: activeRole.accent, fontWeight: 600 }}>
+                {activeRole.description}
+              </span>
+            </div>
+          </div>
+
+          {/* ── Auth form section ── */}
+          <div className="login-section min-w-0" style={{ marginTop: '0.85rem' }}>
+            <h2
+              style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--text-muted)', marginBottom: '0.6rem' }}
+            >
+              {isRegister ? 'Create Account' : 'Authenticate'}
             </h2>
 
-            <form id="login-auth-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form id="login-auth-form" onSubmit={handleSubmit} className="flex flex-col" style={{ gap: '0.6rem' }}>
 
               {/* Full Name — register only */}
               {isRegister && (
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    className="text-[11px] font-semibold uppercase tracking-wider"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <label style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-secondary)' }}>
                     Full Name
                   </label>
                   <input
@@ -156,37 +372,33 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="input"
+                    style={{ padding: '0.55rem 0.85rem', fontSize: '0.83rem' }}
                   />
                 </div>
               )}
 
               {/* Email */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  className="text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-secondary)' }}>
                   Email Address
                 </label>
                 <div className="input-icon-wrap">
                   <input
                     type="email"
-                    placeholder="e.g. admin@healthclaim.com"
+                    placeholder="e.g. user@mediverify.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="input"
+                    style={{ padding: '0.55rem 0.85rem 0.55rem 2.75rem', fontSize: '0.83rem', borderColor: email ? activeRole.border : undefined }}
                   />
                   <Mail className="w-4 h-4 input-icon" />
                 </div>
               </div>
 
               {/* Password */}
-              <div className="flex flex-col gap-1.5">
-                <label
-                  className="text-[11px] font-semibold uppercase tracking-wider"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Node Password
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <label style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-secondary)' }}>
+                  Password
                 </label>
                 <div className="input-icon-wrap">
                   <input
@@ -195,11 +407,9 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="input"
-                    style={{ paddingRight: '2.75rem' }}
+                    style={{ padding: '0.55rem 2.75rem 0.55rem 2.75rem', fontSize: '0.83rem' }}
                   />
-                  {/* Lock icon — left side (same as email's Mail icon) */}
                   <Lock className="w-4 h-4 input-icon" />
-                  {/* Eye toggle — right side */}
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
@@ -218,91 +428,89 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                       color: 'var(--text-muted)',
                     }}
                   >
-                    {showPassword
-                      ? <EyeOff className="w-4 h-4" />
-                      : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* Role selector — register only */}
+              {/* Role selector — register only (hidden when using slider, slider already sets it) */}
               {isRegister && (
-                <div className="flex flex-col gap-1.5">
-                  <label
-                    className="text-[11px] font-semibold uppercase tracking-wider"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    Node Type (Role)
-                  </label>
-                  <select
-                    value={userType}
-                    onChange={(e) => setUserType(e.target.value)}
-                    className="input"
-                  >
-                    <option value="patient">Patient User</option>
-                    <option value="hospital">Hospital Provider</option>
-                    <option value="insurer">Insurer Adjuster</option>
-                    <option value="admin">System Admin</option>
-                  </select>
-                </div>
+                <input type="hidden" value={userType} />
               )}
             </form>
           </div>
 
           {/* ── Submit button ── */}
-          <div className="login-action-row flex flex-col gap-3">
+          <div className="login-action-row flex flex-col" style={{ marginTop: '0.85rem', gap: '0.6rem' }}>
             <button
               type="submit"
               form="login-auth-form"
               disabled={isLoading}
-              className="btn btn-primary login-submit-btn"
-              style={{ opacity: isLoading ? 0.75 : 1 }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.5rem',
+                padding: '0.65rem 1.25rem',
+                borderRadius: '10px',
+                background: `linear-gradient(135deg, ${activeRole.accent}, ${activeRole.accent}bb)`,
+                color: '#fff',
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                border: 'none',
+                cursor: isLoading ? 'not-allowed' : 'pointer',
+                opacity: isLoading ? 0.75 : 1,
+                boxShadow: `0 6px 22px ${activeRole.accent}44, inset 0 1px 0 rgba(255,255,255,0.15)`,
+                transition: 'all 0.3s ease',
+                letterSpacing: '0.01em',
+              }}
+              onMouseEnter={(e) => {
+                if (!isLoading)
+                  (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)';
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)';
+              }}
             >
               {isRegister ? <UserPlus className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-              {isLoading ? 'Processing…' : isRegister ? 'Register Node' : 'Verify Credentials'}
+              {isLoading
+                ? 'Processing…'
+                : isRegister
+                ? `Register as ${activeRole.label}`
+                : `Sign In as ${activeRole.label}`}
             </button>
 
             <div className="text-center">
               <button
+                type="button"
                 onClick={() => setIsRegister(!isRegister)}
-                className="text-sm font-semibold hover:underline"
-                style={{ color: 'var(--accent-primary)', cursor: 'pointer' }}
+                style={{ fontSize: '0.78rem', fontWeight: 600, color: activeRole.accent, cursor: 'pointer', transition: 'color 0.3s ease', background: 'none', border: 'none' }}
               >
                 {isRegister
                   ? 'Already have an account? Sign In'
-                  : "Don't have an account? Register Node"}
+                  : "Don't have an account? Register"}
               </button>
             </div>
           </div>
 
-          {/* ── Quick-access sandbox ── */}
-          <div className="login-section" style={{ paddingTop: '1.5rem' }}>
-            <p
-              className="text-[11px] font-bold uppercase tracking-widest text-center mb-4"
-              style={{ color: 'var(--text-muted)', letterSpacing: '0.10em' }}
-            >
-              Sandbox Demo Quick Access
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { email: 'patient@healthclaim.com',  label: 'Patient Portal',    icon: User },
-                { email: 'hospital@healthclaim.com', label: 'Hospital Provider', icon: Building2 },
-                { email: 'insurer@healthclaim.com',  label: 'Insurer Adjuster',  icon: Shield },
-                { email: 'admin@healthclaim.com',    label: 'System Admin',      icon: MonitorCog },
-              ].map(({ email: roleEmail, label, icon: Icon }) => (
-                <button
-                  key={roleEmail}
-                  onClick={() => handleQuickLogin(roleEmail)}
-                  className="quick-login-btn btn-secondary"
-                  style={{ cursor: 'pointer' }}
-                >
-                  <Icon className="w-4 h-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
-                  <span style={{ color: 'var(--text-primary)' }}>{label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+        </div>
 
+        {/* Subtle role indicator below card */}
+        <div
+          style={{
+            marginTop: '0.6rem',
+            textAlign: 'center',
+            fontSize: '0.65rem',
+            color: 'var(--text-muted)',
+            fontFamily: 'JetBrains Mono, monospace',
+            letterSpacing: '0.05em',
+          }}
+        >
+          role://
+          <span style={{ color: activeRole.accent, fontWeight: 700, transition: 'color 0.3s ease' }}>
+            {activeRole.id}
+          </span>
+          @mediverify · blockchain secured
         </div>
       </div>
     </div>

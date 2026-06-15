@@ -5,6 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ShieldCheck, LogOut, Users, User, Shield, Award, Sun, Moon } from 'lucide-react';
 import { authService } from './services/api';
 import { Login } from './pages/Login';
+import { LandingPage } from './pages/LandingPage';
 import { PatientDashboard } from './pages/PatientDashboard';
 import { HospitalDashboard } from './pages/HospitalDashboard';
 import { InsurerDashboard } from './pages/InsurerDashboard';
@@ -39,26 +40,36 @@ const ThemeToggleButton: React.FC = () => {
 /* ─── App ─── */
 export const AppContent: React.FC = () => {
   const { theme } = useTheme();
-  const [user, setUser]           = useState<UserType | null>(null);
+  const [user, setUser]             = useState<UserType | null>(null);
   const [activeRole, setActiveRole] = useState<string>('');
+  const [showLanding, setShowLanding] = useState<boolean>(true);
 
   useEffect(() => {
     const curr = authService.getCurrentUser();
-    if (curr) { setUser(curr); setActiveRole(curr.user_type); }
+    if (curr) {
+      setUser(curr);
+      setActiveRole(curr.user_type);
+      setShowLanding(false); // already logged in, skip landing
+    }
   }, []);
 
   const handleLoginSuccess = () => {
     const curr = authService.getCurrentUser();
-    if (curr) { setUser(curr); setActiveRole(curr.user_type); }
+    if (curr) { setUser(curr); setActiveRole(curr.user_type); setShowLanding(false); }
   };
 
   const handleLogout = () => {
     authService.logout();
     setUser(null);
     setActiveRole('');
+    setShowLanding(true); // return to landing on logout
   };
 
-  if (!user) return <Login onLoginSuccess={handleLoginSuccess} />;
+  // Show landing page first
+  if (showLanding) return <LandingPage onGetStarted={() => setShowLanding(false)} />;
+
+  // Show login if not authenticated
+  if (!user) return <Login onLoginSuccess={handleLoginSuccess} onBack={() => setShowLanding(true)} />;
 
   const portalRoles = [
     { id: 'patient',  label: 'Patient',  icon: <User   className="w-3.5 h-3.5" /> },
