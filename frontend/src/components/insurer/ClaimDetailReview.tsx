@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ShieldAlert, Eye, FileText, ChevronLeft, Info, HelpCircle, Check, X, ShieldQuestion } from 'lucide-react';
+import { ShieldCheck, ShieldAlert, FileText, ChevronLeft, Info, Check, X } from 'lucide-react';
 import { Claim } from '../../types';
 import { StatusBadge } from '../shared/StatusBadge';
 import { FraudScoreIndicator } from '../shared/FraudScoreIndicator';

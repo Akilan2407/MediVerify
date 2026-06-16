@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   ShieldAlert, Clock, AlertTriangle, DollarSign,
   Activity, Inbox, BarChart2, Building2, Link,
-  TrendingUp, Eye, Filter, Zap
+  Eye
 } from 'lucide-react';
 import { useUserClaims, useHospitalPerformance } from '../hooks/useClaims';
 import { ClaimsQueue } from '../components/insurer/ClaimsQueue';

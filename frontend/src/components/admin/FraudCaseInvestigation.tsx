@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldAlert, ChevronLeft, Link2, Info, Eye, AlertTriangle } from 'lucide-react';
+import { ShieldAlert, ChevronLeft, Info, AlertTriangle } from 'lucide-react';
 import { Claim } from '../../types';
 import { StatusBadge } from '../shared/StatusBadge';
 import { FraudScoreIndicator } from '../shared/FraudScoreIndicator';

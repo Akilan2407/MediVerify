@@ -59,7 +59,7 @@ export const ClaimSubmissionForm: React.FC<ClaimSubmissionFormProps> = ({ patien
     const formData = { hospital_id: hospitalId, policy_number: policyNumber, treatment_details: treatmentDetails, bill_items: items };
     const validation = claimFormSchema.safeParse(formData);
     if (!validation.success) {
-      const firstError = validation.error.errors[0];
+      const firstError = validation.error.issues[0];
       toast.error(`${firstError.path.join('.')}: ${firstError.message}`);
       return;
     }
