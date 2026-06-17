@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { ShieldCheck, LogOut, Users, User, Shield, Award, Sun, Moon } from 'lucide-react';
+import { ShieldCheck, LogOut } from 'lucide-react';
 import { authService } from './services/api';
 import { Login } from './pages/Login';
 import { LandingPage } from './pages/LandingPage';
@@ -52,12 +52,6 @@ export const AppContent: React.FC = () => {
   // Show login if not authenticated
   if (!user) return <Login onLoginSuccess={handleLoginSuccess} onBack={() => setShowLanding(true)} />;
 
-  const portalRoles = [
-    { id: 'patient',  label: 'Patient',  icon: <User   className="w-3.5 h-3.5" /> },
-    { id: 'hospital', label: 'Hospital', icon: <Award  className="w-3.5 h-3.5" /> },
-    { id: 'insurer',  label: 'Insurer',  icon: <Shield className="w-3.5 h-3.5" /> },
-    { id: 'admin',    label: 'Admin',    icon: <Users  className="w-3.5 h-3.5" /> },
-  ];
 
   return (
     <div
@@ -118,34 +112,8 @@ export const AppContent: React.FC = () => {
             </span>
           </div>
 
-          {/* ══ ZONE 2 — Portal Switcher (CENTER) ══ */}
-          <div className="hidden md:flex" style={{ flex: 1, justifyContent: 'center' }}>
-            <nav style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-              {portalRoles.map((role) => (
-                <button
-                  key={role.id}
-                  onClick={() => setActiveRole(role.id)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                    padding: '0.5rem 0',
-                    fontSize: '0.9rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    border: 'none',
-                    background: 'transparent',
-                    color: activeRole === role.id ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                    borderBottom: activeRole === role.id ? '2px solid var(--accent-primary)' : '2px solid transparent',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  {role.icon}
-                  {role.label}
-                </button>
-              ))}
-            </nav>
-          </div>
+          {/* ══ ZONE 2 — Spacer (CENTER) ══ */}
+          <div style={{ flex: 1 }} />
 
           {/* ══ ZONE 3 — User Info + Actions (RIGHT) ══ */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0 }}>
@@ -176,25 +144,7 @@ export const AppContent: React.FC = () => {
 
       {/* ─── Main Content ─── */}
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-        {/* Mobile portal dropdown */}
-        <div className="md:hidden mb-6 flex flex-col gap-1.5">
-          <label
-            className="text-[10px] font-bold uppercase tracking-widest"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Select Portal View
-          </label>
-          <select
-            value={activeRole}
-            onChange={(e) => setActiveRole(e.target.value)}
-            className="input text-xs"
-          >
-            <option value="patient">Patient Portal</option>
-            <option value="hospital">Hospital Portal</option>
-            <option value="insurer">Insurer Portal</option>
-            <option value="admin">Admin Portal</option>
-          </select>
-        </div>
+
 
         {/* Dashboard routing */}
         {activeRole === 'patient'  && <PatientDashboard  currentUser={user} />}
