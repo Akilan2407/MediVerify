@@ -431,24 +431,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           NAVBAR (BINKE STYLE)
       ════════════════════════════════════════ */}
       <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, transition: 'all 0.3s ease' }} className={scrolled ? 'landing-nav-scrolled' : ''}>
-        {/* Topbar */}
-        <div style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', padding: '0.4rem 0', display: scrolled ? 'none' : 'block' }}>
-          <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: '#64748b' }}>
-            <div style={{ display: 'flex', gap: '1.5rem' }}>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span role="img" aria-label="phone">📞</span> Call Us Today 1-234-567-8900
-              </span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span role="img" aria-label="email">✉️</span> info@mediverify.com
-              </span>
-            </div>
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-              <span style={{ cursor: 'pointer' }}>f</span>
-              <span style={{ cursor: 'pointer' }}>🐦</span>
-              <span style={{ cursor: 'pointer' }}>in</span>
-            </div>
-          </div>
-        </div>
 
         {/* Main Navbar */}
         <nav
