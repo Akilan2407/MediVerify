@@ -10,6 +10,7 @@
 |-------|-----------|
 | **Blockchain Ledger** | Append-only, SHA-256 hash-linked blocks · tamper-evident audit trail · O(1) incremental verification |
 | **Fraud Detection** | Per-claim fraud scoring with configurable rules · price deviation analysis · risk tiering (low / medium / high / critical) |
+| **Explainable AI (XAI)** | AI flags provide transparent, human-readable explanations · patients can submit evidence to dynamically overturn flags |
 | **Role-Based Access** | Patient · Hospital · Insurer · Admin — each with scoped dashboards and permissions |
 | **Real-Time Updates** | Native WebSocket push (`/ws/claims`) — patients receive instant status changes when claims are approved or rejected |
 | **REST API** | FastAPI with auto-generated OpenAPI docs (`/docs`, `/redoc`) · Pydantic-validated request/response schemas |
@@ -244,6 +245,7 @@ Seeded automatically on first database connection:
 | `POST` | `/api/claims/submit` | Hospital / Patient | Submit a new medical claim |
 | `GET` | `/api/claims/user` | Any | Get claims for the logged-in user |
 | `GET` | `/api/claims/{id}` | Any | Get a single claim with bill items |
+| `POST` | `/api/claims/{id}/evidence` | Patient / Admin | Submit evidence to overturn a flagged item |
 | `POST` | `/api/claims/approve` | Insurer | Approve claim & write to blockchain |
 | `POST` | `/api/claims/reject` | Insurer | Reject claim with reason |
 | `GET` | `/api/claims/pricing` | Any | Get standard pricing reference list |
@@ -403,7 +405,10 @@ CREATE TABLE bill_items (
     unit_price       NUMERIC      NOT NULL,
     total_price      NUMERIC      NOT NULL,
     price_deviation  NUMERIC      NOT NULL DEFAULT 0.0,
-    is_validated     BOOLEAN      NOT NULL DEFAULT TRUE
+    is_validated     BOOLEAN      NOT NULL DEFAULT TRUE,
+    xai_reason       TEXT,
+    patient_evidence TEXT,
+    is_overturned    BOOLEAN      NOT NULL DEFAULT FALSE
 );
 
 -- Standard pricing reference
