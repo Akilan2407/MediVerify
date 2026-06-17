@@ -10,14 +10,11 @@ import {
   CheckCircle2,
   Globe,
   Activity,
-  ChevronDown,
   Sun,
   Moon,
   Hash,
-  Link,
   Eye,
   AlertTriangle,
-  BarChart3,
   Cpu,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -65,20 +62,6 @@ const AnimatedCounter: React.FC<{ end: number; suffix?: string; duration?: numbe
   );
 };
 
-/* ─── Floating Particle ─── */
-const Particle: React.FC<{ style: React.CSSProperties }> = ({ style }) => (
-  <div
-    style={{
-      position: 'absolute',
-      width: '4px',
-      height: '4px',
-      borderRadius: '50%',
-      background: 'rgba(124,58,237,0.5)',
-      animation: 'floatParticle 6s ease-in-out infinite',
-      ...style,
-    }}
-  />
-);
 
 /* ─── Feature Card ─── */
 const FeatureCard: React.FC<{
@@ -245,13 +228,13 @@ const StepCard: React.FC<{ step: number; title: string; description: string; ico
           width: '52px',
           height: '52px',
           borderRadius: '14px',
-          background: 'linear-gradient(135deg,rgba(124,58,237,0.2),rgba(109,40,217,0.1))',
-          border: '1px solid rgba(124,58,237,0.35)',
+          background: 'linear-gradient(135deg,rgba(37,194,161,0.2),rgba(37,194,161,0.1))',
+          border: '1px solid rgba(37,194,161,0.35)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#a78bfa',
-          boxShadow: '0 0 24px rgba(124,58,237,0.18)',
+          color: 'var(--accent-primary)',
+          boxShadow: '0 0 24px rgba(37,194,161,0.18)',
         }}
       >
         {icon}
@@ -264,14 +247,14 @@ const StepCard: React.FC<{ step: number; title: string; description: string; ico
           width: '22px',
           height: '22px',
           borderRadius: '50%',
-          background: 'linear-gradient(135deg,#7C3AED,#6D28D9)',
+          background: 'var(--accent-primary)',
           color: '#fff',
           fontSize: '0.68rem',
           fontWeight: 800,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          boxShadow: '0 2px 8px rgba(124,58,237,0.4)',
+          boxShadow: '0 2px 8px rgba(37,194,161,0.4)',
         }}
       >
         {step}
@@ -288,97 +271,10 @@ const StepCard: React.FC<{ step: number; title: string; description: string; ico
   </div>
 );
 
-/* ─── Blockchain Block Visual ─── */
-const BlockchainVisual: React.FC = () => {
-  const blocks = ['Genesis', 'Block #1', 'Block #2', 'Block #3'];
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: '0',
-        overflowX: 'auto',
-        padding: '1rem 0',
-        scrollbarWidth: 'none',
-      }}
-    >
-      {blocks.map((label, i) => (
-        <React.Fragment key={label}>
-          <div
-            style={{
-              minWidth: '110px',
-              padding: '0.75rem',
-              borderRadius: '12px',
-              background: i === 0
-                ? 'linear-gradient(135deg,rgba(16,185,129,0.15),rgba(16,185,129,0.05))'
-                : 'var(--bg-elevated)',
-              border: `1px solid ${i === 0 ? 'rgba(16,185,129,0.35)' : 'var(--border)'}`,
-              textAlign: 'center',
-              animation: `fadeSlideUp 0.5s ease both`,
-              animationDelay: `${i * 120}ms`,
-            }}
-          >
-            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace', marginBottom: '0.3rem' }}>
-              {label}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-              <div
-                style={{
-                  fontSize: '0.6rem',
-                  color: 'var(--text-muted)',
-                  fontFamily: 'JetBrains Mono, monospace',
-                  background: 'var(--bg-primary)',
-                  padding: '2px 4px',
-                  borderRadius: '4px',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                sha:{['0000ab', 'f3e2a1', '9c4d8e', '6f0a5b'][i]}…
-              </div>
-              {i > 0 && (
-                <div
-                  style={{
-                    fontSize: '0.55rem',
-                    color: '#a78bfa',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    background: 'rgba(124,58,237,0.08)',
-                    padding: '2px 4px',
-                    borderRadius: '4px',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  prev:{['', '0000ab', 'f3e2a1', '9c4d8e'][i]}…
-                </div>
-              )}
-            </div>
-          </div>
-          {i < blocks.length - 1 && (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0',
-                flexShrink: 0,
-              }}
-            >
-              <div style={{ width: '20px', height: '1px', background: 'rgba(124,58,237,0.4)' }} />
-              <Link style={{ width: '14px', height: '14px', color: '#a78bfa', flexShrink: 0 }} />
-              <div style={{ width: '20px', height: '1px', background: 'rgba(124,58,237,0.4)' }} />
-            </div>
-          )}
-        </React.Fragment>
-      ))}
-    </div>
-  );
-};
 
 /* ─── Main Landing Page ─── */
 export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -393,7 +289,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
       title: 'SHA-256 Cryptographic Hashing',
       description:
         'Every medical bill is hashed with SHA-256 and linked immutably into the chain. Tampering with any record is instantly detectable.',
-      accent: '#7C3AED',
+      accent: '#25c2a1',
     },
     {
       icon: <Database style={{ width: '22px', height: '22px' }} />,
@@ -428,7 +324,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
       title: 'Multi-Role Stakeholder Portals',
       description:
         'Four purpose-built dashboards for patients, hospitals, insurers, and admins, each with role-scoped data and functionality.',
-      accent: '#a78bfa',
+      accent: '#25c2a1',
     },
   ];
 
@@ -458,7 +354,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
       icon: <Cpu style={{ width: '20px', height: '20px' }} />,
       role: 'System Admin',
       description: 'Monitor the entire network',
-      accent: '#7C3AED',
+      accent: '#25c2a1',
       perks: ['Full chain oversight', 'User management', 'System-wide audit logs', 'Tamper detection alerts'],
     },
   ];
@@ -493,7 +389,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
   const stats = [
     { value: 99, suffix: '.9%', label: 'Uptime SLA', accent: '#10B981' },
     { value: 1, suffix: 'ms', label: 'Avg. Verification', accent: '#0EA5E9' },
-    { value: 4096, suffix: '', label: 'LRU Cache Slots', accent: '#7C3AED' },
+    { value: 4096, suffix: '', label: 'LRU Cache Slots', accent: '#25c2a1' },
     { value: 100, suffix: '%', label: 'Tamper-Evident', accent: '#F59E0B' },
   ];
 
@@ -511,8 +407,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes pulseBorder {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.35); }
-          50%       { box-shadow: 0 0 0 8px rgba(124,58,237,0); }
+          0%, 100% { box-shadow: 0 0 0 0 rgba(37,194,161,0.35); }
+          50%       { box-shadow: 0 0 0 8px rgba(37,194,161,0); }
         }
         @keyframes heroGlow {
           0%, 100% { opacity: 0.06; }
@@ -531,20 +427,122 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
       {/* ════════════════════════════════════════
           NAVBAR
       ════════════════════════════════════════ */}
-      <nav
-        className={scrolled ? 'landing-nav-scrolled' : ''}
+      {/* ════════════════════════════════════════
+          NAVBAR (BINKE STYLE)
+      ════════════════════════════════════════ */}
+      <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 50, transition: 'all 0.3s ease' }} className={scrolled ? 'landing-nav-scrolled' : ''}>
+        {/* Topbar */}
+        <div style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', padding: '0.4rem 0', display: scrolled ? 'none' : 'block' }}>
+          <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', color: '#64748b' }}>
+            <div style={{ display: 'flex', gap: '1.5rem' }}>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <span role="img" aria-label="phone">📞</span> Call Us Today 1-234-567-8900
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <span role="img" aria-label="email">✉️</span> info@mediverify.com
+              </span>
+            </div>
+            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+              <span style={{ cursor: 'pointer' }}>f</span>
+              <span style={{ cursor: 'pointer' }}>🐦</span>
+              <span style={{ cursor: 'pointer' }}>in</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Main Navbar */}
+        <nav
+          style={{
+            background: 'var(--bg-elevated)',
+            boxShadow: scrolled ? 'var(--shadow-sm)' : 'none',
+            borderBottom: scrolled ? 'none' : '1px solid var(--border)',
+          }}
+        >
+          <div
+            style={{
+              maxWidth: '1200px',
+              margin: '0 auto',
+              padding: '0 2rem',
+              height: '80px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            {/* Logo */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '50%',
+                  background: 'var(--accent-primary)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#fff',
+                }}
+              >
+                <ShieldCheck style={{ width: '22px', height: '22px' }} />
+              </div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
+                MediVerify
+              </div>
+            </div>
+
+            {/* Nav links */}
+            <div className="hidden md:flex" style={{ gap: '2rem', alignItems: 'center' }}>
+              {['HOME', 'ABOUT', 'FEATURES', 'PORTALS', 'CONTACT'].map((link) => (
+                <a
+                  key={link}
+                  href={`#${link.toLowerCase()}`}
+                  style={{
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    color: 'var(--text-primary)',
+                    textDecoration: 'none',
+                    transition: 'color 0.2s ease',
+                  }}
+                  onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--accent-primary)')}
+                  onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--text-primary)')}
+                >
+                  {link}
+                </a>
+              ))}
+            </div>
+
+            {/* Right actions */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0 }}>
+
+              <button
+                id="landing-login-btn"
+                onClick={onGetStarted}
+                className="btn btn-primary"
+                style={{ padding: '0.8rem 1.5rem', fontSize: '0.85rem', borderRadius: '4px', background: 'var(--accent-primary)', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem', border: 'none', cursor: 'pointer' }}
+              >
+                <Lock style={{ width: '16px', height: '16px' }} />
+                Portal Login
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      {/* ════════════════════════════════════════
+          HERO SECTION (BINKE STYLE)
+      ════════════════════════════════════════ */}
+      <section
+        id="hero"
         style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 50,
-          backdropFilter: scrolled ? 'blur(24px)' : 'blur(12px)',
-          background: theme === 'dark'
-            ? 'rgba(11,15,25,0.88)'
-            : 'rgba(255,255,255,0.88)',
-          borderBottom: `1px solid var(--border)`,
-          transition: 'all 0.25s ease',
+          position: 'relative',
+          paddingTop: '180px',
+          paddingBottom: '120px',
+          background: `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.95)), url('https://images.unsplash.com/photo-1551076805-e18690c5e53b?auto=format&fit=crop&w=1920&q=80') center/cover`,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderBottom: '1px solid var(--border)',
         }}
       >
         <div
@@ -552,383 +550,108 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
             maxWidth: '1200px',
             margin: '0 auto',
             padding: '0 2rem',
-            height: '70px',
+            width: '100%',
+            textAlign: 'left',
             display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            flexDirection: 'column',
             gap: '1rem',
           }}
         >
-          {/* Logo */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexShrink: 0 }}>
-            <div
-              style={{
-                padding: '0.55rem',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg,rgba(124,58,237,0.22),rgba(109,40,217,0.12))',
-                border: '1px solid rgba(124,58,237,0.4)',
-                boxShadow: '0 0 20px rgba(124,58,237,0.22)',
-                color: '#a78bfa',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <ShieldCheck style={{ width: '22px', height: '22px' }} />
-            </div>
-            <div>
-              <div
-                style={{
-                  fontSize: '1.05rem',
-                  fontWeight: 800,
-                  letterSpacing: '-0.02em',
-                  background: 'linear-gradient(90deg,#c4b5fd 0%,#a78bfa 45%,#7C3AED 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                MediVerify
-              </div>
-              <div style={{ fontSize: '0.58rem', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono,monospace', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                Blockchain · Medical Ledger
-              </div>
-            </div>
+          <div
+            style={{
+              display: 'inline-block',
+              background: 'var(--accent-primary)',
+              color: '#fff',
+              padding: '0.4rem 1rem',
+              fontWeight: 800,
+              fontSize: '1.2rem',
+              letterSpacing: '0.05em',
+              width: 'max-content',
+            }}
+          >
+            TRUST IN HEALTHCARE
           </div>
-
-          {/* Nav links */}
-          <div className="hidden md:flex" style={{ gap: '2rem', alignItems: 'center' }}>
-            {['Features', 'How It Works', 'Portals'].map((link) => (
-              <a
-                key={link}
-                href={`#${link.toLowerCase().replace(/ /g, '-')}`}
-                style={{
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  color: 'var(--text-secondary)',
-                  textDecoration: 'none',
-                  transition: 'color 0.15s ease',
-                }}
-                onMouseEnter={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = '#a78bfa')}
-                onMouseLeave={(e) => ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--text-secondary)')}
-              >
-                {link}
-              </a>
-            ))}
-          </div>
-
-          {/* Right actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
-            <button
-              onClick={toggleTheme}
-              title={theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '9px',
-                border: '1px solid var(--border)',
-                background: 'var(--bg-elevated)',
-                color: 'var(--text-secondary)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              {theme === 'dark' ? <Sun style={{ width: '16px', height: '16px' }} /> : <Moon style={{ width: '16px', height: '16px' }} />}
-            </button>
-            <button
-              id="landing-login-btn"
-              onClick={onGetStarted}
-              className="btn btn-primary"
-              style={{ padding: '0.6rem 1.35rem', fontSize: '0.85rem', borderRadius: '10px' }}
-            >
-              <Lock style={{ width: '14px', height: '14px' }} />
-              Login
-            </button>
-          </div>
+          <h1
+            style={{
+              fontSize: 'clamp(2.5rem, 5vw, 4rem)',
+              fontWeight: 800,
+              color: 'var(--text-primary)',
+              lineHeight: 1.1,
+              margin: '0 0 1rem 0',
+              textShadow: '0 2px 10px rgba(255,255,255,0.8)',
+            }}
+          >
+            Medical Claims Verification, Reimagined with Blockchain
+          </h1>
+          <p
+            style={{
+              fontSize: '1.1rem',
+              color: 'var(--text-secondary)',
+              maxWidth: '600px',
+              lineHeight: 1.6,
+              marginBottom: '2rem',
+              textShadow: '0 1px 5px rgba(255,255,255,0.8)',
+            }}
+          >
+            MediVerify leverages cryptographic ledgers and real-time AI to eliminate fraud, accelerate approvals, and bring complete transparency to insurers, hospitals, and patients.
+          </p>
         </div>
-      </nav>
 
-      {/* ════════════════════════════════════════
-          HERO SECTION
-      ════════════════════════════════════════ */}
-      <section
-        id="hero"
-        style={{
-          position: 'relative',
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'hidden',
-          paddingTop: '70px',
-        }}
-      >
-        {/* Ambient background blobs */}
+        {/* Overlapping Cards Container */}
         <div
           style={{
             position: 'absolute',
-            inset: 0,
-            pointerEvents: 'none',
-            zIndex: 0,
+            bottom: '-60px',
+            left: 0,
+            right: 0,
+            zIndex: 10,
           }}
         >
           <div
             style={{
-              position: 'absolute',
-              top: '-10%',
-              left: '-5%',
-              width: '60%',
-              height: '60%',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle,rgba(124,58,237,0.12) 0%,transparent 70%)',
-              animation: 'heroGlow 6s ease-in-out infinite',
-              filter: 'blur(60px)',
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '-5%',
-              right: '-5%',
-              width: '50%',
-              height: '50%',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle,rgba(14,165,233,0.10) 0%,transparent 70%)',
-              animation: 'heroGlow 8s ease-in-out infinite reverse',
-              filter: 'blur(80px)',
-            }}
-          />
-          {/* Particles */}
-          {[
-            { top: '20%', left: '15%', animationDelay: '0s' },
-            { top: '40%', left: '80%', animationDelay: '1.5s' },
-            { top: '70%', left: '25%', animationDelay: '3s' },
-            { top: '25%', left: '60%', animationDelay: '2s' },
-            { top: '80%', left: '70%', animationDelay: '0.8s' },
-            { top: '55%', left: '45%', animationDelay: '4s' },
-          ].map((p, i) => (
-            <Particle key={i} style={p} />
-          ))}
-        </div>
-
-        {/* Hero content */}
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 1,
-            maxWidth: '900px',
-            margin: '0 auto',
-            padding: '4rem 2rem',
-            textAlign: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '2rem',
-          }}
-        >
-          {/* Badge */}
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.4rem 1rem',
-              borderRadius: '999px',
-              background: 'rgba(124,58,237,0.12)',
-              border: '1px solid rgba(124,58,237,0.35)',
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              color: '#a78bfa',
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
-              animation: 'fadeSlideUp 0.5s ease both',
-              boxShadow: '0 0 20px rgba(124,58,237,0.18)',
+              maxWidth: '1200px',
+              margin: '0 auto',
+              padding: '0 2rem',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '0',
+              boxShadow: 'var(--shadow-lg)',
             }}
           >
-            <ShieldCheck style={{ width: '13px', height: '13px' }} />
-            Blockchain-Powered Healthcare Verification
-          </div>
-
-          {/* Headline */}
-          <h1
-            style={{
-              fontSize: 'clamp(2.4rem, 6vw, 4.2rem)',
-              fontWeight: 900,
-              lineHeight: 1.1,
-              letterSpacing: '-0.03em',
-              animation: 'fadeSlideUp 0.6s ease 0.1s both',
-              margin: 0,
-            }}
-          >
-            <span style={{ color: 'var(--text-primary)' }}>Medical Bills.</span>
-            <br />
-            <span
-              style={{
-                background: 'linear-gradient(90deg,#c4b5fd 0%,#a78bfa 40%,#7C3AED 80%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >
-              Cryptographically
-            </span>
-            <br />
-            <span style={{ color: 'var(--text-primary)' }}>Verified.</span>
-          </h1>
-
-          {/* Sub-headline */}
-          <p
-            style={{
-              fontSize: 'clamp(1rem, 2.5vw, 1.2rem)',
-              color: 'var(--text-secondary)',
-              maxWidth: '640px',
-              lineHeight: 1.7,
-              animation: 'fadeSlideUp 0.6s ease 0.2s both',
-              margin: 0,
-            }}
-          >
-            MediVerify is an append-only blockchain ledger for medical billing that makes insurance
-            fraud mathematically impossible. Every bill is SHA-256 hashed, chain-linked, and
-            verified in under 1ms.
-          </p>
-
-          {/* CTA Buttons */}
-          <div
-            style={{
-              display: 'flex',
-              gap: '1rem',
-              flexWrap: 'wrap',
-              justifyContent: 'center',
-              animation: 'fadeSlideUp 0.6s ease 0.3s both',
-            }}
-          >
-            <button
-              id="hero-get-started-btn"
-              onClick={onGetStarted}
-              className="hero-cta-btn"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.55rem',
-                padding: '0.9rem 2rem',
-                borderRadius: '14px',
-                background: 'linear-gradient(135deg,#7C3AED 0%,#6D28D9 60%,#5B21B6 100%)',
-                color: '#fff',
-                fontSize: '1rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: 'none',
-                boxShadow: '0 6px 28px rgba(124,58,237,0.42), inset 0 1px 0 rgba(255,255,255,0.15)',
-                transition: 'all 0.2s ease',
-                animation: 'pulseBorder 3s ease-in-out infinite',
-              }}
-            >
-              Get Started Free
-              <ArrowRight style={{ width: '18px', height: '18px' }} />
-            </button>
-            <button
-              onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' })}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.55rem',
-                padding: '0.9rem 2rem',
-                borderRadius: '14px',
-                background: 'var(--bg-elevated)',
-                color: 'var(--text-primary)',
-                fontSize: '1rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: '1px solid var(--border)',
-                boxShadow: 'var(--shadow-sm)',
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = 'rgba(124,58,237,0.4)';
-                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-2px)';
-              }}
-              onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--border)';
-                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)';
-              }}
-            >
-              <BarChart3 style={{ width: '18px', height: '18px', color: '#a78bfa' }} />
-              See How It Works
-            </button>
-          </div>
-
-          {/* Blockchain mini-visual */}
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '600px',
-              padding: '1.25rem',
-              borderRadius: '16px',
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border)',
-              boxShadow: 'var(--shadow-md)',
-              animation: 'fadeSlideUp 0.6s ease 0.45s both',
-            }}
-          >
-            <div
-              style={{
-                fontSize: '0.68rem',
-                fontWeight: 700,
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: 'var(--text-muted)',
-                marginBottom: '0.75rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-              }}
-            >
-              <Database style={{ width: '12px', height: '12px' }} />
-              Live Ledger Preview
-              <span
-                style={{
-                  marginLeft: 'auto',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  color: '#34d399',
-                }}
-              >
-                <span
-                  style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background: '#34d399',
-                    animation: 'pulseBorder 2s ease infinite',
-                  }}
-                />
-                LIVE
-              </span>
+            {/* Card 1 */}
+            <div style={{ background: '#fff', padding: '2.5rem', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '1rem', borderTop: '4px solid var(--accent-primary)' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 300, color: 'var(--text-muted)' }}>01.</div>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', margin: 0 }}>Patient Portal</h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}>Track claims in real-time, understand fraud flags, and submit evidence directly.</p>
+              <button onClick={onGetStarted} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: 'var(--accent-primary)', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
             </div>
-            <BlockchainVisual />
-          </div>
-
-          {/* Scroll hint */}
-          <div
-            className="scroll-indicator"
-            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.3rem', color: 'var(--text-muted)' }}
-          >
-            <span style={{ fontSize: '0.72rem', fontWeight: 500 }}>Scroll to explore</span>
-            <ChevronDown style={{ width: '16px', height: '16px', animation: 'floatParticle 2s ease-in-out infinite' }} />
+            {/* Card 2 */}
+            <div style={{ background: '#f8fafc', padding: '2.5rem', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '1rem', borderTop: '4px solid var(--accent-secondary)' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 300, color: 'var(--text-muted)' }}>02.</div>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', margin: 0 }}>Hospital Provider</h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}>Submit bills to the ledger and manage patient claims with cryptographically verified trust.</p>
+              <button onClick={onGetStarted} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: 'var(--accent-secondary)', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
+            </div>
+            {/* Card 3 */}
+            <div style={{ background: 'var(--accent-primary)', padding: '2.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div style={{ fontSize: '2rem', fontWeight: 300, color: 'rgba(255,255,255,0.6)' }}>03.</div>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff', textTransform: 'uppercase', margin: 0 }}>Insurer Access</h3>
+              <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}>Adjudicate claims with confidence using our instant fraud detection ledger.</p>
+              <button onClick={onGetStarted} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: '#fff', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Spacer for overlapping cards */}
+      <div style={{ height: '80px', background: 'var(--bg-primary)' }}></div>
 
       {/* ════════════════════════════════════════
           STATS BAR
       ════════════════════════════════════════ */}
       <section
         style={{
-          background: theme === 'dark' ? 'rgba(124,58,237,0.06)' : 'rgba(124,58,237,0.03)',
+          background: theme === 'dark' ? 'rgba(37,194,161,0.06)' : 'rgba(37,194,161,0.03)',
           borderTop: '1px solid var(--border)',
           borderBottom: '1px solid var(--border)',
           padding: '2.5rem 2rem',
@@ -978,11 +701,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
                 gap: '0.4rem',
                 padding: '0.35rem 0.9rem',
                 borderRadius: '999px',
-                background: 'rgba(124,58,237,0.1)',
-                border: '1px solid rgba(124,58,237,0.3)',
+                background: 'rgba(37,194,161,0.1)',
+                border: '1px solid rgba(37,194,161,0.3)',
                 fontSize: '0.72rem',
                 fontWeight: 700,
-                color: '#a78bfa',
+                color: 'var(--accent-primary)',
                 letterSpacing: '0.07em',
                 textTransform: 'uppercase',
                 marginBottom: '1.25rem',
@@ -1173,8 +896,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
       <section
         style={{
           padding: '5rem 2rem',
-          background: 'linear-gradient(135deg,rgba(124,58,237,0.12) 0%,rgba(109,40,217,0.06) 50%,rgba(14,165,233,0.06) 100%)',
-          borderTop: '1px solid rgba(124,58,237,0.2)',
+          background: 'linear-gradient(135deg,rgba(37,194,161,0.12) 0%,rgba(37,194,161,0.06) 50%,rgba(14,165,233,0.06) 100%)',
+          borderTop: '1px solid rgba(37,194,161,0.2)',
           textAlign: 'center',
           position: 'relative',
           overflow: 'hidden',
@@ -1184,7 +907,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'radial-gradient(ellipse 60% 80% at 50% 50%,rgba(124,58,237,0.08),transparent 70%)',
+            background: 'radial-gradient(farthest-corner at 50% 50%,rgba(37,194,161,0.08),transparent 70%)',
             pointerEvents: 'none',
           }}
         />
@@ -1194,13 +917,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
               width: '72px',
               height: '72px',
               borderRadius: '20px',
-              background: 'linear-gradient(135deg,rgba(124,58,237,0.28),rgba(109,40,217,0.15))',
-              border: '1px solid rgba(124,58,237,0.45)',
-              boxShadow: '0 0 40px rgba(124,58,237,0.28)',
+              background: 'linear-gradient(135deg,rgba(37,194,161,0.28),rgba(37,194,161,0.15))',
+              border: '1px solid rgba(37,194,161,0.45)',
+              boxShadow: '0 0 40px rgba(37,194,161,0.28)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#a78bfa',
+              color: 'var(--accent-primary)',
               margin: '0 auto 1.75rem',
             }}
           >
@@ -1230,22 +953,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
               gap: '0.65rem',
               padding: '1rem 2.5rem',
               borderRadius: '14px',
-              background: 'linear-gradient(135deg,#7C3AED 0%,#6D28D9 60%,#5B21B6 100%)',
+              background: 'var(--accent-primary)',
               color: '#fff',
               fontSize: '1.05rem',
               fontWeight: 700,
               cursor: 'pointer',
               border: 'none',
-              boxShadow: '0 8px 32px rgba(124,58,237,0.48), inset 0 1px 0 rgba(255,255,255,0.15)',
+              boxShadow: '0 8px 32px rgba(37,194,161,0.48), inset 0 1px 0 rgba(255,255,255,0.15)',
               transition: 'all 0.2s ease',
             }}
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-3px) scale(1.02)';
-              (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 14px 42px rgba(124,58,237,0.58), inset 0 1px 0 rgba(255,255,255,0.15)';
+              (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 14px 42px rgba(37,194,161,0.58), inset 0 1px 0 rgba(255,255,255,0.15)';
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0) scale(1)';
-              (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 32px rgba(124,58,237,0.48), inset 0 1px 0 rgba(255,255,255,0.15)';
+              (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 32px rgba(37,194,161,0.48), inset 0 1px 0 rgba(255,255,255,0.15)';
             }}
           >
             Launch Portal

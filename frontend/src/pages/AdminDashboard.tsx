@@ -173,7 +173,7 @@ export const AdminDashboard: React.FC = () => {
                   <KpiCard label="Node Uptime"      value="99.98%"                  icon={<Cpu      style={{ width: 40, height: 40 }} />} color="#10B981" meta="All systems nominal"      delay="anim-delay-1" />
                   <KpiCard label="API Response"     value="12 ms"                   icon={<Zap      style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="P95 latency"               delay="anim-delay-2" />
                   <KpiCard label="Pending Audits"   value={pendingHospitals.length} icon={<Clock    style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Hospitals awaiting review" delay="anim-delay-3" />
-                  <KpiCard label="Chain Integrity"  value="SAFE"                    icon={<BadgeCheck style={{ width: 40, height: 40 }} />} color="#7C3AED" meta={`${ledgerOverview?.total_blocks ?? '—'} blocks`} delay="anim-delay-4" />
+                  <KpiCard label="Chain Integrity"  value="SAFE"                    icon={<BadgeCheck style={{ width: 40, height: 40 }} />} color="#25c2a1" meta={`${ledgerOverview?.total_blocks ?? '—'} blocks`} delay="anim-delay-4" />
                 </div>
 
                 {/* Quick Actions */}

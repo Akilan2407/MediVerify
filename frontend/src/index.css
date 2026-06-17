@@ -9,90 +9,93 @@
    Palette: Violet · Sky · Emerald · Amber · Rose
    ============================================================ */
 :root {
-  /* Backgrounds */
-  --bg-primary: #0d0d14;
-  --bg-secondary: #13131f;
-  --bg-elevated: #1a1a2e;
-  --bg-card: #16162a;
-  --bg-hover: #1e1e35;
-  --bg-surface: #21213b;
+  /* Backgrounds (Dark Mode - default) */
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-elevated: #1e293b;
+  --bg-card: #0f172a;
+  --bg-hover: #334155;
+  --bg-surface: #1e293b;
 
-  /* Text */
-  --text-primary: #ededf5;
-  --text-secondary: #8888a8;
-  --text-muted: #44445a;
+  /* Text (Dark Mode) */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
-  /* Brand colours */
-  --accent-primary: #7C3AED;
-  /* violet-600  */
-  --accent-hover: #6D28D9;
-  /* violet-700  */
-  --accent-secondary: #0EA5E9;
-  /* sky-500     */
-  --accent-emerald: #10B981;
-  /* emerald-500 */
-  --warning: #F59E0B;
-  /* amber-500   */
-  --danger: #EF4444;
-  /* rose-500    */
+  /* Brand colours - Binke Teal inspired */
+  --accent-primary: #14b8a6;   /* Teal 500 */
+  --accent-hover: #0d9488;     /* Teal 600 */
+  --accent-secondary: #3b82f6; /* Blue 500 */
+  --accent-emerald: #10b981;   /* Emerald 500 */
+  --warning: #f59e0b;          /* Amber 500 */
+  --danger: #ef4444;           /* Rose 500 */
 
-  /* Tinted fills (10 % opacity versions of brand colours) */
-  --fill-violet: rgba(124, 58, 237, 0.10);
-  --fill-sky: rgba(14, 165, 233, 0.10);
+  /* Tinted fills (10% opacity) */
+  --fill-violet: rgba(20, 184, 166, 0.10); /* Using teal here for simplicity */
+  --fill-sky: rgba(59, 130, 246, 0.10);
   --fill-emerald: rgba(16, 185, 129, 0.10);
   --fill-amber: rgba(245, 158, 11, 0.10);
   --fill-danger: rgba(239, 68, 68, 0.10);
 
-  /* Borders */
-  --border: rgba(124, 58, 237, 0.12);
-  --border-subtle: rgba(255, 255, 255, 0.04);
-  --border-hover: rgba(124, 58, 237, 0.35);
+  /* Borders (Dark Mode) */
+  --border: #334155;
+  --border-subtle: #1e293b;
+  --border-hover: #475569;
 
-  /* Shadows */
-  --shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.45);
-  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.65);
+  /* Shadows (Dark Mode) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
 
-  /* Glows — kept subtle, single accent */
-  --glow-violet: 0 0 28px rgba(124, 58, 237, 0.14);
-  --glow-sky: 0 0 28px rgba(14, 165, 233, 0.10);
-  --glow-emerald: 0 0 28px rgba(16, 185, 129, 0.10);
+  /* Glows */
+  --glow-violet: 0 0 20px rgba(20, 184, 166, 0.15); /* Teal glow */
+  --glow-sky: 0 0 20px rgba(59, 130, 246, 0.15);
+  --glow-emerald: 0 0 20px rgba(16, 185, 129, 0.15);
 
   /* Radii */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 22px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
 
-  --transition: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition: 0.15s ease-in-out;
 }
 
-/* ── Light mode overrides ── */
+/* ── Light mode overrides (Binke Template match) ── */
 html.light {
-  --bg-primary: #f5f5fb;
-  --bg-secondary: #ffffff;
-  --bg-elevated: #f0f0fa;
+  /* Backgrounds (Light Mode) */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-elevated: #ffffff;
   --bg-card: #ffffff;
-  --bg-hover: #ebebf8;
-  --bg-surface: #e8e8f4;
+  --bg-hover: #f1f5f9;
+  --bg-surface: #f8fafc;
 
-  --text-primary: #0d0d1a;
-  --text-secondary: #50507a;
-  --text-muted: #aaaac0;
+  /* Text (Light Mode) */
+  --text-primary: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
 
-  --border: rgba(124, 58, 237, 0.12);
-  --border-subtle: rgba(0, 0, 0, 0.05);
-  --border-hover: rgba(124, 58, 237, 0.35);
+  /* Brand colours - Binke Teal */
+  --accent-primary: #25c2a1;   /* Binke Teal */
+  --accent-hover: #1f9d83;     /* Darker Binke Teal */
 
-  --shadow-xs: 0 2px 6px rgba(13, 13, 26, 0.07);
-  --shadow-sm: 0 3px 14px rgba(13, 13, 26, 0.09);
-  --shadow-md: 0 6px 26px rgba(13, 13, 26, 0.11);
-  --shadow-lg: 0 12px 40px rgba(13, 13, 26, 0.14);
+  /* Borders (Light Mode) */
+  --border: #e2e8f0;
+  --border-subtle: #f1f5f9;
+  --border-hover: #cbd5e1;
 
-  --glow-violet: 0 0 20px rgba(124, 58, 237, 0.08);
-  --glow-sky: 0 0 20px rgba(14, 165, 233, 0.07);
-  --glow-emerald: 0 0 20px rgba(16, 185, 129, 0.07);
+  /* Shadows (Light Mode) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.05);
+
+  /* Glows (Light Mode) */
+  --glow-violet: 0 0 15px rgba(37, 194, 161, 0.15);
+  --glow-sky: 0 0 15px rgba(59, 130, 246, 0.15);
+  --glow-emerald: 0 0 15px rgba(16, 185, 129, 0.15);
 }
 
 /* ============================================================
@@ -134,9 +137,9 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 80% 55% at 10% -10%, rgba(124, 58, 237, 0.08), transparent 55%),
-    radial-gradient(ellipse 55% 45% at 92% 105%, rgba(14, 165, 233, 0.06), transparent 55%),
-    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(124, 58, 237, 0.03), transparent 70%);
+    radial-gradient(farthest-corner at 10% -10%, rgba(37, 194, 161, 0.08), transparent 55%),
+    radial-gradient(farthest-corner at 92% 105%, rgba(14, 165, 233, 0.06), transparent 55%),
+    radial-gradient(farthest-corner at 50% 50%, rgba(37, 194, 161, 0.03), transparent 70%);
   pointer-events: none;
 }
 
@@ -146,7 +149,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(circle, rgba(124, 58, 237, 0.07) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(37, 194, 161, 0.07) 1px, transparent 1px);
   background-size: 28px 28px;
   pointer-events: none;
   opacity: 0.45;
@@ -565,9 +568,9 @@ html.light body::after {
 
 /* Primary — violet */
 .btn-primary {
-  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 60%, #5B21B6 100%);
+  background: linear-gradient(135deg, #25c2a1 0%, #1f9d83 60%, #177c68 100%);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 14px rgba(37, 194, 161, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .btn-primary:hover {
@@ -1115,8 +1118,8 @@ select.input {
 /* ============================================================
    ROLE ACCENT TOKENS
    ============================================================ */
-/* Admin  — violet (default brand) */
-.role-admin   { --role-accent: #7C3AED; --role-fill: rgba(124,58,237,0.10); --role-glow: rgba(124,58,237,0.25); }
+/* Admin  — teal (default brand) */
+.role-admin   { --role-accent: #25c2a1; --role-fill: rgba(37,194,161,0.10); --role-glow: rgba(37,194,161,0.25); }
 /* Hospital — emerald */
 .role-hospital { --role-accent: #10B981; --role-fill: rgba(16,185,129,0.10); --role-glow: rgba(16,185,129,0.22); }
 /* Insurer  — sky */
@@ -1199,7 +1202,7 @@ select.input {
   background: var(--role-fill, var(--fill-violet));
   color: var(--role-accent, var(--accent-primary));
   font-weight: 700;
-  border: 1px solid rgba(var(--role-glow, 124,58,237), 0.15);
+  border: 1px solid rgba(var(--role-glow, 37,194,161), 0.15);
 }
 
 .sidebar-item .sidebar-icon {
@@ -1531,7 +1534,7 @@ select.input {
   background: var(--role-fill, var(--fill-violet));
   color: var(--role-accent, var(--accent-primary));
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px var(--role-glow, rgba(124,58,237,0.20));
+  box-shadow: 0 6px 20px var(--role-glow, rgba(37,194,161,0.20));
 }
 
 .quick-action-btn .qa-icon {
@@ -1573,8 +1576,8 @@ select.input {
 }
 
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 var(--role-glow, rgba(124,58,237,0)); }
-  50%       { box-shadow: 0 0 0 6px var(--role-glow, rgba(124,58,237,0.12)); }
+  0%, 100% { box-shadow: 0 0 0 0 var(--role-glow, rgba(37,194,161,0)); }
+  50%       { box-shadow: 0 0 0 6px var(--role-glow, rgba(37,194,161,0.12)); }
 }
 
 .animate-glow-pulse {

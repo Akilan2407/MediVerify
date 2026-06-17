@@ -36,9 +36,9 @@ const KpiCard: React.FC<{
 );
 
 const statusDotColor: Record<string, string> = {
-  approved:       '#10B981',
-  pending:        '#F59E0B',
-  rejected:       '#EF4444',
+  approved: '#10B981',
+  pending: '#F59E0B',
+  rejected: '#EF4444',
   fraud_detected: '#EF4444',
 };
 
@@ -89,11 +89,11 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
     );
   }
 
-  const totalClaims    = claims.length;
+  const totalClaims = claims.length;
   const approvedClaims = claims.filter(c => c.claim_status === 'approved').length;
-  const pendingClaims  = claims.filter(c => c.claim_status === 'pending').length;
-  const fraudClaims    = claims.filter(c => c.claim_status === 'fraud_detected').length;
-  const totalBilled    = claims.reduce((s, c) => s + c.total_amount, 0);
+  const pendingClaims = claims.filter(c => c.claim_status === 'pending').length;
+  const fraudClaims = claims.filter(c => c.claim_status === 'fraud_detected').length;
+  const totalBilled = claims.reduce((s, c) => s + c.total_amount, 0);
 
   const handleClaimSubmitSuccess = () => { refetch(); setCurrentView('overview'); };
   const criticalClaim = claims.find(c => c.fraud_risk_level === 'critical' && c.claim_status === 'pending');
@@ -101,10 +101,10 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
   const initials = (currentUser.full_name || 'PT').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
   const navItems: { id: PatView; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview',   label: 'My Claims',      icon: <Layers   className="w-4 h-4" /> },
-    { id: 'submit',     label: 'New Claim',       icon: <Plus     className="w-4 h-4" /> },
-    { id: 'documents',  label: 'Documents',       icon: <FileText className="w-4 h-4" /> },
-    { id: 'settings',   label: 'Settings',        icon: <Settings className="w-4 h-4" /> },
+    { id: 'overview', label: 'My Claims', icon: <Layers className="w-4 h-4" /> },
+    { id: 'submit', label: 'New Claim', icon: <Plus className="w-4 h-4" /> },
+    { id: 'documents', label: 'Documents', icon: <FileText className="w-4 h-4" /> },
+    { id: 'settings', label: 'Settings', icon: <Settings className="w-4 h-4" /> },
   ];
 
   return (
@@ -214,10 +214,10 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                   </p>
                   <div className="info-block" style={{ maxWidth: '28rem' }}>
                     {[
-                      { label: 'Mnemonic Backup',    value: 'Configured',        color: '#10B981' },
-                      { label: 'Encryption Tunnel',  value: 'AES-256 GCM',       color: '#0EA5E9', mono: true },
-                      { label: 'Node ID',            value: currentUser.user_id, mono: true },
-                      { label: 'MFA Status',         value: 'Active',            color: '#10B981' },
+                      { label: 'Mnemonic Backup', value: 'Configured', color: '#10B981' },
+                      { label: 'Encryption Tunnel', value: 'AES-256 GCM', color: '#0EA5E9', mono: true },
+                      { label: 'Node ID', value: currentUser.user_id, mono: true },
+                      { label: 'MFA Status', value: 'Active', color: '#10B981' },
                     ].map(row => (
                       <div className="info-block-row" key={row.label}>
                         <span>{row.label}</span>
@@ -252,10 +252,10 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* KPI Ribbon */}
                 <div className="kpi-ribbon">
-                  <KpiCard label="Total Claims"    value={totalClaims}    icon={<Layers      style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="All submitted claims"      delay="anim-delay-1" />
-                  <KpiCard label="Approved"         value={approvedClaims} icon={<CheckCircle style={{ width: 40, height: 40 }} />} color="#10B981" meta="Successfully processed"    delay="anim-delay-2" />
-                  <KpiCard label="Pending Audits"   value={pendingClaims}  icon={<Clock       style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="Awaiting insurer review"   delay="anim-delay-3" />
-                  <KpiCard label="Fraud Flagged"    value={fraudClaims}    icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta="Requires attention"        delay="anim-delay-4" />
+                  <KpiCard label="Total Claims" value={totalClaims} icon={<Layers style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="All submitted claims" delay="anim-delay-1" />
+                  <KpiCard label="Approved" value={approvedClaims} icon={<CheckCircle style={{ width: 40, height: 40 }} />} color="#10B981" meta="Successfully processed" delay="anim-delay-2" />
+                  <KpiCard label="Pending Audits" value={pendingClaims} icon={<Clock style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="Awaiting insurer review" delay="anim-delay-3" />
+                  <KpiCard label="Fraud Flagged" value={fraudClaims} icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta="Requires attention" delay="anim-delay-4" />
                 </div>
 
                 {/* Quick submit + billing summary */}
@@ -280,7 +280,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                                 style={{ background: `${statusDotColor[claim.claim_status] || '#888'}22`, color: statusDotColor[claim.claim_status] || '#888' }}
                               >
                                 {claim.claim_status === 'approved' ? '✓' :
-                                 claim.claim_status === 'pending'  ? '…' : '✗'}
+                                  claim.claim_status === 'pending' ? '…' : '✗'}
                               </div>
                               <div className="timeline-content" onClick={() => setSelectedClaim(claim)}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
@@ -349,10 +349,10 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                       </h4>
                       <div className="info-block">
                         {[
-                          { label: 'Total Billed',    value: `$${totalBilled.toLocaleString(undefined, { maximumFractionDigits: 0 })}` },
+                          { label: 'Total Billed', value: `$${totalBilled.toLocaleString(undefined, { maximumFractionDigits: 0 })}` },
                           { label: 'Approved Amount', value: `$${claims.filter(c => c.claim_status === 'approved').reduce((s, c) => s + c.total_amount, 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, color: '#10B981' },
-                          { label: 'Pending Amount',  value: `$${claims.filter(c => c.claim_status === 'pending').reduce((s, c) => s + c.total_amount, 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, color: '#F59E0B' },
-                          { label: 'Rejection Rate',  value: `${totalClaims > 0 ? Math.round(((fraudClaims + claims.filter(c => c.claim_status === 'rejected').length) / totalClaims) * 100) : 0}%`, color: '#EF4444' },
+                          { label: 'Pending Amount', value: `$${claims.filter(c => c.claim_status === 'pending').reduce((s, c) => s + c.total_amount, 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, color: '#F59E0B' },
+                          { label: 'Rejection Rate', value: `${totalClaims > 0 ? Math.round(((fraudClaims + claims.filter(c => c.claim_status === 'rejected').length) / totalClaims) * 100) : 0}%`, color: '#EF4444' },
                         ].map(row => (
                           <div className="info-block-row" key={row.label}>
                             <span>{row.label}</span>

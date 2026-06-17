@@ -17,25 +17,6 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } },
 });
 
-/* ─── Theme Toggle ─── */
-const ThemeToggleButton: React.FC = () => {
-  const { theme, toggleTheme } = useTheme();
-  return (
-    <button
-      onClick={toggleTheme}
-      id="theme-toggle-btn"
-      title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-      style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        width: '2.25rem', height: '2.25rem', borderRadius: '9px',
-        border: '1px solid var(--border)', background: 'var(--bg-elevated)',
-        cursor: 'pointer', color: 'var(--text-secondary)', flexShrink: 0,
-      }}
-    >
-      {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-    </button>
-  );
-};
 
 /* ─── App ─── */
 export const AppContent: React.FC = () => {
@@ -85,24 +66,14 @@ export const AppContent: React.FC = () => {
     >
 
       {/* ════════════════════════════════════════════════════════════
-          NAVIGATION HEADER
-          CSS Grid: 3 independent zones that NEVER overlap.
-
-          ┌────────────────────────────────────────────────────────┐
-          │  [🛡  HealthClaim Verifier]  [Portal Switcher]  [🌙 ↪] │
-          │        LEFT (logo)               CENTER          RIGHT  │
-          └────────────────────────────────────────────────────────┘
+          NAVIGATION HEADER (BINKE STYLE)
       ════════════════════════════════════════════════════════════ */}
       <header
-        className="sticky top-0 z-40 backdrop-blur-xl"
+        className="sticky top-0 z-40"
         style={{
-          background: theme === 'dark'
-            ? 'rgba(11,15,25,0.92)'
-            : 'rgba(255,255,255,0.94)',
+          background: 'var(--bg-elevated)',
           borderBottom: '1px solid var(--border)',
-          boxShadow: theme === 'light'
-            ? '0 1px 12px rgba(13,13,26,0.08)'
-            : '0 1px 0 rgba(124,58,237,0.12)',
+          boxShadow: 'var(--shadow-sm)',
         }}
       >
         <div
@@ -110,110 +81,46 @@ export const AppContent: React.FC = () => {
             maxWidth: '1280px',
             margin: '0 auto',
             padding: '0 2rem',
-            minHeight: '72px',
-            display: 'grid',
-            /* auto = shrink-wrap the content; 1fr = fills remaining space */
-            gridTemplateColumns: 'auto 1fr auto',
+            minHeight: '80px',
+            display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '1.5rem',
           }}
         >
 
-          {/* ══ ZONE 1 — Logo + Brand Name (LEFT) ══ */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              /* Generous gap between the shield icon and the text */
-              gap: '1rem',
-              flexShrink: 0,
-            }}
-          >
-            {/* Shield icon container */}
+          {/* ══ ZONE 1 — Logo (LEFT) ══ */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
             <div
               style={{
-                padding: '0.6rem',
-                borderRadius: '12px',
-                background: 'linear-gradient(135deg, rgba(124,58,237,0.24) 0%, rgba(109,40,217,0.14) 100%)',
-                border: '1px solid rgba(124,58,237,0.40)',
-                boxShadow: '0 0 20px rgba(124,58,237,0.22), inset 0 1px 0 rgba(255,255,255,0.08)',
-                color: '#a78bfa',
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                background: 'var(--accent-primary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                flexShrink: 0,
+                color: '#fff',
+                boxShadow: 'var(--shadow-xs)',
               }}
             >
               <ShieldCheck style={{ width: '1.5rem', height: '1.5rem' }} />
             </div>
-
-            {/* Brand text — good gap maintained via the parent gap: 1rem */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-              <span
-                style={{
-                  fontSize: '1.1rem',
-                  fontWeight: 800,
-                  letterSpacing: '-0.025em',
-                  lineHeight: 1,
-                  whiteSpace: 'nowrap',
-                  background: 'linear-gradient(90deg, #c4b5fd 0%, #a78bfa 45%, #7C3AED 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  backgroundClip: 'text',
-                }}
-              >
-                HealthClaim Verifier
-              </span>
-              <span
-                style={{
-                  fontSize: '0.62rem',
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontWeight: 500,
-                  color: 'var(--text-muted)',
-                  letterSpacing: '0.07em',
-                  textTransform: 'uppercase',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Blockchain · Cryptographic Audit
-              </span>
-            </div>
+            <span
+              style={{
+                fontSize: '1.5rem',
+                fontWeight: 800,
+                color: 'var(--text-primary)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              MediVerify
+            </span>
           </div>
 
           {/* ══ ZONE 2 — Portal Switcher (CENTER) ══ */}
-          <div
-            className="hidden md:flex"
-            style={{ justifyContent: 'center', minWidth: 0, overflow: 'hidden' }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.2rem',
-                padding: '0.3rem',
-                borderRadius: '14px',
-                background: 'var(--bg-elevated)',
-                border: '1px solid var(--border)',
-                overflowX: 'auto',
-                scrollbarWidth: 'none',
-                maxWidth: '100%',
-              }}
-            >
-              <span
-                style={{
-                  padding: '0 0.65rem',
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.09em',
-                  color: 'var(--text-muted)',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
-              >
-                Portal:
-              </span>
-
+          <div className="hidden md:flex" style={{ flex: 1, justifyContent: 'center' }}>
+            <nav style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
               {portalRoles.map((role) => (
                 <button
                   key={role.id}
@@ -222,108 +129,45 @@ export const AppContent: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: '0.4rem',
-                    padding: '0.48rem 1rem',
-                    borderRadius: '10px',
-                    fontSize: '0.82rem',
+                    padding: '0.5rem 0',
+                    fontSize: '0.9rem',
                     fontWeight: 600,
-                    whiteSpace: 'nowrap',
                     cursor: 'pointer',
                     border: 'none',
-                    flexShrink: 0,
-                    transition: 'all 0.16s ease',
-                    ...(activeRole === role.id
-                      ? {
-                          background: 'var(--accent-primary)',
-                          color: '#fff',
-                          boxShadow: '0 2px 12px rgba(124,58,237,0.42)',
-                        }
-                      : {
-                          background: 'transparent',
-                          color: 'var(--text-secondary)',
-                        }
-                    ),
+                    background: 'transparent',
+                    color: activeRole === role.id ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                    borderBottom: activeRole === role.id ? '2px solid var(--accent-primary)' : '2px solid transparent',
+                    transition: 'all 0.2s ease',
                   }}
                 >
                   {role.icon}
                   {role.label}
                 </button>
               ))}
-            </div>
+            </nav>
           </div>
 
-          {/* ══ ZONE 3 — User Info + Theme + Logout (RIGHT) ══ */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              flexShrink: 0,
-            }}
-          >
-            {/* User name + role — visible on large screens */}
-            <div
-              className="hidden lg:flex"
-              style={{ flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}
-            >
-              <span
-                style={{
-                  fontSize: '0.9rem',
-                  fontWeight: 700,
-                  color: 'var(--text-primary)',
-                  whiteSpace: 'nowrap',
-                  lineHeight: 1,
-                }}
-              >
+          {/* ══ ZONE 3 — User Info + Actions (RIGHT) ══ */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexShrink: 0 }}>
+            {/* User Profile Info */}
+            <div className="hidden lg:flex" style={{ flexDirection: 'column', alignItems: 'flex-end' }}>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2 }}>
                 {user.full_name}
               </span>
-              <span
-                style={{
-                  fontSize: '0.64rem',
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontWeight: 500,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.07em',
-                  color: 'var(--text-muted)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {user.user_type} · profile
+              <span style={{ fontSize: '0.75rem', fontWeight: 500, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>
+                {user.user_type} Portal
               </span>
             </div>
 
-            {/* Vertical divider */}
-            <div
-              className="hidden lg:block"
-              style={{
-                width: '1px',
-                height: '30px',
-                background: 'var(--border)',
-                flexShrink: 0,
-              }}
-            />
 
-            {/* Theme toggle */}
-            <ThemeToggleButton />
 
-            {/* Logout */}
             <button
               onClick={handleLogout}
-              title="Logout"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '2.25rem',
-                height: '2.25rem',
-                borderRadius: '9px',
-                border: '1px solid var(--border)',
-                background: 'var(--bg-elevated)',
-                cursor: 'pointer',
-                color: 'var(--text-secondary)',
-                flexShrink: 0,
-              }}
+              className="btn btn-primary"
+              style={{ padding: '0.5rem 1rem', borderRadius: '8px' }}
             >
               <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
 

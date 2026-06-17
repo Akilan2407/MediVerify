@@ -51,9 +51,9 @@ const ROLES = [
     id: 'admin',
     label: 'Admin',
     icon: Cpu,
-    accent: '#7C3AED',
-    fill: 'rgba(124,58,237,0.15)',
-    border: 'rgba(124,58,237,0.4)',
+    accent: '#25c2a1',
+    fill: 'rgba(37,194,161,0.15)',
+    border: 'rgba(37,194,161,0.4)',
     description: 'Monitor the entire network',
   },
 ] as const;
@@ -66,7 +66,7 @@ interface LoginProps {
 }
 
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
   const [isRegister, setIsRegister]     = useState(false);
   const [email, setEmail]               = useState('');
   const [password, setPassword]         = useState('');
@@ -135,8 +135,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
           inset: 0,
           pointerEvents: 'none',
           zIndex: 0,
-          background: `radial-gradient(ellipse 60% 55% at 20% 30%, ${activeRole.fill}, transparent 65%),
-                       radial-gradient(ellipse 45% 40% at 80% 75%, rgba(124,58,237,0.07), transparent 60%)`,
+          background: `radial-gradient(farthest-corner at 20% 30%, ${activeRole.fill}, transparent 65%),
+                       radial-gradient(farthest-corner at 80% 75%, rgba(37,194,161,0.07), transparent 60%)`,
           transition: 'background 0.5s ease',
         }}
       />
@@ -156,29 +156,6 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
         .role-btn { transition: color 0.2s ease; }
       `}</style>
 
-      {/* Theme toggle */}
-      <button
-        onClick={toggleTheme}
-        id="login-theme-toggle"
-        title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        style={{
-          position: 'fixed',
-          top: '1.25rem',
-          right: '1.25rem',
-          zIndex: 50,
-          padding: '0.6rem',
-          borderRadius: '10px',
-          background: 'var(--bg-elevated)',
-          border: '1px solid var(--border)',
-          cursor: 'pointer',
-          color: 'var(--text-secondary)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-      </button>
 
       {/* Card */}
       <div className="login-card w-full min-w-0" style={{ position: 'relative', zIndex: 1, maxWidth: '420px' }}>

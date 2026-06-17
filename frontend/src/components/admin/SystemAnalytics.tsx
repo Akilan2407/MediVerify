@@ -24,10 +24,10 @@ export const SystemAnalytics: React.FC = () => {
 
   /* Donut data */
   const userDistribution = [
-    { label: 'Patients',  count: 280, color: '#F59E0B', pct: 83 },
-    { label: 'Hospitals', count: 45,  color: '#10B981', pct: 13 },
-    { label: 'Insurers',  count: 12,  color: '#0EA5E9', pct: 4  },
-    { label: 'Admins',    count: 3,   color: '#7C3AED', pct: 1  },
+    { label: 'Patients', count: 280, color: '#F59E0B', pct: 82 },
+    { label: 'Hospitals', count: 45, color: '#10B981', pct: 13 },
+    { label: 'Insurers', count: 12, color: '#0EA5E9', pct: 4 },
+    { label: 'Admins', count: 3, color: '#25c2a1', pct: 1 },
   ];
   const total = userDistribution.reduce((s, d) => s + d.count, 0);
   const C = 2 * Math.PI * 36; // circumference for r=36
@@ -44,7 +44,7 @@ export const SystemAnalytics: React.FC = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <TrendingUp style={{ width: 16, height: 16, color: '#7C3AED' }} />
+          <TrendingUp style={{ width: 16, height: 16, color: '#25c2a1' }} />
           System Metrics & Analytics
         </h3>
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.68rem', background: 'rgba(14,165,233,0.10)', color: '#38bdf8', border: '1px solid rgba(14,165,233,0.18)', padding: '0.2rem 0.55rem', borderRadius: 6, fontFamily: 'JetBrains Mono, monospace', fontWeight: 700 }}>
@@ -62,14 +62,14 @@ export const SystemAnalytics: React.FC = () => {
               Claims Trend (6 Months)
             </h5>
             <span style={{ fontSize: '0.68rem', color: '#10B981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-              ▲ +{Math.round(((claimsTrend[5] - claimsTrend[0]) / claimsTrend[0]) * 100)}%
+              ▲ +{Math.round(((claimsTrend[claimsTrend.length - 1] - claimsTrend[0]) / claimsTrend[0]) * 100)}%
             </span>
           </div>
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: 100 }}>
             <defs>
               <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"   stopColor="#7C3AED" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.01" />
+                <stop offset="0%" stopColor="#25c2a1" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#25c2a1" stopOpacity="0.01" />
               </linearGradient>
             </defs>
             {/* Grid lines */}
@@ -83,12 +83,12 @@ export const SystemAnalytics: React.FC = () => {
             {/* Area fill */}
             <path d={areaPath} fill="url(#areaGrad)" />
             {/* Line */}
-            <polyline fill="none" stroke="#7C3AED" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={polyPoints} />
+            <polyline fill="none" stroke="#25c2a1" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" points={polyPoints} />
             {/* Dots */}
             {pts.map((p, i) => (
               <circle key={i} cx={p.x} cy={p.y} r={i === pts.length - 1 ? 4.5 : 3}
-                fill={i === pts.length - 1 ? '#7C3AED' : 'var(--bg-primary)'}
-                stroke="#7C3AED" strokeWidth="2"
+                fill={i === pts.length - 1 ? '#25c2a1' : 'var(--bg-primary)'}
+                stroke="#25c2a1" strokeWidth="2"
               />
             ))}
             {/* Month labels */}
@@ -98,7 +98,7 @@ export const SystemAnalytics: React.FC = () => {
               </text>
             ))}
             {/* Value labels on last point */}
-            <text x={pts[pts.length - 1].x} y={pts[pts.length - 1].y - 7} fill="#7C3AED" fontSize="8" textAnchor="middle" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+            <text x={pts[pts.length - 1].x} y={pts[pts.length - 1].y - 7} fill="#25c2a1" fontSize="8" textAnchor="middle" fontWeight="700" fontFamily="JetBrains Mono, monospace">
               {claimsTrend[claimsTrend.length - 1]}
             </text>
           </svg>
@@ -116,10 +116,10 @@ export const SystemAnalytics: React.FC = () => {
             {/* Donut SVG */}
             <div style={{ position: 'relative', width: 88, height: 88, flexShrink: 0 }}>
               <svg viewBox="0 0 80 80" style={{ width: '100%', height: '100%', transform: 'rotate(-90deg)' }}>
-                <circle cx="40" cy="40" r="36" fill="transparent" stroke="var(--bg-elevated)" strokeWidth="9" />
+                <circle cx="40" cy="40" r="36" fill="transparent" stroke="var(--bg-elevated)" strokeWidth="8" />
                 {arcs.map((arc, i) => (
                   <circle key={i} cx="40" cy="40" r="36" fill="transparent"
-                    stroke={arc.color} strokeWidth="9"
+                    stroke={arc.color} strokeWidth="8"
                     strokeDasharray={arc.dasharray}
                     strokeDashoffset={arc.dashoffset}
                     style={{ transition: 'stroke-dashoffset 0.5s ease' }}
@@ -153,10 +153,10 @@ export const SystemAnalytics: React.FC = () => {
           </h5>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
             {[
-              { label: 'API Throughput',  value: 94, color: '#10B981', suffix: '%' },
-              { label: 'DB Query Avg',    value: 12, color: '#0EA5E9', suffix: ' ms', max: 50 },
-              { label: 'Fraud Detection', value: 98, color: '#7C3AED', suffix: '%' },
-              { label: 'Cache Hit Rate',  value: 87, color: '#F59E0B', suffix: '%' },
+              { label: 'API Throughput', value: 94, color: '#10B981', suffix: '%' },
+              { label: 'DB Query Avg', value: 12, color: '#0EA5E9', suffix: ' ms', max: 50 },
+              { label: 'Fraud Detection', value: 98, color: '#25c2a1', suffix: '%' },
+              { label: 'Cache Hit Rate', value: 87, color: '#F59E0B', suffix: '%' },
             ].map(item => (
               <div key={item.label}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: '0.3rem' }}>
