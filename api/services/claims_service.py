@@ -50,6 +50,7 @@ class ClaimsService:
             standard_price = pricing_map.get(item.bill_item_name)
             deviation = 0.0
             is_validated = True
+            xai_reason = None
             
             if standard_price is not None:
                 # Calculate deviation percentage
@@ -57,6 +58,7 @@ class ClaimsService:
                 if deviation > 0.30:
                     is_validated = False
                     flagged_count += 1
+                    xai_reason = f"Price exceeds standard rate (${standard_price:.2f}) by >30% ({deviation * 100:.1f}% deviation)"
             
             processed_items.append({
                 "bill_category": item.bill_category,
@@ -65,7 +67,10 @@ class ClaimsService:
                 "unit_price": item.unit_price,
                 "total_price": item.total_price,
                 "price_deviation": round(deviation * 100, 2),
-                "is_validated": is_validated
+                "is_validated": is_validated,
+                "xai_reason": xai_reason,
+                "patient_evidence": None,
+                "is_overturned": False
             })
 
         # Calculate fraud score
@@ -140,6 +145,26 @@ class ClaimsService:
                 detail="Claim not found."
             )
         return claim
+
+    def submit_evidence(self, claim_id: str, item_id: int, evidence: str) -> dict:
+        claim = self._db.fetch_claim_by_id(claim_id)
+        if not claim:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Claim not found."
+            )
+        
+        success = self._db.submit_evidence(claim_id, item_id, evidence)
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Failed to submit evidence or item not found."
+            )
+            
+        return {
+            "success": True,
+            "message": "Evidence submitted and flag overturned."
+        }
 
     def approve_claim(self, claim_id: str, actor_id: str) -> dict:
         claim = self._db.fetch_claim_by_id(claim_id)

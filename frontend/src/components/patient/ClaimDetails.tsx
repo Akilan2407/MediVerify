@@ -4,6 +4,7 @@ import { Claim } from '../../types';
 import { StatusBadge } from '../shared/StatusBadge';
 import { FraudScoreIndicator } from '../shared/FraudScoreIndicator';
 import { ledgerService } from '../../services/api';
+import { useSubmitEvidence } from '../../hooks/useClaims';
 import { toast } from 'react-toastify';
 
 interface ClaimDetailsProps {
@@ -14,6 +15,24 @@ interface ClaimDetailsProps {
 export const ClaimDetails: React.FC<ClaimDetailsProps> = ({ claim, onBack }) => {
   const [verifyingBlock, setVerifyingBlock] = useState(false);
   const [verificationResult, setVerificationResult] = useState<any>(null);
+  const submitEvidenceMutation = useSubmitEvidence();
+  const [evidenceItemId, setEvidenceItemId] = useState<number | null>(null);
+  const [evidenceText, setEvidenceText] = useState('');
+
+  const handleEvidenceSubmit = async (itemId: number) => {
+    if (!evidenceText.trim()) {
+      toast.warning('Please enter evidence explanation');
+      return;
+    }
+    try {
+      await submitEvidenceMutation.mutateAsync({ claimId: claim.claim_id, itemId, evidence: evidenceText });
+      toast.success('Evidence submitted and flag overturned');
+      setEvidenceItemId(null);
+      setEvidenceText('');
+    } catch (err) {
+      toast.error('Failed to submit evidence');
+    }
+  };
 
   const handleBlockchainVerify = async () => {
     if (!claim.blockchain_tx_hash) {
@@ -105,10 +124,37 @@ export const ClaimDetails: React.FC<ClaimDetailsProps> = ({ claim, onBack }) => 
                             )}
                           </td>
                           <td className="p-3 text-center">
-                            {item.is_validated ? (
+                            {item.is_overturned ? (
+                              <div className="flex flex-col gap-1 items-center">
+                                <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/15 cursor-help" title={`Overturned: ${item.patient_evidence}`}>Overturned</span>
+                              </div>
+                            ) : item.is_validated ? (
                               <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/15">Valid</span>
                             ) : (
-                              <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-500/10 text-red-400 border border-red-500/15 animate-pulse">Flagged</span>
+                              <div className="flex flex-col gap-1 items-center">
+                                <div className="flex items-center gap-1 group relative">
+                                  <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-500/10 text-red-400 border border-red-500/15 animate-pulse cursor-help">Flagged</span>
+                                  {item.xai_reason && (
+                                    <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 w-48 p-2 bg-slate-800 text-white text-[10px] rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 text-center border border-slate-700">
+                                      {item.xai_reason}
+                                      <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-800"></div>
+                                    </div>
+                                  )}
+                                </div>
+                                {claim.claim_status === 'pending' && (
+                                  evidenceItemId === item.id ? (
+                                    <div className="flex flex-col gap-1 mt-1">
+                                      <input type="text" value={evidenceText} onChange={e => setEvidenceText(e.target.value)} placeholder="Why is this valid?" className="input text-[10px] p-1 w-24 text-center" />
+                                      <div className="flex justify-center gap-1">
+                                        <button onClick={() => handleEvidenceSubmit(item.id!)} className="btn btn-primary text-[9px] px-1.5 py-0.5 min-h-0" disabled={submitEvidenceMutation.isPending}>Send</button>
+                                        <button onClick={() => { setEvidenceItemId(null); setEvidenceText(''); }} className="btn btn-secondary text-[9px] px-1.5 py-0.5 min-h-0">Cancel</button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <button onClick={() => setEvidenceItemId(item.id!)} className="text-[9px] text-blue-400 hover:text-blue-300 underline mt-0.5">Overturn</button>
+                                  )
+                                )}
+                              </div>
                             )}
                           </td>
                         </tr>

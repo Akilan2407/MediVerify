@@ -42,6 +42,11 @@ class ActionResponse(BaseModel):
     message: str
 
 
+class EvidenceSubmitRequest(BaseModel):
+    item_id: int
+    evidence: str
+
+
 class BillItemResponse(BaseModel):
     id: int
     claim_id: str
@@ -52,6 +57,9 @@ class BillItemResponse(BaseModel):
     total_price: float
     price_deviation: float
     is_validated: bool
+    xai_reason: Optional[str] = None
+    patient_evidence: Optional[str] = None
+    is_overturned: bool = False
 
 
 class ClaimInfo(BaseModel):

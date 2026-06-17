@@ -13,6 +13,7 @@ from api.schemas.claims import (
     ClaimApproveRequest,
     ClaimRejectRequest,
     ActionResponse,
+    EvidenceSubmitRequest,
     ClaimInfo,
     PricingItem,
     UpdatePricingRequest,
@@ -202,6 +203,26 @@ def get_hospital_performance(
 
 
 # ── Dynamic path — MUST be last to avoid shadowing static routes above ────────
+
+@router.post(
+    "/{claim_id}/evidence",
+    response_model=ActionResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Submit evidence to overturn a flagged item",
+)
+def submit_evidence(
+    body: EvidenceSubmitRequest,
+    claim_id: str = Path(..., description="The ID of the claim"),
+    current_user: dict = Depends(get_current_user),
+    svc: ClaimsService = Depends(get_claims_service),
+) -> dict:
+    if current_user["user_type"] not in ("patient", "admin"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Access denied."
+        )
+    return svc.submit_evidence(claim_id, body.item_id, body.evidence)
+
 
 @router.get(
     "/{claim_id}",

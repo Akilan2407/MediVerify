@@ -16,6 +16,9 @@ export interface BillItem {
   total_price: number;
   price_deviation: number;
   is_validated: boolean;
+  xai_reason?: string;
+  patient_evidence?: string;
+  is_overturned?: boolean;
 }
 
 export interface Claim {

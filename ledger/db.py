@@ -116,7 +116,10 @@ CREATE TABLE IF NOT EXISTS bill_items (
     unit_price       NUMERIC      NOT NULL,
     total_price      NUMERIC      NOT NULL,
     price_deviation  NUMERIC      NOT NULL DEFAULT 0.0,
-    is_validated     BOOLEAN      NOT NULL DEFAULT TRUE
+    is_validated     BOOLEAN      NOT NULL DEFAULT TRUE,
+    xai_reason       TEXT,
+    patient_evidence TEXT,
+    is_overturned    BOOLEAN      NOT NULL DEFAULT FALSE
 );
 
 -- ── Standard Pricing Reference ─────────────────────────────────────────────
@@ -541,8 +544,8 @@ class Database:
         VALUES (%(claim_id)s, %(claim_number)s, %(patient_id)s, %(hospital_id)s, %(total_amount)s, %(claim_status)s, %(fraud_score)s, %(fraud_risk_level)s, %(ai_verification_result)s, %(blockchain_tx_hash)s, %(blockchain_verified)s);
         """
         item_sql = """
-        INSERT INTO bill_items (claim_id, bill_category, bill_item_name, quantity, unit_price, total_price, price_deviation, is_validated)
-        VALUES (%(claim_id)s, %(bill_category)s, %(bill_item_name)s, %(quantity)s, %(unit_price)s, %(total_price)s, %(price_deviation)s, %(is_validated)s);
+        INSERT INTO bill_items (claim_id, bill_category, bill_item_name, quantity, unit_price, total_price, price_deviation, is_validated, xai_reason, patient_evidence, is_overturned)
+        VALUES (%(claim_id)s, %(bill_category)s, %(bill_item_name)s, %(quantity)s, %(unit_price)s, %(total_price)s, %(price_deviation)s, %(is_validated)s, %(xai_reason)s, %(patient_evidence)s, %(is_overturned)s);
         """
         try:
             with self._cursor() as cur:
@@ -683,6 +686,41 @@ class Database:
         }
         with self._cursor() as cur:
             cur.execute(sql, params)
+            return cur.fetchone() is not None
+
+    def submit_evidence(self, claim_id: str, item_id: int, evidence: str) -> bool:
+        update_item_sql = """
+        UPDATE bill_items
+        SET patient_evidence = %s, is_overturned = TRUE
+        WHERE id = %s AND claim_id = %s
+        RETURNING is_validated;
+        """
+        recalc_sql = """
+        WITH item_stats AS (
+            SELECT COUNT(*) FILTER (WHERE NOT is_validated AND NOT is_overturned) as flagged_count
+            FROM bill_items
+            WHERE claim_id = %s
+        )
+        UPDATE claims
+        SET fraud_score = LEAST(ROUND(0.05 + (SELECT flagged_count FROM item_stats) * 0.25, 2), 1.00),
+            fraud_risk_level = CASE 
+                WHEN (0.05 + (SELECT flagged_count FROM item_stats) * 0.25) < 0.35 THEN 'low'
+                WHEN (0.05 + (SELECT flagged_count FROM item_stats) * 0.25) < 0.70 THEN 'medium'
+                WHEN (0.05 + (SELECT flagged_count FROM item_stats) * 0.25) < 0.90 THEN 'high'
+                ELSE 'critical'
+            END,
+            ai_verification_result = CASE 
+                WHEN (SELECT flagged_count FROM item_stats) = 0 THEN 'Claim validated. All pricing deviations are within acceptable ranges or overturned with evidence.'
+                ELSE 'Flagged alert. ' || (SELECT flagged_count FROM item_stats) || ' item(s) exceed standard pricing limits by >30%. Recommended for audit.'
+            END
+        WHERE claim_id = %s
+        RETURNING claim_id;
+        """
+        with self._cursor() as cur:
+            cur.execute(update_item_sql, (evidence, item_id, claim_id))
+            if cur.fetchone() is None:
+                return False
+            cur.execute(recalc_sql, (claim_id, claim_id))
             return cur.fetchone() is not None
 
     # ── Standard Pricing CRUD ────────────────────────────────────────────────

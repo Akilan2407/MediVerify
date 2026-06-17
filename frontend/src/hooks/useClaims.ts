@@ -51,6 +51,18 @@ export function useRejectClaim() {
   });
 }
 
+export function useSubmitEvidence() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ claimId, itemId, evidence }: { claimId: string; itemId: number; evidence: string }) =>
+      claimsService.submitEvidence(claimId, itemId, evidence),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['claims'] });
+      queryClient.invalidateQueries({ queryKey: ['claim', variables.claimId] });
+    },
+  });
+}
+
 export function usePricingList() {
   return useQuery({
     queryKey: ['pricing-list'],

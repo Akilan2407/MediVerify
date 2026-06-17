@@ -136,6 +136,11 @@ export const claimsService = {
     return res.data;
   },
 
+  async submitEvidence(claimId: string, itemId: number, evidence: string): Promise<any> {
+    const res = await api.post(`/claims/${claimId}/evidence`, { item_id: itemId, evidence });
+    return res.data;
+  },
+
   async getPricingList(): Promise<PricingItem[]> {
     const res = await api.get('/claims/pricing/list');
     return res.data;
