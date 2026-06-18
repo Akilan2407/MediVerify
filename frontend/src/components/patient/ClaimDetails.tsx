@@ -76,64 +76,60 @@ export const ClaimDetails: React.FC<ClaimDetailsProps> = ({ claim, onBack }) => 
             </div>
 
             {/* Info Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>Patient</span>
-                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{claim.patient_name || claim.patient_id}</span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>Hospital Provider</span>
-                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{claim.hospital_name || claim.hospital_id}</span>
-              </div>
-              <div className="flex flex-col gap-0.5">
-                <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>Created Date</span>
-                <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{new Date(claim.created_at).toLocaleDateString()}</span>
-              </div>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              {[
+                { label: 'Patient', value: claim.patient_name || claim.patient_id },
+                { label: 'Hospital Provider', value: claim.hospital_name || claim.hospital_id },
+                { label: 'Created Date', value: new Date(claim.created_at).toLocaleDateString() },
+              ].map((f, i) => (
+                <div key={i} className="form-section" style={{ padding: '0.7rem 0.9rem' }}>
+                  <span className="form-label" style={{ marginBottom: '0.3rem' }}>{f.label}</span>
+                  <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--text-primary)', display: 'block' }}>{f.value}</span>
+                </div>
+              ))}
             </div>
 
             {/* Bill Items */}
             <div className="space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Bill Items Breakdown</h4>
-              <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
-                <table className="w-full text-left text-sm">
+              <h4 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)', letterSpacing: '0.08em' }}>Bill Items Breakdown</h4>
+              <div className="pro-table-wrap">
+                <table className="pro-table">
                   <thead>
-                    <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
-                      <th className="p-3 text-xs font-semibold">Category</th>
-                      <th className="p-3 text-xs font-semibold">Item Details</th>
-                      <th className="p-3 w-16 text-center text-xs font-semibold">Qty</th>
-                      <th className="p-3 w-28 text-right text-xs font-semibold">Price</th>
-                      <th className="p-3 w-28 text-right text-xs font-semibold">Deviation</th>
-                      <th className="p-3 w-24 text-center text-xs font-semibold">Status</th>
+                    <tr>
+                      <th>Category</th>
+                      <th>Item Details</th>
+                      <th className="col-center">Qty</th>
+                      <th className="col-right">Unit Price</th>
+                      <th className="col-right">Deviation</th>
+                      <th className="col-center">Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {claim.items && claim.items.length > 0 ? (
                       claim.items.map((item, idx) => (
-                        <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
-                          <td className="p-3 font-medium" style={{ color: 'var(--text-primary)' }}>{item.bill_category}</td>
-                          <td className="p-3" style={{ color: 'var(--text-primary)' }}>{item.bill_item_name}</td>
-                          <td className="p-3 text-center font-mono" style={{ color: 'var(--text-secondary)' }}>{item.quantity}</td>
-                          <td className="p-3 text-right font-mono" style={{ color: 'var(--text-primary)' }}>${item.unit_price.toFixed(2)}</td>
-                          <td className="p-3 text-right font-mono">
-                            {item.price_deviation > 0 ? (
-                              <span className={item.price_deviation > 30 ? 'text-red-400' : 'text-yellow-400'}>
-                                +{item.price_deviation}%
-                              </span>
-                            ) : (
-                              <span className="text-emerald-400">{item.price_deviation}%</span>
-                            )}
+                        <tr key={idx}>
+                          <td>
+                            <span className="badge" style={{ background: 'rgba(20,184,166,0.08)', color: 'var(--accent-primary)', borderColor: 'rgba(20,184,166,0.2)', fontSize: '0.62rem' }}>
+                              {item.bill_category}
+                            </span>
                           </td>
-                          <td className="p-3 text-center">
+                          <td className="col-bold">{item.bill_item_name}</td>
+                          <td className="col-center col-mono">{item.quantity}</td>
+                          <td className="col-amount">${item.unit_price.toFixed(2)}</td>
+                          <td className="col-right">
+                            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '0.78rem', color: item.price_deviation > 30 ? '#ef4444' : item.price_deviation > 0 ? '#f59e0b' : '#34d399' }}>
+                              {item.price_deviation > 0 ? '+' : ''}{item.price_deviation}%
+                            </span>
+                          </td>
+                          <td className="col-center">
                             {item.is_overturned ? (
-                              <div className="flex flex-col gap-1 items-center">
-                                <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/15 cursor-help" title={`Overturned: ${item.patient_evidence}`}>Overturned</span>
-                              </div>
+                              <span className="badge badge-info" style={{ fontSize: '0.6rem' }} title={`Overturned: ${item.patient_evidence}`}>Overturned</span>
                             ) : item.is_validated ? (
-                              <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/15">Valid</span>
+                              <span className="badge badge-success" style={{ fontSize: '0.6rem' }}>Valid</span>
                             ) : (
-                              <div className="flex flex-col gap-1 items-center">
-                                <div className="flex items-center gap-1 group relative">
-                                  <span className="inline-flex px-1.5 py-0.5 rounded text-[10px] font-medium bg-red-500/10 text-red-400 border border-red-500/15 animate-pulse cursor-help">Flagged</span>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem', alignItems: 'center' }}>
+                                <div style={{ position: 'relative' }} className="group">
+                                  <span className="badge badge-danger" style={{ fontSize: '0.6rem', animation: 'soft-pulse 2s ease-in-out infinite', cursor: 'help' }}>Flagged</span>
                                   {item.xai_reason && (
                                     <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 w-48 p-2 bg-slate-800 text-white text-[10px] rounded shadow-xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 text-center border border-slate-700">
                                       {item.xai_reason}
@@ -143,15 +139,15 @@ export const ClaimDetails: React.FC<ClaimDetailsProps> = ({ claim, onBack }) => 
                                 </div>
                                 {claim.claim_status === 'pending' && (
                                   evidenceItemId === item.id ? (
-                                    <div className="flex flex-col gap-1 mt-1">
-                                      <input type="text" value={evidenceText} onChange={e => setEvidenceText(e.target.value)} placeholder="Why is this valid?" className="input text-[10px] p-1 w-24 text-center" />
-                                      <div className="flex justify-center gap-1">
-                                        <button onClick={() => handleEvidenceSubmit(item.id!)} className="btn btn-primary text-[9px] px-1.5 py-0.5 min-h-0" disabled={submitEvidenceMutation.isPending}>Send</button>
-                                        <button onClick={() => { setEvidenceItemId(null); setEvidenceText(''); }} className="btn btn-secondary text-[9px] px-1.5 py-0.5 min-h-0">Cancel</button>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', marginTop: '0.25rem' }}>
+                                      <input type="text" value={evidenceText} onChange={e => setEvidenceText(e.target.value)} placeholder="Why is this valid?" className="form-input" style={{ padding: '0.25rem 0.4rem', fontSize: '0.7rem', textAlign: 'center', width: '110px' }} />
+                                      <div style={{ display: 'flex', gap: '0.25rem', justifyContent: 'center' }}>
+                                        <button onClick={() => handleEvidenceSubmit(item.id!)} className="btn btn-primary btn-sm" style={{ padding: '0.2rem 0.5rem', fontSize: '0.65rem' }} disabled={submitEvidenceMutation.isPending}>Send</button>
+                                        <button onClick={() => { setEvidenceItemId(null); setEvidenceText(''); }} className="btn btn-outline btn-sm" style={{ padding: '0.2rem 0.5rem', fontSize: '0.65rem' }}>Cancel</button>
                                       </div>
                                     </div>
                                   ) : (
-                                    <button onClick={() => setEvidenceItemId(item.id!)} className="text-[9px] text-blue-400 hover:text-blue-300 underline mt-0.5">Overturn</button>
+                                    <button onClick={() => setEvidenceItemId(item.id!)} style={{ fontSize: '0.68rem', color: '#60a5fa', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>Overturn</button>
                                   )
                                 )}
                               </div>
@@ -161,7 +157,7 @@ export const ClaimDetails: React.FC<ClaimDetailsProps> = ({ claim, onBack }) => 
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={6} className="p-5 text-center" style={{ color: 'var(--text-secondary)' }}>No bill items recorded.</td>
+                        <td colSpan={6} style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)' }}>No bill items recorded.</td>
                       </tr>
                     )}
                   </tbody>
@@ -169,9 +165,9 @@ export const ClaimDetails: React.FC<ClaimDetailsProps> = ({ claim, onBack }) => 
               </div>
             </div>
 
-            <div className="flex justify-between items-center pt-3" style={{ borderTop: '1px solid var(--border)' }}>
-              <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Total Claim Amount</span>
-              <span className="text-xl font-bold font-mono" style={{ color: 'var(--text-primary)' }}>${claim.total_amount.toFixed(2)}</span>
+            <div className="total-row">
+              <span className="total-label">Total Claim Amount</span>
+              <span className="total-amount">${claim.total_amount.toFixed(2)}</span>
             </div>
           </div>
         </div>

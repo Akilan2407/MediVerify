@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileSpreadsheet, Play, AlertCircle, CheckCircle } from 'lucide-react';
+import { FileSpreadsheet, Play, AlertCircle, CheckCircle, Loader2, Clock, UploadCloud } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useSubmitClaim } from '../../hooks/useClaims';
 
@@ -26,9 +26,14 @@ export const BatchClaimSubmission: React.FC<BatchClaimSubmissionProps> = ({ hosp
         const [patient_id, category, item_name, qtyStr, priceStr] = parts.map(p => p.trim());
         const quantity = parseInt(qtyStr) || 1;
         const unit_price = parseFloat(priceStr) || 0.0;
-        tempClaims.push({ rowNum: index + 1, patient_id, bill_category: category, bill_item_name: item_name, quantity, unit_price, total_price: quantity * unit_price, status: 'ready' });
+        tempClaims.push({
+          rowNum: index + 1, patient_id, bill_category: category, bill_item_name: item_name,
+          quantity, unit_price, total_price: quantity * unit_price, status: 'ready'
+        });
       });
-      if (tempClaims.length === 0) { toast.warning('No valid rows detected.'); } else {
+      if (tempClaims.length === 0) {
+        toast.warning('No valid rows detected.');
+      } else {
         setParsedClaims(tempClaims);
         toast.success(`Parsed ${tempClaims.length} items from CSV.`);
       }
@@ -51,81 +56,168 @@ export const BatchClaimSubmission: React.FC<BatchClaimSubmissionProps> = ({ hosp
     for (let i = 0; i < updated.length; i++) {
       updated[i].status = 'loading'; setParsedClaims([...updated]);
       try {
-        await submitClaimMutation.mutateAsync({ patient_id: updated[i].patient_id, hospital_id: hospitalId, total_amount: updated[i].total_price, bill_items: [{ bill_category: updated[i].bill_category, bill_item_name: updated[i].bill_item_name, quantity: updated[i].quantity, unit_price: updated[i].unit_price, total_price: updated[i].total_price }] });
+        await submitClaimMutation.mutateAsync({
+          patient_id: updated[i].patient_id, hospital_id: hospitalId, total_amount: updated[i].total_price,
+          bill_items: [{
+            bill_category: updated[i].bill_category, bill_item_name: updated[i].bill_item_name,
+            quantity: updated[i].quantity, unit_price: updated[i].unit_price, total_price: updated[i].total_price
+          }]
+        });
         updated[i].status = 'success'; successCount++;
       } catch { updated[i].status = 'error'; }
       setParsedClaims([...updated]);
     }
     setIsProcessing(false);
-    toast.success(`Batch complete! ${successCount}/${parsedClaims.length} loaded.`);
+    toast.success(`Batch complete! ${successCount}/${parsedClaims.length} submitted.`);
     if (successCount > 0) onSuccess();
   };
 
+  const totalBilled = parsedClaims.reduce((sum, c) => sum + c.total_price, 0);
+
   return (
     <div className="card space-y-5">
-      <div className="flex justify-between items-center pb-2" style={{ borderBottom: '1px solid var(--border)' }}>
-        <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Bulk Claim Ingestion (CSV)</h4>
-        <span className="text-[10px] font-mono" style={{ color: 'var(--text-secondary)' }}>Format: email,category,name,qty,price</span>
+      {/* Header */}
+      <div className="flex justify-between items-center pb-3" style={{ borderBottom: '2px solid var(--border)' }}>
+        <div>
+          <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Bulk Claim Ingestion (CSV)</h4>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
+            Format per row: <code style={{ background: 'var(--bg-elevated)', padding: '0.1rem 0.35rem', borderRadius: '4px', fontSize: '0.7rem' }}>
+              email, category, item_name, qty, unit_price
+            </code>
+          </p>
+        </div>
+        <span className="badge badge-info">
+          <FileSpreadsheet style={{ width: '0.65rem', height: '0.65rem' }} />
+          CSV Import
+        </span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Input */}
+        {/* Input Panel */}
         <div className="space-y-4">
-          <div className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold uppercase" style={{ color: 'var(--text-secondary)' }}>Input CSV Records</span>
-            <textarea value={csvText} onChange={(e) => setCsvText(e.target.value)} rows={6} className="input text-xs font-mono" />
-          </div>
-          <div className="flex gap-3 items-center">
-            <div className="flex-1 rounded-xl p-3 flex flex-col items-center justify-center relative cursor-pointer" style={{ border: '1px dashed var(--border)', background: 'var(--bg-elevated)' }}>
-              <input type="file" accept=".csv,.txt" onChange={handleFileUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-              <FileSpreadsheet className="w-5 h-5 mb-1" style={{ color: 'var(--text-secondary)' }} />
-              <span className="text-[10px] font-semibold" style={{ color: 'var(--text-primary)' }}>Drag or click CSV</span>
+          <div className="form-section">
+            <div className="form-section-title">
+              <FileSpreadsheet style={{ width: '0.8rem', height: '0.8rem' }} /> CSV Input
             </div>
-            <button onClick={handleParse} className="btn btn-primary text-xs font-semibold" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6', border: '1px solid rgba(59,130,246,0.25)' }}>
-              Parse Records
-            </button>
+            <div className="form-group">
+              <label className="form-label">Paste CSV Records</label>
+              <textarea
+                value={csvText}
+                onChange={(e) => setCsvText(e.target.value)}
+                rows={7}
+                className="form-input"
+                style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.78rem', lineHeight: 1.7 }}
+              />
+            </div>
+
+            <div className="flex gap-3 mt-3 items-stretch">
+              <div className="drop-zone flex-1" style={{ padding: '0.9rem 0.75rem', gap: '0.3rem' }}>
+                <input type="file" accept=".csv,.txt" onChange={handleFileUpload} />
+                <UploadCloud style={{ width: '1.25rem', height: '1.25rem', color: 'var(--text-muted)' }} />
+                <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>Drag or click CSV</span>
+              </div>
+              <button
+                onClick={handleParse}
+                className="btn btn-outline"
+                style={{
+                  color: 'var(--accent-primary)',
+                  borderColor: 'rgba(20,184,166,0.4)',
+                  background: 'rgba(20,184,166,0.06)',
+                  padding: '0.65rem 1rem',
+                  fontSize: '0.82rem',
+                }}
+              >
+                Parse Records
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Preview */}
-        <div className="rounded-xl overflow-hidden flex flex-col justify-between" style={{ border: '1px solid var(--border)', maxHeight: '280px' }}>
-          <div className="overflow-y-auto flex-1">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
-                  <th className="p-2.5 text-[10px] font-semibold uppercase">Row</th>
-                  <th className="p-2.5 text-[10px] font-semibold uppercase">Patient</th>
-                  <th className="p-2.5 text-[10px] font-semibold uppercase">Item</th>
-                  <th className="p-2.5 text-[10px] font-semibold uppercase text-right">Total</th>
-                  <th className="p-2.5 text-[10px] font-semibold uppercase text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {parsedClaims.length > 0 ? parsedClaims.map((claim, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td className="p-2.5 font-mono" style={{ color: 'var(--text-secondary)' }}>#{claim.rowNum}</td>
-                    <td className="p-2.5 truncate max-w-[120px]" style={{ color: 'var(--text-primary)' }}>{claim.patient_id}</td>
-                    <td className="p-2.5" style={{ color: 'var(--text-primary)' }}>{claim.bill_item_name}</td>
-                    <td className="p-2.5 text-right font-mono" style={{ color: 'var(--text-secondary)' }}>${claim.total_price.toFixed(2)}</td>
-                    <td className="p-2.5 text-center">
-                      {claim.status === 'ready' && <span className="text-[9px] px-1 rounded" style={{ color: 'var(--text-secondary)', border: '1px solid var(--border)' }}>Ready</span>}
-                      {claim.status === 'loading' && <span className="text-blue-400 text-[9px] animate-pulse">Running...</span>}
-                      {claim.status === 'success' && <span className="text-emerald-400 text-[9px] flex items-center justify-center gap-0.5"><CheckCircle className="w-3 h-3" /> Ok</span>}
-                      {claim.status === 'error' && <span className="text-red-400 text-[9px] flex items-center justify-center gap-0.5"><AlertCircle className="w-3 h-3" /> Err</span>}
-                    </td>
+        {/* Preview Panel */}
+        <div className="flex flex-col gap-3">
+          <div className="form-section" style={{ padding: '0', overflow: 'hidden', flex: 1 }}>
+            <div
+              className="px-4 py-3 flex justify-between items-center"
+              style={{ borderBottom: '1px solid var(--border)', background: 'var(--bg-elevated)' }}
+            >
+              <span className="form-section-title" style={{ marginBottom: 0, fontSize: '0.68rem' }}>
+                Preview
+              </span>
+              <span className="col-mono" style={{ fontSize: '0.7rem' }}>
+                {parsedClaims.length} rows parsed
+              </span>
+            </div>
+
+            <div style={{ maxHeight: '240px', overflowY: 'auto' }}>
+              <table className="pro-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Patient</th>
+                    <th>Item</th>
+                    <th className="col-right">Total</th>
+                    <th className="col-center">Status</th>
                   </tr>
-                )) : (
-                  <tr><td colSpan={5} className="p-5 text-center" style={{ color: 'var(--text-secondary)' }}>No records parsed yet.</td></tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {parsedClaims.length > 0 ? parsedClaims.map((claim, idx) => (
+                    <tr key={idx}>
+                      <td className="col-mono">#{claim.rowNum}</td>
+                      <td style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text-secondary)', fontSize: '0.75rem' }}>
+                        {claim.patient_id}
+                      </td>
+                      <td className="col-bold" style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {claim.bill_item_name}
+                      </td>
+                      <td className="col-amount">${claim.total_price.toFixed(2)}</td>
+                      <td className="col-center">
+                        {claim.status === 'ready' && (
+                          <span className="badge badge-neutral" style={{ fontSize: '0.6rem' }}>Ready</span>
+                        )}
+                        {claim.status === 'loading' && (
+                          <Loader2 style={{ width: '0.85rem', height: '0.85rem', color: '#60a5fa', animation: 'spin 1s linear infinite', display: 'inline-block' }} />
+                        )}
+                        {claim.status === 'success' && (
+                          <CheckCircle style={{ width: '0.9rem', height: '0.9rem', color: '#34d399' }} />
+                        )}
+                        {claim.status === 'error' && (
+                          <AlertCircle style={{ width: '0.9rem', height: '0.9rem', color: '#f87171' }} />
+                        )}
+                      </td>
+                    </tr>
+                  )) : (
+                    <tr>
+                      <td colSpan={5} style={{ textAlign: 'center', padding: '2.5rem', color: 'var(--text-muted)' }}>
+                        <Clock style={{ width: '1.5rem', height: '1.5rem', opacity: 0.3, margin: '0 auto 0.5rem' }} />
+                        <p style={{ fontSize: '0.78rem' }}>No records parsed yet.</p>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
+
           {parsedClaims.length > 0 && (
-            <div className="p-3 flex justify-between items-center" style={{ background: 'var(--bg-elevated)', borderTop: '1px solid var(--border)' }}>
-              <span className="text-[11px] font-semibold" style={{ color: 'var(--text-secondary)' }}>Total: {parsedClaims.length}</span>
-              <button onClick={executeBatchSubmit} disabled={isProcessing} className="btn btn-primary text-xs font-semibold gap-1" style={{ padding: '0.35rem 0.75rem' }}>
-                <Play className="w-3.5 h-3.5" /> {isProcessing ? 'Loading...' : 'Submit Batch'}
-              </button>
+            <div className="total-row">
+              <div>
+                <span className="total-label">{parsedClaims.length} claims</span>
+                <p style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>Ready for submission</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="total-amount">${totalBilled.toFixed(2)}</span>
+                <button
+                  onClick={executeBatchSubmit}
+                  disabled={isProcessing}
+                  className="btn btn-primary btn-sm"
+                  style={{ gap: '0.4rem' }}
+                >
+                  {isProcessing
+                    ? <><Loader2 style={{ width: '0.85rem', height: '0.85rem', animation: 'spin 1s linear infinite' }} /> Running...</>
+                    : <><Play style={{ width: '0.85rem', height: '0.85rem' }} /> Submit Batch</>
+                  }
+                </button>
+              </div>
             </div>
           )}
         </div>

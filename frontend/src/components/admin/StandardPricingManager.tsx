@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Edit2, Check, X, DollarSign } from 'lucide-react';
+import { Edit2, Check, X, DollarSign, Tag } from 'lucide-react';
 import { PricingItem } from '../../types';
 import { useUpdatePricing } from '../../hooks/useClaims';
 import { toast } from 'react-toastify';
@@ -16,64 +16,120 @@ export const StandardPricingManager: React.FC<StandardPricingManagerProps> = ({ 
   const handleSave = async (id: number) => {
     const priceNum = parseFloat(editPrice);
     if (isNaN(priceNum) || priceNum < 0) { toast.error('Invalid price.'); return; }
-    try { await updatePricingMutation.mutateAsync({ id, standardPrice: priceNum }); toast.success('Pricing updated'); setEditingId(null); }
-    catch { toast.error('Update failed'); }
+    try {
+      await updatePricingMutation.mutateAsync({ id, standardPrice: priceNum });
+      toast.success('Pricing updated');
+      setEditingId(null);
+    } catch {
+      toast.error('Update failed');
+    }
   };
 
   return (
     <div className="card space-y-4">
-      <div className="flex justify-between items-center pb-2" style={{ borderBottom: '1px solid var(--border)' }}>
-        <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Reference Pricing Manager</h4>
-        <span className="text-[10px] font-mono" style={{ color: 'var(--text-secondary)' }}>Codes: {pricing.length}</span>
+      {/* Header */}
+      <div className="flex justify-between items-center pb-3" style={{ borderBottom: '2px solid var(--border)' }}>
+        <div>
+          <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Reference Pricing Manager</h4>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>Set standard pricing limits for audit deviation checks</p>
+        </div>
+        <span className="badge badge-info">
+          <Tag style={{ width: '0.65rem', height: '0.65rem' }} />
+          {pricing.length} Codes
+        </span>
       </div>
 
-      <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--border)' }}>
-        <div className="overflow-y-auto max-h-[360px]">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
-                <th className="p-3 text-[10px] font-semibold uppercase sticky top-0" style={{ background: 'var(--bg-elevated)' }}>Category</th>
-                <th className="p-3 text-[10px] font-semibold uppercase sticky top-0" style={{ background: 'var(--bg-elevated)' }}>Item</th>
-                <th className="p-3 text-[10px] font-semibold uppercase text-right w-44 sticky top-0" style={{ background: 'var(--bg-elevated)' }}>Limit Price ($)</th>
-                <th className="p-3 text-[10px] font-semibold uppercase text-center w-24 sticky top-0" style={{ background: 'var(--bg-elevated)' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pricing.map((item) => {
-                const isEditing = editingId === item.id;
-                return (
-                  <tr key={item.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td className="p-3" style={{ color: 'var(--text-secondary)' }}>{item.bill_category}</td>
-                    <td className="p-3 font-semibold" style={{ color: 'var(--text-primary)' }}>{item.bill_item_name}</td>
-                    <td className="p-3 text-right">
-                      {isEditing ? (
-                        <div className="flex items-center gap-1.5 justify-end">
-                          <DollarSign className="w-3.5 h-3.5" style={{ color: 'var(--text-secondary)' }} />
-                          <input type="text" value={editPrice} onChange={(e) => setEditPrice(e.target.value)}
-                            className="input text-right font-bold font-mono" style={{ padding: '0.2rem 0.5rem', width: '6rem' }} />
-                        </div>
-                      ) : (
-                        <span className="font-bold font-mono" style={{ color: 'var(--text-primary)' }}>${item.standard_price.toFixed(2)}</span>
-                      )}
-                    </td>
-                    <td className="p-3 text-center">
-                      {isEditing ? (
-                        <div className="flex gap-2 justify-center items-center">
-                          <button onClick={handleCancel} className="p-1 rounded-md border transition cursor-pointer" style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }} title="Cancel"><X className="w-3.5 h-3.5" /></button>
-                          <button onClick={() => handleSave(item.id)} className="p-1 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/25 transition cursor-pointer" title="Save"><Check className="w-3.5 h-3.5" /></button>
-                        </div>
-                      ) : (
-                        <button onClick={() => handleEdit(item)} className="px-2 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/25 rounded-lg text-[10px] font-semibold flex items-center gap-1.5 mx-auto transition cursor-pointer">
-                          <Edit2 className="w-3 h-3" /> Edit
+      {/* Table */}
+      <div className="pro-table-wrap" style={{ maxHeight: '380px', overflowY: 'auto' }}>
+        <table className="pro-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Billing Item</th>
+              <th className="col-right">Limit Price ($)</th>
+              <th className="col-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pricing.map((item) => {
+              const isEditing = editingId === item.id;
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <span
+                      className="badge"
+                      style={{
+                        background: 'rgba(20,184,166,0.08)',
+                        color: 'var(--accent-primary)',
+                        borderColor: 'rgba(20,184,166,0.2)',
+                        fontSize: '0.65rem',
+                      }}
+                    >
+                      {item.bill_category}
+                    </span>
+                  </td>
+                  <td className="col-bold">{item.bill_item_name}</td>
+                  <td className="col-right">
+                    {isEditing ? (
+                      <div className="flex items-center gap-1.5 justify-end">
+                        <DollarSign style={{ width: '0.8rem', height: '0.8rem', color: 'var(--text-muted)', flexShrink: 0 }} />
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={editPrice}
+                          onChange={(e) => setEditPrice(e.target.value)}
+                          className="tbl-input tbl-num-input"
+                          style={{ width: '100px' }}
+                          autoFocus
+                        />
+                      </div>
+                    ) : (
+                      <span className="col-amount">${item.standard_price.toFixed(2)}</span>
+                    )}
+                  </td>
+                  <td className="col-center">
+                    {isEditing ? (
+                      <div className="flex gap-2 justify-center items-center">
+                        <button
+                          onClick={handleCancel}
+                          className="p-1.5 rounded-md border transition cursor-pointer"
+                          style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+                          title="Cancel"
+                        >
+                          <X style={{ width: '0.85rem', height: '0.85rem' }} />
                         </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                        <button
+                          onClick={() => handleSave(item.id)}
+                          className="p-1.5 rounded-md border transition cursor-pointer"
+                          style={{ background: 'rgba(16,185,129,0.1)', borderColor: 'rgba(16,185,129,0.25)', color: '#34d399' }}
+                          title="Save"
+                        >
+                          <Check style={{ width: '0.85rem', height: '0.85rem' }} />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => handleEdit(item)}
+                        className="btn btn-sm"
+                        style={{
+                          background: 'rgba(59,130,246,0.08)',
+                          color: '#60a5fa',
+                          border: '1px solid rgba(59,130,246,0.22)',
+                          padding: '0.28rem 0.65rem',
+                          gap: '0.3rem',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <Edit2 style={{ width: '0.7rem', height: '0.7rem' }} /> Edit
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </div>
   );

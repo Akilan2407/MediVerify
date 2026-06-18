@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { z } from 'zod';
-import { Plus, Trash, FileText, UploadCloud } from 'lucide-react';
+import { Plus, Trash2, FileText, UploadCloud, Building2, Hash, Stethoscope, DollarSign } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useSubmitClaim } from '../../hooks/useClaims';
 import { User } from '../../types';
@@ -18,6 +18,8 @@ const claimFormSchema = z.object({
   treatment_details: z.string().min(10, 'Please describe treatment details (min 10 chars)'),
   bill_items: z.array(billItemSchema).min(1, 'Please add at least one bill item'),
 });
+
+const CATEGORIES = ['Diagnostics', 'Consultation', 'Procedure', 'Pharmacy', 'Surgery', 'Rehabilitation'];
 
 interface ClaimSubmissionFormProps {
   patientId: string;
@@ -76,66 +78,170 @@ export const ClaimSubmissionForm: React.FC<ClaimSubmissionFormProps> = ({ patien
   };
 
   return (
-    <div className="card">
-      <h3 className="text-lg font-bold mb-4" style={{ color: 'var(--text-primary)' }}>Submit New Claim</h3>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase" style={{ color: 'var(--text-secondary)' }}>Hospital Provider</label>
-            <select value={hospitalId} onChange={(e) => setHospitalId(e.target.value)} className="input text-sm">
-              <option value="">Select Hospital Provider...</option>
-              {hospitals.map((h) => (
-                <option key={h.user_id} value={h.user_id}>{h.full_name} {!h.is_verified && '(Unverified)'}</option>
-              ))}
-            </select>
+    <div className="card animate-fade-up">
+      {/* Form Header */}
+      <div className="flex justify-between items-center pb-4 mb-5" style={{ borderBottom: '2px solid var(--border)' }}>
+        <div>
+          <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Submit New Claim</h3>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>Fill in all required fields and attach supporting documents</p>
+        </div>
+        <span className="badge badge-info">New Claim</span>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Section 1: Provider & Policy */}
+        <div className="form-section">
+          <div className="form-section-title">
+            <Building2 style={{ width: '0.85rem', height: '0.85rem' }} /> Provider & Policy Details
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold uppercase" style={{ color: 'var(--text-secondary)' }}>Policy Number</label>
-            <input type="text" value={policyNumber} onChange={(e) => setPolicyNumber(e.target.value)} placeholder="e.g. POL-12345" className="input text-sm" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="form-group">
+              <label className="form-label">
+                <Building2 style={{ width: '0.7rem', height: '0.7rem' }} />
+                Hospital Provider <span className="label-required">*</span>
+              </label>
+              <select
+                value={hospitalId}
+                onChange={(e) => setHospitalId(e.target.value)}
+                className="form-input"
+              >
+                <option value="">Select Hospital Provider...</option>
+                {hospitals.map((h) => (
+                  <option key={h.user_id} value={h.user_id}>
+                    {h.full_name} {!h.is_verified && '(Unverified)'}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">
+                <Hash style={{ width: '0.7rem', height: '0.7rem' }} />
+                Policy Number <span className="label-required">*</span>
+              </label>
+              <input
+                type="text"
+                value={policyNumber}
+                onChange={(e) => setPolicyNumber(e.target.value)}
+                placeholder="e.g. POL-12345"
+                className="form-input"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold uppercase" style={{ color: 'var(--text-secondary)' }}>Treatment Details</label>
-          <textarea value={treatmentDetails} onChange={(e) => setTreatmentDetails(e.target.value)} rows={3} placeholder="Describe diagnosis..." className="input text-sm" />
+        {/* Section 2: Treatment Details */}
+        <div className="form-section">
+          <div className="form-section-title">
+            <Stethoscope style={{ width: '0.85rem', height: '0.85rem' }} /> Treatment Details
+          </div>
+          <div className="form-group">
+            <label className="form-label">
+              Clinical Description <span className="label-required">*</span>
+            </label>
+            <textarea
+              value={treatmentDetails}
+              onChange={(e) => setTreatmentDetails(e.target.value)}
+              rows={3}
+              placeholder="Describe diagnosis, procedures performed, and clinical notes..."
+              className="form-input"
+            />
+          </div>
         </div>
 
-        {/* Bill Items */}
-        <div className="space-y-3">
-          <div className="flex justify-between items-center">
-            <label className="text-xs font-semibold uppercase" style={{ color: 'var(--text-secondary)' }}>Bill Items</label>
-            <button type="button" onClick={handleAddItem} className="text-xs flex items-center gap-1.5 font-semibold" style={{ color: 'var(--accent-primary)', cursor: 'pointer' }}>
-              <Plus className="w-4 h-4" /> Add Item
+        {/* Section 3: Bill Items */}
+        <div className="form-section">
+          <div className="flex justify-between items-center mb-4">
+            <div className="form-section-title" style={{ marginBottom: 0 }}>
+              <DollarSign style={{ width: '0.85rem', height: '0.85rem' }} /> Bill Items
+            </div>
+            <button
+              type="button"
+              onClick={handleAddItem}
+              className="btn btn-outline btn-sm"
+              style={{ color: 'var(--accent-primary)', borderColor: 'var(--accent-primary)', background: 'rgba(20,184,166,0.06)' }}
+            >
+              <Plus style={{ width: '0.85rem', height: '0.85rem' }} /> Add Item
             </button>
           </div>
-          <div className="overflow-x-auto rounded-xl" style={{ border: '1px solid var(--border)' }}>
-            <table className="w-full text-left text-sm">
+
+          <div className="pro-table-wrap" style={{ overflowX: 'auto' }}>
+            <table className="pro-table" style={{ minWidth: '640px' }}>
               <thead>
-                <tr style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border)' }}>
-                  <th className="p-3 text-xs font-semibold">Category</th>
-                  <th className="p-3 text-xs font-semibold">Item name</th>
-                  <th className="p-3 w-24 text-xs font-semibold">Qty</th>
-                  <th className="p-3 w-32 text-xs font-semibold">Unit Price ($)</th>
-                  <th className="p-3 w-32 text-xs font-semibold">Total ($)</th>
-                  <th className="p-3 w-12"></th>
+                <tr>
+                  <th style={{ width: '160px' }}>Category</th>
+                  <th>Item Name</th>
+                  <th style={{ width: '100px' }} className="col-center">Quantity</th>
+                  <th style={{ width: '130px' }} className="col-right">Unit Price ($)</th>
+                  <th style={{ width: '120px' }} className="col-right">Line Total</th>
+                  <th style={{ width: '50px' }}></th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((item, idx) => (
-                  <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
-                    <td className="p-3">
-                      <select value={item.bill_category} onChange={(e) => handleItemChange(idx, 'bill_category', e.target.value)} className="input text-sm" style={{ padding: '0.3rem 0.5rem' }}>
-                        <option value="Diagnostics">Diagnostics</option><option value="Consultation">Consultation</option>
-                        <option value="Procedure">Procedure</option><option value="Pharmacy">Pharmacy</option>
+                  <tr key={idx}>
+                    <td>
+                      <select
+                        value={item.bill_category}
+                        onChange={(e) => handleItemChange(idx, 'bill_category', e.target.value)}
+                        className="tbl-input"
+                      >
+                        {CATEGORIES.map(cat => (
+                          <option key={cat} value={cat}>{cat}</option>
+                        ))}
                       </select>
                     </td>
-                    <td className="p-3"><input type="text" value={item.bill_item_name} onChange={(e) => handleItemChange(idx, 'bill_item_name', e.target.value)} placeholder="e.g. MRI Scan" className="input text-sm" style={{ padding: '0.3rem 0.5rem' }} /></td>
-                    <td className="p-3"><input type="number" min="1" value={item.quantity} onChange={(e) => handleItemChange(idx, 'quantity', parseInt(e.target.value) || 1)} className="input text-sm font-mono" style={{ padding: '0.3rem 0.5rem' }} /></td>
-                    <td className="p-3"><input type="number" min="0" value={item.unit_price} onChange={(e) => handleItemChange(idx, 'unit_price', parseFloat(e.target.value) || 0)} className="input text-sm font-mono" style={{ padding: '0.3rem 0.5rem' }} /></td>
-                    <td className="p-3 font-mono" style={{ color: 'var(--text-secondary)' }}>${(item.quantity * item.unit_price).toFixed(2)}</td>
-                    <td className="p-3 text-center">
-                      <button type="button" onClick={() => handleRemoveItem(idx)} disabled={items.length === 1} className="text-rose-400 hover:text-rose-500 disabled:opacity-40 transition" style={{ cursor: 'pointer' }}>
-                        <Trash className="w-4 h-4" />
+                    <td>
+                      <input
+                        type="text"
+                        value={item.bill_item_name}
+                        onChange={(e) => handleItemChange(idx, 'bill_item_name', e.target.value)}
+                        placeholder="e.g. MRI Scan"
+                        className="tbl-input"
+                      />
+                    </td>
+                    <td className="col-center">
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={item.quantity}
+                        onChange={(e) => handleItemChange(idx, 'quantity', parseInt(e.target.value) || 1)}
+                        className="tbl-input tbl-num-input"
+                        style={{ width: '80px' }}
+                      />
+                    </td>
+                    <td className="col-right">
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={item.unit_price}
+                        onChange={(e) => handleItemChange(idx, 'unit_price', parseFloat(e.target.value) || 0)}
+                        className="tbl-input tbl-num-input"
+                        style={{ width: '110px' }}
+                      />
+                    </td>
+                    <td className="col-amount">
+                      ${(item.quantity * item.unit_price).toFixed(2)}
+                    </td>
+                    <td className="col-center">
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveItem(idx)}
+                        disabled={items.length === 1}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          cursor: items.length === 1 ? 'not-allowed' : 'pointer',
+                          color: items.length === 1 ? 'var(--text-muted)' : '#f87171',
+                          opacity: items.length === 1 ? 0.4 : 1,
+                          transition: 'color 0.15s',
+                          padding: '0.25rem',
+                          borderRadius: '4px',
+                        }}
+                        title="Remove item"
+                      >
+                        <Trash2 style={{ width: '1rem', height: '1rem' }} />
                       </button>
                     </td>
                   </tr>
@@ -143,37 +249,77 @@ export const ClaimSubmissionForm: React.FC<ClaimSubmissionFormProps> = ({ patien
               </tbody>
             </table>
           </div>
+
+          {/* Total */}
+          <div className="total-row mt-4">
+            <span className="total-label">Total Billed Amount</span>
+            <span className="total-amount">${totalAmount.toFixed(2)}</span>
+          </div>
         </div>
 
-        {/* File upload + actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-          <div className="flex flex-col gap-2">
-            <label className="text-xs font-semibold uppercase" style={{ color: 'var(--text-secondary)' }}>IPFS Document Upload</label>
-            <div className="rounded-xl p-4 flex flex-col items-center justify-center relative cursor-pointer" style={{ border: '1px dashed var(--border)', background: 'var(--bg-elevated)' }}>
-              <input type="file" multiple onChange={handleFileUpload} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-              <UploadCloud className="w-6 h-6 mb-2" style={{ color: 'var(--text-secondary)' }} />
-              <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>Click to upload files</span>
-              <span className="text-[10px] mt-1" style={{ color: 'var(--text-secondary)' }}>Medical Reports, Bills, Invoices</span>
+        {/* Section 4: Document Upload + Actions */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="form-section">
+            <div className="form-section-title">
+              <UploadCloud style={{ width: '0.85rem', height: '0.85rem' }} /> IPFS Document Upload
+            </div>
+            <div className="drop-zone">
+              <input type="file" multiple onChange={handleFileUpload} />
+              <UploadCloud style={{ width: '1.75rem', height: '1.75rem', color: 'var(--text-muted)' }} />
+              <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>Click or drag to upload files</span>
+              <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>Medical Reports · Bills · Invoices (PDF, JPG)</span>
             </div>
             {documents.length > 0 && (
-              <div className="flex flex-wrap gap-2 mt-2">
+              <div className="flex flex-wrap gap-2 mt-3">
                 {documents.map((doc, idx) => (
-                  <div key={idx} className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-                    <FileText className="w-3.5 h-3.5 text-blue-400" /><span>{doc}</span>
+                  <div
+                    key={idx}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs"
+                    style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+                  >
+                    <FileText style={{ width: '0.8rem', height: '0.8rem', color: '#60a5fa', flexShrink: 0 }} />
+                    <span style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{doc}</span>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="flex flex-col justify-end gap-3">
-            <div className="flex justify-between items-center py-2" style={{ borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)' }}>
-              <span className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Total Billed</span>
-              <span className="text-xl font-bold font-mono" style={{ color: 'var(--text-primary)' }}>${totalAmount.toFixed(2)}</span>
+          <div className="flex flex-col justify-between gap-4">
+            <div
+              className="flex-1 rounded-xl p-4 space-y-2"
+              style={{ background: 'rgba(20,184,166,0.04)', border: '1px solid rgba(20,184,166,0.15)' }}
+            >
+              <p className="text-xs font-semibold" style={{ color: 'var(--accent-primary)' }}>Submission Checklist</p>
+              {[
+                { done: !!hospitalId, label: 'Hospital provider selected' },
+                { done: policyNumber.length >= 4, label: 'Policy number entered' },
+                { done: treatmentDetails.length >= 10, label: 'Treatment details filled' },
+                { done: items.length > 0 && items[0].bill_item_name !== '', label: 'At least one bill item added' },
+                { done: documents.length > 0, label: 'Supporting documents attached' },
+              ].map((check, i) => (
+                <div key={i} className="flex items-center gap-2 text-xs">
+                  <span style={{ color: check.done ? '#34d399' : 'var(--text-muted)', fontSize: '0.7rem' }}>
+                    {check.done ? '✓' : '○'}
+                  </span>
+                  <span style={{ color: check.done ? 'var(--text-primary)' : 'var(--text-muted)' }}>{check.label}</span>
+                </div>
+              ))}
             </div>
-            <div className="flex gap-3 mt-2">
-              <button type="button" onClick={onCancel} className="btn btn-secondary flex-1 text-sm font-semibold">Cancel</button>
-              <button type="submit" disabled={submitClaimMutation.isPending} className="btn btn-primary flex-1 text-sm font-semibold" style={{ boxShadow: '0 4px 14px rgba(59,130,246,0.2)' }}>
+
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="btn btn-outline flex-1"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitClaimMutation.isPending}
+                className="btn btn-primary flex-1"
+              >
                 {submitClaimMutation.isPending ? 'Submitting...' : 'Submit Claim'}
               </button>
             </div>
