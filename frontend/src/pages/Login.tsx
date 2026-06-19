@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
   Mail,
@@ -62,25 +63,25 @@ type RoleId = typeof ROLES[number]['id'];
 
 interface LoginProps {
   onLoginSuccess: () => void;
-  onBack?: () => void;
 }
 
-export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
+export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const { theme } = useTheme();
-  const [isRegister, setIsRegister]     = useState(false);
-  const [email, setEmail]               = useState('');
-  const [password, setPassword]         = useState('');
-  const [fullName, setFullName]         = useState('');
-  const [userType, setUserType]         = useState<RoleId>('patient');
-  const [isLoading, setIsLoading]       = useState(false);
+  const navigate = useNavigate();
+  const [isRegister, setIsRegister] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
+  const [userType, setUserType] = useState<RoleId>('patient');
+  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // Slider state
-  const sliderRef   = useRef<HTMLDivElement>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
   const [thumbLeft, setThumbLeft] = useState(0);
 
   const activeIndex = ROLES.findIndex((r) => r.id === userType);
-  const activeRole  = ROLES[activeIndex];
+  const activeRole = ROLES[activeIndex];
 
   /* Compute slider thumb position whenever active role changes */
   useEffect(() => {
@@ -170,30 +171,28 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
         >
 
           {/* ── Back to Home ── */}
-          {onBack && (
-            <button
-              onClick={onBack}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'var(--text-muted)',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                marginBottom: '1.25rem',
-                padding: '0',
-                letterSpacing: '0.01em',
-                transition: 'color 0.15s ease',
-              }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = activeRole.accent)}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)')}
-            >
-              ← Back to Home
-            </button>
-          )}
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--text-muted)',
+              fontSize: '0.78rem',
+              fontWeight: 600,
+              marginBottom: '1.25rem',
+              padding: '0',
+              letterSpacing: '0.01em',
+              transition: 'color 0.15s ease',
+            }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = activeRole.accent)}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)')}
+          >
+            ← Back to Home
+          </button>
 
           {/* ── Brand header ── */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -269,7 +268,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
 
               {/* Role buttons */}
               {ROLES.map((role) => {
-                const Icon    = role.icon;
+                const Icon = role.icon;
                 const isActive = role.id === userType;
                 return (
                   <button
@@ -453,8 +452,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, onBack }) => {
               {isLoading
                 ? 'Processing…'
                 : isRegister
-                ? `Register as ${activeRole.label}`
-                : `Sign In as ${activeRole.label}`}
+                  ? `Register as ${activeRole.label}`
+                  : `Sign In as ${activeRole.label}`}
             </button>
 
             <div className="text-center">

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
   Lock,
@@ -19,9 +20,8 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 
-interface LandingPageProps {
-  onGetStarted: () => void;
-}
+// LandingPage no longer needs a prop — navigation is handled via useNavigate
+interface LandingPageProps {}
 
 /* ─── Animated Counter ─── */
 const AnimatedCounter: React.FC<{ end: number; suffix?: string; duration?: number }> = ({
@@ -273,9 +273,13 @@ const StepCard: React.FC<{ step: number; title: string; description: string; ico
 
 
 /* ─── Main Landing Page ─── */
-export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
+export const LandingPage: React.FC<LandingPageProps> = () => {
   const { theme } = useTheme();
+  const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+
+  /** Navigate to the login page using the History API (no page reload). */
+  const goToLogin = () => navigate('/login');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -498,7 +502,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
 
               <button
                 id="landing-login-btn"
-                onClick={onGetStarted}
+                onClick={goToLogin}
                 className="btn btn-primary"
                 style={{ padding: '0.8rem 1.5rem', fontSize: '0.85rem', borderRadius: '4px', background: 'var(--accent-primary)', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem', border: 'none', cursor: 'pointer' }}
               >
@@ -518,7 +522,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
         style={{
           position: 'relative',
           paddingTop: '180px',
-          paddingBottom: '120px',
+          paddingBottom: '5rem',
           background: `linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.95)), url('https://images.unsplash.com/photo-1551076805-e18690c5e53b?auto=format&fit=crop&w=1920&q=80') center/cover`,
           display: 'flex',
           flexDirection: 'column',
@@ -569,7 +573,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
             style={{
               fontSize: '1.1rem',
               color: 'var(--text-secondary)',
-              maxWidth: '600px',
+              maxWidth: '780px',
               lineHeight: 1.6,
               marginBottom: '2rem',
               textShadow: '0 1px 5px rgba(255,255,255,0.8)',
@@ -579,23 +583,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           </p>
         </div>
 
-        {/* Overlapping Cards Container */}
+        {/* Portal Cards — in normal document flow, no overlap */}
         <div
           style={{
-            position: 'absolute',
-            bottom: '-60px',
-            left: 0,
-            right: 0,
-            zIndex: 10,
+            width: '100%',
+            maxWidth: '1200px',
+            margin: '3rem auto 0',
+            padding: '0 2rem',
           }}
         >
           <div
             style={{
-              maxWidth: '1200px',
-              margin: '0 auto',
-              padding: '0 2rem',
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
               gap: '0',
               boxShadow: 'var(--shadow-lg)',
             }}
@@ -605,28 +605,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
               <div style={{ fontSize: '2rem', fontWeight: 300, color: 'var(--text-muted)' }}>01.</div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', margin: 0 }}>Patient Portal</h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}>Track claims in real-time, understand fraud flags, and submit evidence directly.</p>
-              <button onClick={onGetStarted} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: 'var(--accent-primary)', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
+              <button onClick={goToLogin} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: 'var(--accent-primary)', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
             </div>
             {/* Card 2 */}
             <div style={{ background: '#f8fafc', padding: '2.5rem', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '1rem', borderTop: '4px solid var(--accent-secondary)' }}>
               <div style={{ fontSize: '2rem', fontWeight: 300, color: 'var(--text-muted)' }}>02.</div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', margin: 0 }}>Hospital Provider</h3>
               <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}>Submit bills to the ledger and manage patient claims with cryptographically verified trust.</p>
-              <button onClick={onGetStarted} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: 'var(--accent-secondary)', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
+              <button onClick={goToLogin} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: 'var(--accent-secondary)', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
             </div>
             {/* Card 3 */}
             <div style={{ background: 'var(--accent-primary)', padding: '2.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ fontSize: '2rem', fontWeight: 300, color: 'rgba(255,255,255,0.6)' }}>03.</div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 700, color: '#fff', textTransform: 'uppercase', margin: 0 }}>Insurer Access</h3>
               <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '0.9rem', lineHeight: 1.6, margin: 0 }}>Adjudicate claims with confidence using our instant fraud detection ledger.</p>
-              <button onClick={onGetStarted} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: '#fff', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
+              <button onClick={goToLogin} style={{ marginTop: 'auto', background: 'transparent', border: 'none', color: '#fff', fontWeight: 700, textAlign: 'left', cursor: 'pointer', padding: 0 }}>READ MORE →</button>
             </div>
           </div>
         </div>
       </section>
-
-      {/* Spacer for overlapping cards */}
-      <div style={{ height: '80px', background: 'var(--bg-primary)' }}></div>
 
       {/* ════════════════════════════════════════
           STATS BAR
@@ -866,7 +863,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
             }}
           >
             {roles.map((r) => (
-              <RoleCard key={r.role} {...r} onLogin={onGetStarted} />
+              <RoleCard key={r.role} {...r} onLogin={goToLogin} />
             ))}
           </div>
         </div>
@@ -928,7 +925,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted }) => {
           </p>
           <button
             id="cta-login-btn"
-            onClick={onGetStarted}
+            onClick={goToLogin}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
