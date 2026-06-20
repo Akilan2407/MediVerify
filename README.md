@@ -251,6 +251,15 @@ Seeded automatically on first database connection:
 | `GET` | `/api/claims/pricing` | Any | Get standard pricing reference list |
 | `POST` | `/api/claims/pricing/update` | Admin | Update a standard price entry |
 | `GET` | `/api/claims/analytics/hospital-performance` | Insurer / Admin | Hospital fraud & approval metrics |
+### Provider API (Third‑Party)
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/provider/token` | None | Obtain client‑credentials JWT for external providers |
+| `POST` | `/api/provider/records` | Bearer (provider token) | Push a medical record (validated against `ProviderRecordCreate`) |
+| `GET`  | `/api/provider/records/{claim_id}` | Bearer (provider token) | Retrieve stored record & on‑chain transaction hash |
+
+* Rate limiting: 100 requests per minute per client (enforced by `RateLimitMiddleware`).
 
 ### Blockchain Ledger
 
