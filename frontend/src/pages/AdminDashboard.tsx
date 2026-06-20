@@ -43,7 +43,7 @@ export const AdminDashboard: React.FC = () => {
   const { data: ledgerOverview } = useLedgerOverview();
 
   const verifyHospitalMutation = useVerifyHospital();
-  const updateRoleMutation     = useUpdateUserRole();
+  const updateRoleMutation = useUpdateUserRole();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [investigatingClaim, setInvestigatingClaim] = useState<Claim | null>(null);
@@ -74,24 +74,24 @@ export const AdminDashboard: React.FC = () => {
     .slice(0, 8);
 
   const handleUpdateRole = async (userId: string, newRole: string) => {
-    try { await updateRoleMutation.mutateAsync({ userId, newRole }); refetchUsers(); } catch {}
+    try { await updateRoleMutation.mutateAsync({ userId, newRole }); refetchUsers(); } catch { }
   };
 
   const handleToggleVerification = async (userId: string, currentStatus: boolean) => {
-    try { await verifyHospitalMutation.mutateAsync({ hospitalId: userId, isVerified: currentStatus }); refetchUsers(); } catch {}
+    try { await verifyHospitalMutation.mutateAsync({ hospitalId: userId, isVerified: currentStatus }); refetchUsers(); } catch { }
   };
 
   const handleApproveHospital = async (hospitalId: string) => {
-    try { await verifyHospitalMutation.mutateAsync({ hospitalId, isVerified: true }); refetchUsers(); } catch {}
+    try { await verifyHospitalMutation.mutateAsync({ hospitalId, isVerified: true }); refetchUsers(); } catch { }
   };
 
   const navItems: { id: AdminTab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'overview',      label: 'Control Center',   icon: <LayoutGrid className="w-4 h-4" /> },
-    { id: 'analytics',     label: 'System Analytics',  icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'users',         label: 'User Nodes',         icon: <UserCog    className="w-4 h-4" /> },
+    { id: 'overview', label: 'Control Center', icon: <LayoutGrid className="w-4 h-4" /> },
+    { id: 'analytics', label: 'System Analytics', icon: <TrendingUp className="w-4 h-4" /> },
+    { id: 'users', label: 'User Nodes', icon: <UserCog className="w-4 h-4" /> },
     { id: 'verifications', label: 'Verification Queue', icon: <ListChecks className="w-4 h-4" />, badge: pendingHospitals.length || undefined },
-    { id: 'pricing',       label: 'Code Pricing',       icon: <DollarSign className="w-4 h-4" /> },
-    { id: 'logs',          label: 'Audit Trail',         icon: <ScrollText className="w-4 h-4" /> },
+    { id: 'pricing', label: 'Code Pricing', icon: <DollarSign className="w-4 h-4" /> },
+    { id: 'logs', label: 'Audit Trail', icon: <ScrollText className="w-4 h-4" /> },
   ];
 
   const initials = 'SYS';
@@ -170,10 +170,10 @@ export const AdminDashboard: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* KPI Ribbon */}
                 <div className="kpi-ribbon">
-                  <KpiCard label="Node Uptime"      value="99.98%"                  icon={<Cpu      style={{ width: 40, height: 40 }} />} color="#10B981" meta="All systems nominal"      delay="anim-delay-1" />
-                  <KpiCard label="API Response"     value="12 ms"                   icon={<Zap      style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="P95 latency"               delay="anim-delay-2" />
-                  <KpiCard label="Pending Audits"   value={pendingHospitals.length} icon={<Clock    style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Hospitals awaiting review" delay="anim-delay-3" />
-                  <KpiCard label="Chain Integrity"  value="SAFE"                    icon={<BadgeCheck style={{ width: 40, height: 40 }} />} color="#25c2a1" meta={`${ledgerOverview?.total_blocks ?? '—'} blocks`} delay="anim-delay-4" />
+                  <KpiCard label="Node Uptime" value="99.98%" icon={<Cpu style={{ width: 40, height: 40 }} />} color="#10B981" meta="All systems nominal" delay="anim-delay-1" />
+                  <KpiCard label="API Response" value="12 ms" icon={<Zap style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="P95 latency" delay="anim-delay-2" />
+                  <KpiCard label="Pending Audits" value={pendingHospitals.length} icon={<Clock style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Hospitals awaiting review" delay="anim-delay-3" />
+                  <KpiCard label="Chain Integrity" value="SAFE" icon={<BadgeCheck style={{ width: 40, height: 40 }} />} color="#25c2a1" meta={`${ledgerOverview?.total_blocks ?? '—'} blocks`} delay="anim-delay-4" />
                 </div>
 
                 {/* Quick Actions */}
@@ -181,12 +181,12 @@ export const AdminDashboard: React.FC = () => {
                   <h3 className="section-title" style={{ marginBottom: '1rem' }}>Quick Actions</h3>
                   <div className="quick-action-grid">
                     {[
-                      { label: 'Verify Users',    icon: <Users      className="w-5 h-5" />, tab: 'users' as AdminTab },
-                      { label: 'Review Queue',    icon: <ListChecks className="w-5 h-5" />, tab: 'verifications' as AdminTab },
-                      { label: 'Manage Pricing',  icon: <FileText   className="w-5 h-5" />, tab: 'pricing' as AdminTab },
-                      { label: 'View Audit Log',  icon: <Database   className="w-5 h-5" />, tab: 'logs' as AdminTab },
-                      { label: 'Analytics',       icon: <Activity   className="w-5 h-5" />, tab: 'analytics' as AdminTab },
-                      { label: 'Settings',        icon: <Settings   className="w-5 h-5" />, tab: 'overview' as AdminTab },
+                      { label: 'Verify Users', icon: <Users className="w-5 h-5" />, tab: 'users' as AdminTab },
+                      { label: 'Review Queue', icon: <ListChecks className="w-5 h-5" />, tab: 'verifications' as AdminTab },
+                      { label: 'Manage Pricing', icon: <FileText className="w-5 h-5" />, tab: 'pricing' as AdminTab },
+                      { label: 'View Audit Log', icon: <Database className="w-5 h-5" />, tab: 'logs' as AdminTab },
+                      { label: 'Analytics', icon: <Activity className="w-5 h-5" />, tab: 'analytics' as AdminTab },
+                      { label: 'Settings', icon: <Settings className="w-5 h-5" />, tab: 'overview' as AdminTab },
                     ].map(a => (
                       <button key={a.label} className="quick-action-btn" onClick={() => setActiveTab(a.tab)}>
                         <span className="qa-icon">{a.icon}</span>
@@ -261,10 +261,10 @@ export const AdminDashboard: React.FC = () => {
                       </h4>
                       <div className="info-block">
                         {[
-                          { label: 'Genesis Hash',    value: '00000000…',                    color: '#34d399',      mono: true },
-                          { label: 'Audit Caching',   value: 'Enabled',                     color: 'var(--accent-secondary)' },
-                          { label: 'Total Blocks',    value: `${ledgerOverview?.total_blocks ?? '—'} blocks`, mono: true },
-                          { label: 'Chain Integrity', value: 'SAFE',                        color: '#34d399',      icon: <BadgeCheck className="w-3 h-3" /> },
+                          { label: 'Genesis Hash', value: '00000000…', color: '#34d399', mono: true },
+                          { label: 'Audit Caching', value: 'Enabled', color: 'var(--accent-secondary)' },
+                          { label: 'Total Blocks', value: `${ledgerOverview?.total_blocks ?? '—'} blocks`, mono: true },
+                          { label: 'Chain Integrity', value: 'SAFE', color: '#34d399', icon: <BadgeCheck className="w-3 h-3" /> },
                         ].map(row => (
                           <div className="info-block-row" key={row.label}>
                             <span>{row.label}</span>

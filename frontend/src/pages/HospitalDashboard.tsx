@@ -62,19 +62,19 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
     );
   }
 
-  const totalClaims    = claims.length;
+  const totalClaims = claims.length;
   const approvedClaims = claims.filter(c => c.claim_status === 'approved').length;
-  const pendingClaims  = claims.filter(c => c.claim_status === 'pending').length;
+  const pendingClaims = claims.filter(c => c.claim_status === 'pending').length;
   const rejectedClaims = claims.filter(c => c.claim_status === 'rejected').length;
-  const fraudClaims    = claims.filter(c => c.claim_status === 'fraud_detected').length;
-  const approvalRate   = totalClaims > 0 ? Math.round((approvedClaims / totalClaims) * 100) : 0;
-  const riskRate       = totalClaims > 0 ? Math.round(((rejectedClaims + fraudClaims) / totalClaims) * 100) : 0;
+  const fraudClaims = claims.filter(c => c.claim_status === 'fraud_detected').length;
+  const approvalRate = totalClaims > 0 ? Math.round((approvedClaims / totalClaims) * 100) : 0;
+  const riskRate = totalClaims > 0 ? Math.round(((rejectedClaims + fraudClaims) / totalClaims) * 100) : 0;
 
   const navItems: { id: HospView; label: string; icon: React.ReactNode }[] = [
-    { id: 'overview',      label: 'Dashboard',       icon: <BarChart3   className="w-4 h-4" /> },
-    { id: 'batch',         label: 'Submit Claims',    icon: <FilePlus    className="w-4 h-4" /> },
-    { id: 'billing',       label: 'Billing Report',   icon: <FileSearch  className="w-4 h-4" /> },
-    { id: 'verification',  label: 'Accreditation',    icon: <BadgeCheck  className="w-4 h-4" /> },
+    { id: 'overview', label: 'Dashboard', icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'batch', label: 'Submit Claims', icon: <FilePlus className="w-4 h-4" /> },
+    { id: 'billing', label: 'Billing Report', icon: <FileSearch className="w-4 h-4" /> },
+    { id: 'verification', label: 'Accreditation', icon: <BadgeCheck className="w-4 h-4" /> },
   ];
 
   const initials = (currentUser.full_name || 'HP').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
@@ -181,10 +181,10 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {/* KPI Ribbon */}
             <div className="kpi-ribbon">
-              <KpiCard label="Total Submitted"  value={totalClaims}                    icon={<Building2   style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="All-time claims"               delay="anim-delay-1" />
-              <KpiCard label="Approved"         value={approvedClaims}                 icon={<CheckCircle style={{ width: 40, height: 40 }} />} color="#10B981" meta={`${approvalRate}% approval rate`} delay="anim-delay-2" />
-              <KpiCard label="Pending Review"   value={pendingClaims}                  icon={<Clock       style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Awaiting insurer"              delay="anim-delay-3" />
-              <KpiCard label="Rejected / Fraud" value={rejectedClaims + fraudClaims}   icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta={`${riskRate}% risk rate`}       delay="anim-delay-4" />
+              <KpiCard label="Total Submitted" value={totalClaims} icon={<Building2 style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="All-time claims" delay="anim-delay-1" />
+              <KpiCard label="Approved" value={approvedClaims} icon={<CheckCircle style={{ width: 40, height: 40 }} />} color="#10B981" meta={`${approvalRate}% approval rate`} delay="anim-delay-2" />
+              <KpiCard label="Pending Review" value={pendingClaims} icon={<Clock style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Awaiting insurer" delay="anim-delay-3" />
+              <KpiCard label="Rejected / Fraud" value={rejectedClaims + fraudClaims} icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta={`${riskRate}% risk rate`} delay="anim-delay-4" />
             </div>
 
             {/* Accreditation banner if not verified */}
@@ -264,10 +264,10 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
                   <h4 className="section-title">Provider Summary</h4>
                   <div className="info-block">
                     {[
-                      { label: 'Hospital ID',    value: currentUser.user_id.slice(0, 12) + '…', mono: true },
-                      { label: 'Approval Rate',  value: `${approvalRate}%`,   color: '#10B981' },
-                      { label: 'Risk Rate',      value: `${riskRate}%`,       color: riskRate > 20 ? '#EF4444' : '#10B981' },
-                      { label: 'Total Revenue',  value: `$${claims.filter(c => c.claim_status === 'approved').reduce((s, c) => s + c.total_amount, 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, color: '#10B981' },
+                      { label: 'Hospital ID', value: currentUser.user_id.slice(0, 12) + '…', mono: true },
+                      { label: 'Approval Rate', value: `${approvalRate}%`, color: '#10B981' },
+                      { label: 'Risk Rate', value: `${riskRate}%`, color: riskRate > 20 ? '#EF4444' : '#10B981' },
+                      { label: 'Total Revenue', value: `$${claims.filter(c => c.claim_status === 'approved').reduce((s, c) => s + c.total_amount, 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, color: '#10B981' },
                     ].map(row => (
                       <div className="info-block-row" key={row.label}>
                         <span>{row.label}</span>
@@ -285,7 +285,7 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                     {[
                       { label: 'Approval Rate', value: approvalRate, good: true, icon: <TrendingUp className="w-4 h-4" style={{ color: '#10B981' }} /> },
-                      { label: 'Fraud Rate',    value: riskRate,     good: riskRate < 15, icon: riskRate < 15 ? <TrendingDown className="w-4 h-4" style={{ color: '#10B981' }} /> : <TrendingUp className="w-4 h-4" style={{ color: '#EF4444' }} /> },
+                      { label: 'Fraud Rate', value: riskRate, good: riskRate < 15, icon: riskRate < 15 ? <TrendingDown className="w-4 h-4" style={{ color: '#10B981' }} /> : <TrendingUp className="w-4 h-4" style={{ color: '#EF4444' }} /> },
                     ].map(item => (
                       <div key={item.label}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', marginBottom: '0.35rem' }}>

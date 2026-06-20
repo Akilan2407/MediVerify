@@ -57,11 +57,11 @@ export const InsurerDashboard: React.FC = () => {
     );
   }
 
-  const pendingCount    = claims.filter(c => c.claim_status === 'pending').length;
-  const fraudCount      = claims.filter(c => c.claim_status === 'fraud_detected').length;
-  const totalCount      = claims.length;
-  const detectionRate   = totalCount > 0 ? Math.round((fraudCount / totalCount) * 100) : 0;
-  const savingsAmount   = claims
+  const pendingCount = claims.filter(c => c.claim_status === 'pending').length;
+  const fraudCount = claims.filter(c => c.claim_status === 'fraud_detected').length;
+  const totalCount = claims.length;
+  const detectionRate = totalCount > 0 ? Math.round((fraudCount / totalCount) * 100) : 0;
+  const savingsAmount = claims
     .filter(c => c.claim_status === 'fraud_detected' || c.claim_status === 'rejected')
     .reduce((sum, c) => sum + c.total_amount, 0);
   const highRiskPending = claims
@@ -70,10 +70,10 @@ export const InsurerDashboard: React.FC = () => {
     .slice(0, 6);
 
   const navItems: { id: InsView; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'queue',      label: 'Claims Queue',        icon: <Inbox      className="w-4 h-4" />, badge: pendingCount || undefined },
-    { id: 'fraud',      label: 'Fraud Profiles',       icon: <ShieldAlert className="w-4 h-4" />, badge: fraudCount || undefined },
-    { id: 'hospitals',  label: 'Hospital Performance', icon: <Building2  className="w-4 h-4" /> },
-    { id: 'blockchain', label: 'Blockchain Verify',    icon: <Link       className="w-4 h-4" /> },
+    { id: 'queue', label: 'Claims Queue', icon: <Inbox className="w-4 h-4" />, badge: pendingCount || undefined },
+    { id: 'fraud', label: 'Fraud Profiles', icon: <ShieldAlert className="w-4 h-4" />, badge: fraudCount || undefined },
+    { id: 'hospitals', label: 'Hospital Performance', icon: <Building2 className="w-4 h-4" /> },
+    { id: 'blockchain', label: 'Blockchain Verify', icon: <Link className="w-4 h-4" /> },
   ];
 
   return (
@@ -153,10 +153,10 @@ export const InsurerDashboard: React.FC = () => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
                 {/* KPI Ribbon */}
                 <div className="kpi-ribbon">
-                  <KpiCard label="Awaiting Review" value={pendingCount}  icon={<Clock       style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Pending insurer decision"     delay="anim-delay-1" />
-                  <KpiCard label="Detected Fraud"  value={fraudCount}   icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta="Flagged by AI engine"          delay="anim-delay-2" />
-                  <KpiCard label="Audit Savings"   value={`$${savingsAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} icon={<DollarSign style={{ width: 40, height: 40 }} />} color="#10B981" meta="Fraud prevented"  delay="anim-delay-3" />
-                  <KpiCard label="Detection Rate"  value={`${detectionRate}%`} icon={<BarChart2 style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="Fraud detection accuracy" delay="anim-delay-4" />
+                  <KpiCard label="Awaiting Review" value={pendingCount} icon={<Clock style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Pending insurer decision" delay="anim-delay-1" />
+                  <KpiCard label="Detected Fraud" value={fraudCount} icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta="Flagged by AI engine" delay="anim-delay-2" />
+                  <KpiCard label="Audit Savings" value={`$${savingsAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} icon={<DollarSign style={{ width: 40, height: 40 }} />} color="#10B981" meta="Fraud prevented" delay="anim-delay-3" />
+                  <KpiCard label="Detection Rate" value={`${detectionRate}%`} icon={<BarChart2 style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="Fraud detection accuracy" delay="anim-delay-4" />
                 </div>
 
                 <div className="content-grid">
@@ -219,10 +219,10 @@ export const InsurerDashboard: React.FC = () => {
                       <h4 className="section-title">Quick Stats</h4>
                       <div className="info-block">
                         {[
-                          { label: 'Total Claims',   value: totalCount.toString() },
-                          { label: 'Approved',       value: claims.filter(c => c.claim_status === 'approved').length.toString(), color: '#10B981' },
-                          { label: 'Avg Amount',     value: `$${totalCount > 0 ? (claims.reduce((s, c) => s + c.total_amount, 0) / totalCount).toFixed(0) : 0}` },
-                          { label: 'High Risk',      value: highRiskPending.length.toString(), color: '#EF4444' },
+                          { label: 'Total Claims', value: totalCount.toString() },
+                          { label: 'Approved', value: claims.filter(c => c.claim_status === 'approved').length.toString(), color: '#10B981' },
+                          { label: 'Avg Amount', value: `$${totalCount > 0 ? (claims.reduce((s, c) => s + c.total_amount, 0) / totalCount).toFixed(0) : 0}` },
+                          { label: 'High Risk', value: highRiskPending.length.toString(), color: '#EF4444' },
                         ].map(row => (
                           <div className="info-block-row" key={row.label}>
                             <span>{row.label}</span>

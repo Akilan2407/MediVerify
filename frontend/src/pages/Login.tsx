@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -6,18 +6,15 @@ import {
   Lock,
   UserPlus,
   LogIn,
-  Sun,
-  Moon,
   User,
-  Building2,
+  Hospital,
   Shield,
-  Cpu,
+  Settings,
   Eye,
   EyeOff,
 } from 'lucide-react';
 import { authService } from '../services/api';
 import { toast } from 'react-toastify';
-import { useTheme } from '../context/ThemeContext';
 
 /* ─── Role definitions ─── */
 const ROLES = [
@@ -33,28 +30,28 @@ const ROLES = [
   {
     id: 'hospital',
     label: 'Hospital',
-    icon: Building2,
-    accent: '#0EA5E9',
-    fill: 'rgba(14,165,233,0.15)',
-    border: 'rgba(14,165,233,0.4)',
+    icon: Hospital,
+    accent: '#10B981',
+    fill: 'rgba(16,185,129,0.15)',
+    border: 'rgba(16,185,129,0.4)',
     description: 'Submit & verify patient bills',
   },
   {
     id: 'insurer',
     label: 'Insurer',
     icon: Shield,
-    accent: '#F59E0B',
-    fill: 'rgba(245,158,11,0.15)',
-    border: 'rgba(245,158,11,0.4)',
+    accent: '#10B981',
+    fill: 'rgba(16,185,129,0.15)',
+    border: 'rgba(16,185,129,0.4)',
     description: 'Adjudicate claims with confidence',
   },
   {
     id: 'admin',
     label: 'Admin',
-    icon: Cpu,
-    accent: '#25c2a1',
-    fill: 'rgba(37,194,161,0.15)',
-    border: 'rgba(37,194,161,0.4)',
+    icon: Settings,
+    accent: '#10B981',
+    fill: 'rgba(16,185,129,0.15)',
+    border: 'rgba(16,185,129,0.4)',
     description: 'Monitor the entire network',
   },
 ] as const;
@@ -66,7 +63,6 @@ interface LoginProps {
 }
 
 export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
-  const { theme } = useTheme();
   const navigate = useNavigate();
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
@@ -76,20 +72,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Slider state
-  const sliderRef = useRef<HTMLDivElement>(null);
-  const [thumbLeft, setThumbLeft] = useState(0);
-
   const activeIndex = ROLES.findIndex((r) => r.id === userType);
   const activeRole = ROLES[activeIndex];
-
-  /* Compute slider thumb position whenever active role changes */
-  useEffect(() => {
-    if (!sliderRef.current) return;
-    const containerW = sliderRef.current.offsetWidth;
-    const step = containerW / ROLES.length;
-    setThumbLeft(activeIndex * step);
-  }, [activeIndex]);
 
   const handleRoleChange = (id: RoleId) => setUserType(id);
 
@@ -102,7 +86,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     setIsLoading(true);
     try {
       if (isRegister) {
-        if (!fullName) { toast.warning('Please enter your full name.'); setIsLoading(false); return; }
+        if (!fullName) {
+          toast.warning('Please enter your full name.');
+          setIsLoading(false);
+          return;
+        }
         await authService.register(email, password, userType, fullName);
         toast.success('Registration successful!');
       } else {
@@ -121,152 +109,200 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
     <div
       style={{
         height: '100vh',
+        width: '100vw',
         overflow: 'hidden',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
         padding: '0 1rem',
-        background: 'var(--bg-primary)',
+        background: '#F8FAFC',
+        position: 'relative',
+        color: '#1E293B',
+        fontFamily: 'Inter, system-ui, -apple-system, sans-serif',
       }}
     >
-      {/* Ambient blob */}
+      {/* Top-Right Waves */}
       <div
         style={{
-          position: 'fixed',
-          inset: 0,
+          position: 'absolute',
+          top: 0,
+          right: 0,
+          width: '50vw',
+          height: '50vh',
           pointerEvents: 'none',
           zIndex: 0,
-          background: `radial-gradient(farthest-corner at 20% 30%, ${activeRole.fill}, transparent 65%),
-                       radial-gradient(farthest-corner at 80% 75%, rgba(37,194,161,0.07), transparent 60%)`,
-          transition: 'background 0.5s ease',
         }}
-      />
+      >
+        <svg
+          viewBox="0 0 500 500"
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="gradient-tr-1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#A7F3D0" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0.05" />
+            </linearGradient>
+            <linearGradient id="gradient-tr-2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#6EE7B7" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#059669" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="gradient-tr-3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#34D399" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path d="M 150,0 C 150,150 350,250 500,350 L 500,0 Z" fill="url(#gradient-tr-1)" />
+          <path d="M 250,0 C 250,100 400,180 500,250 L 500,0 Z" fill="url(#gradient-tr-2)" />
+          <path d="M 350,0 C 350,50 450,100 500,150 L 500,0 Z" fill="url(#gradient-tr-3)" />
+        </svg>
+      </div>
 
-      {/* Inline keyframes */}
-      <style>{`
-        @keyframes fadeUp {
-          from { opacity:0; transform:translateY(14px); }
-          to   { opacity:1; transform:translateY(0); }
-        }
-        .login-card { animation: fadeUp 0.45s ease both; }
-        .role-thumb {
-          transition: left 0.3s cubic-bezier(0.34,1.56,0.64,1),
-                      background 0.3s ease,
-                      box-shadow 0.3s ease;
-        }
-        .role-btn { transition: color 0.2s ease; }
-      `}</style>
+      {/* Bottom-Left Waves */}
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          width: '50vw',
+          height: '50vh',
+          pointerEvents: 'none',
+          zIndex: 0,
+        }}
+      >
+        <svg
+          viewBox="0 0 500 500"
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="gradient-bl-1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#A7F3D0" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0.05" />
+            </linearGradient>
+            <linearGradient id="gradient-bl-2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#6EE7B7" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#059669" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="gradient-bl-3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#34D399" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path d="M 0,150 C 150,150 250,350 350,500 L 0,500 Z" fill="url(#gradient-bl-1)" />
+          <path d="M 0,280 C 100,280 180,400 250,500 L 0,500 Z" fill="url(#gradient-bl-2)" />
+          <path d="M 0,380 C 50,380 100,450 150,500 L 0,500 Z" fill="url(#gradient-bl-3)" />
+        </svg>
+      </div>
 
-
-      {/* Card */}
-      <div className="login-card w-full min-w-0" style={{ position: 'relative', zIndex: 1, maxWidth: '420px' }}>
-        <div
-          className="card login-panel w-full min-w-0"
+      {/* Centered Login Container */}
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          width: '100%',
+          maxWidth: '430px',
+          display: 'flex',
+          flexDirection: 'column',
+        }}
+      >
+        {/* Back Link */}
+        <button
+          onClick={() => navigate('/')}
           style={{
-            borderTop: `2px solid ${activeRole.accent}`,
-            boxShadow: `0 24px 64px rgba(0,0,0,0.45), 0 0 0 1px ${activeRole.border}`,
-            transition: 'border-color 0.35s ease, box-shadow 0.35s ease',
-            padding: '1.1rem 1.25rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.35rem',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: '#64748B',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            marginBottom: '1rem',
+            padding: '0',
+            letterSpacing: '0.01em',
+            transition: 'color 0.15s ease',
+            alignSelf: 'flex-start',
+          }}
+          onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#10B981')}
+          onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#64748B')}
+        >
+          ← Back to Home
+        </button>
+
+        {/* Card */}
+        <div
+          style={{
+            background: '#FFFFFF',
+            borderRadius: '24px',
+            border: '1px solid #E2E8F0',
+            boxShadow: '0 20px 48px rgba(16, 185, 129, 0.05), 0 1px 3px rgba(0,0,0,0.01)',
+            padding: '2.25rem',
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '1.5rem',
           }}
         >
-
-          {/* ── Back to Home ── */}
-          <button
-            onClick={() => navigate('/')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              color: 'var(--text-muted)',
-              fontSize: '0.78rem',
-              fontWeight: 600,
-              marginBottom: '1.25rem',
-              padding: '0',
-              letterSpacing: '0.01em',
-              transition: 'color 0.15s ease',
-            }}
-            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = activeRole.accent)}
-            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = 'var(--text-muted)')}
-          >
-            ← Back to Home
-          </button>
-
-          {/* ── Brand header ── */}
+          {/* Brand header */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <div
               style={{
-                padding: '0.6rem',
+                width: '46px',
+                height: '46px',
                 borderRadius: '12px',
-                background: activeRole.fill,
-                border: `1px solid ${activeRole.border}`,
-                color: activeRole.accent,
-                boxShadow: `0 0 20px ${activeRole.fill}`,
-                transition: 'all 0.35s ease',
+                background: 'rgba(16, 185, 129, 0.1)',
+                border: '1px solid rgba(16, 185, 129, 0.2)',
+                color: '#10B981',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <ShieldCheck style={{ width: '22px', height: '22px' }} />
+              <ShieldCheck style={{ width: '24px', height: '24px' }} />
             </div>
             <div>
               <h1
-                style={{ fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1 }}
+                style={{
+                  fontSize: '1.4rem',
+                  fontWeight: 800,
+                  color: '#1E293B',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.1,
+                  margin: 0,
+                }}
               >
                 MediVerify
               </h1>
-              <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+              <p style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '2px', margin: 0 }}>
                 Cryptographic Blockchain · Medical Ledger
               </p>
             </div>
           </div>
 
-          {/* ══ LOGIN AS — Role Slider ══ */}
-          <div style={{ marginTop: '1rem' }}>
-            <p
+          {/* LOGIN AS */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <span
               style={{
-                fontSize: '0.64rem',
+                fontSize: '0.65rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.10em',
-                color: 'var(--text-muted)',
-                marginBottom: '0.45rem',
+                color: '#94A3B8',
               }}
             >
-              Login as
-            </p>
+              Login As
+            </span>
 
-            {/* Slider track */}
-            <div
-              ref={sliderRef}
-              style={{
-                position: 'relative',
-                display: 'flex',
-                borderRadius: '14px',
-                background: 'var(--bg-elevated)',
-                border: '1px solid var(--border)',
-                padding: '4px',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Sliding thumb */}
-              <div
-                className="role-thumb"
-                style={{
-                  position: 'absolute',
-                  top: '4px',
-                  bottom: '4px',
-                  left: `calc(${thumbLeft}px + 4px)`,
-                  width: `calc(${100 / ROLES.length}% - 8px)`,
-                  borderRadius: '10px',
-                  background: `linear-gradient(135deg, ${activeRole.accent}CC, ${activeRole.accent}99)`,
-                  boxShadow: `0 4px 14px ${activeRole.accent}55`,
-                  zIndex: 0,
-                }}
-              />
-
-              {/* Role buttons */}
+            {/* Tabs container */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.25rem' }}>
               {ROLES.map((role) => {
                 const Icon = role.icon;
                 const isActive = role.id === userType;
@@ -274,28 +310,26 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                   <button
                     key={role.id}
                     type="button"
-                    className="role-btn"
                     onClick={() => handleRoleChange(role.id)}
                     style={{
                       flex: 1,
-                      position: 'relative',
-                      zIndex: 1,
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      gap: '3px',
-                      padding: '0.4rem 0.2rem',
-                      borderRadius: '10px',
+                      gap: '4px',
+                      padding: '0.5rem 0.25rem',
+                      borderRadius: '16px',
                       border: 'none',
-                      background: 'transparent',
+                      background: isActive ? 'rgba(16, 185, 129, 0.15)' : 'transparent',
                       cursor: 'pointer',
-                      color: isActive ? '#fff' : 'var(--text-muted)',
+                      color: isActive ? '#065F46' : '#94A3B8',
                       fontWeight: isActive ? 700 : 500,
+                      transition: 'all 0.2s ease',
                     }}
                   >
-                    <Icon style={{ width: '14px', height: '14px', flexShrink: 0 }} />
-                    <span style={{ fontSize: '0.65rem', letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>
+                    <Icon style={{ width: '16px', height: '16px', flexShrink: 0, color: isActive ? '#059669' : '#94A3B8' }} />
+                    <span style={{ fontSize: '0.7rem', letterSpacing: '0.02em' }}>
                       {role.label}
                     </span>
                   </button>
@@ -303,96 +337,216 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               })}
             </div>
 
-            {/* Role description badge */}
+            {/* Description Info Box */}
             <div
               style={{
-                marginTop: '0.4rem',
+                marginTop: '0.5rem',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.35rem 0.7rem',
-                borderRadius: '7px',
-                background: activeRole.fill,
-                border: `1px solid ${activeRole.border}`,
-                transition: 'all 0.3s ease',
+                gap: '0.6rem',
+                padding: '0.6rem 0.85rem',
+                borderRadius: '8px',
+                background: '#FFFFFF',
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.02)',
               }}
             >
               {React.createElement(activeRole.icon, {
-                style: { width: '13px', height: '13px', color: activeRole.accent, flexShrink: 0 },
+                style: { width: '15px', height: '15px', color: '#64748B', flexShrink: 0 },
               })}
-              <span style={{ fontSize: '0.7rem', color: activeRole.accent, fontWeight: 600 }}>
+              <span style={{ fontSize: '0.78rem', color: '#334155', fontWeight: 500 }}>
                 {activeRole.description}
               </span>
             </div>
           </div>
 
-          {/* ── Auth form section ── */}
-          <div className="login-section min-w-0" style={{ marginTop: '0.85rem' }}>
-            <h2
-              style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.10em', color: 'var(--text-muted)', marginBottom: '0.6rem' }}
+          {/* AUTHENTICATE */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <span
+              style={{
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.10em',
+                color: '#94A3B8',
+              }}
             >
               {isRegister ? 'Create Account' : 'Authenticate'}
-            </h2>
+            </span>
 
-            <form id="login-auth-form" onSubmit={handleSubmit} className="flex flex-col" style={{ gap: '0.6rem' }}>
-
+            <form
+              id="login-auth-form"
+              onSubmit={handleSubmit}
+              style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
+            >
               {/* Full Name — register only */}
               {isRegister && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                  <label style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-secondary)' }}>
+                  <label
+                    style={{
+                      fontSize: '0.65rem',
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.07em',
+                      color: '#475569',
+                    }}
+                  >
                     Full Name
                   </label>
-                  <input
-                    type="text"
-                    placeholder="John Doe"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="input"
-                    style={{ padding: '0.55rem 0.85rem', fontSize: '0.83rem' }}
-                  />
+                  <div style={{ position: 'relative', width: '100%' }}>
+                    <input
+                      type="text"
+                      placeholder="e.g. John Doe"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.75rem 1rem 0.75rem 2.75rem',
+                        fontSize: '0.85rem',
+                        border: '1px solid #CBD5E1',
+                        borderRadius: '12px',
+                        background: '#FFFFFF',
+                        color: '#1E293B',
+                        outline: 'none',
+                        transition: 'border-color 0.2s, box-shadow 0.2s',
+                      }}
+                      onFocus={(e) => {
+                        e.target.style.borderColor = '#10B981';
+                        e.target.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.12)';
+                      }}
+                      onBlur={(e) => {
+                        e.target.style.borderColor = '#CBD5E1';
+                        e.target.style.boxShadow = 'none';
+                      }}
+                    />
+                    <User
+                      style={{
+                        position: 'absolute',
+                        left: '1rem',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        width: '16px',
+                        height: '16px',
+                        color: '#94A3B8',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </div>
                 </div>
               )}
 
-              {/* Email */}
+              {/* Email Address */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-secondary)' }}>
+                <label
+                  style={{
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.07em',
+                    color: '#475569',
+                  }}
+                >
                   Email Address
                 </label>
-                <div className="input-icon-wrap">
+                <div style={{ position: 'relative', width: '100%' }}>
                   <input
                     type="email"
-                    placeholder="e.g. user@mediverify.com"
+                    placeholder="insurer@healthclaim.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="input"
-                    style={{ padding: '0.55rem 0.85rem 0.55rem 2.75rem', fontSize: '0.83rem', borderColor: email ? activeRole.border : undefined }}
+                    style={{
+                      width: '100%',
+                      padding: '0.75rem 1rem 0.75rem 2.75rem',
+                      fontSize: '0.85rem',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: '12px',
+                      background: '#FFFFFF',
+                      color: '#1E293B',
+                      outline: 'none',
+                      transition: 'border-color 0.2s, box-shadow 0.2s',
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = '#10B981';
+                      e.target.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.12)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = '#CBD5E1';
+                      e.target.style.boxShadow = 'none';
+                    }}
                   />
-                  <Mail className="w-4 h-4 input-icon" />
+                  <Mail
+                    style={{
+                      position: 'absolute',
+                      left: '1rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '16px',
+                      height: '16px',
+                      color: '#94A3B8',
+                      pointerEvents: 'none',
+                    }}
+                  />
                 </div>
               </div>
 
               {/* Password */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                <label style={{ fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--text-secondary)' }}>
+                <label
+                  style={{
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.07em',
+                    color: '#475569',
+                  }}
+                >
                   Password
                 </label>
-                <div className="input-icon-wrap">
+                <div style={{ position: 'relative', width: '100%' }}>
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    placeholder="Enter your password"
+                    placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="input"
-                    style={{ padding: '0.55rem 2.75rem 0.55rem 2.75rem', fontSize: '0.83rem' }}
+                    style={{
+                      width: '100%',
+                      padding: '0.75rem 2.75rem 0.75rem 2.75rem',
+                      fontSize: '0.85rem',
+                      border: '1px solid #CBD5E1',
+                      borderRadius: '12px',
+                      background: '#FFFFFF',
+                      color: '#1E293B',
+                      outline: 'none',
+                      transition: 'border-color 0.2s, box-shadow 0.2s',
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = '#10B981';
+                      e.target.style.boxShadow = '0 0 0 3px rgba(16, 185, 129, 0.12)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = '#CBD5E1';
+                      e.target.style.boxShadow = 'none';
+                    }}
                   />
-                  <Lock className="w-4 h-4 input-icon" />
+                  <Lock
+                    style={{
+                      position: 'absolute',
+                      left: '1rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      width: '16px',
+                      height: '16px',
+                      color: '#94A3B8',
+                      pointerEvents: 'none',
+                    }}
+                  />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     title={showPassword ? 'Hide password' : 'Show password'}
                     style={{
                       position: 'absolute',
-                      right: '0.75rem',
+                      right: '1rem',
                       top: '50%',
                       transform: 'translateY(-50%)',
                       background: 'none',
@@ -401,23 +555,18 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                       padding: '0',
                       display: 'flex',
                       alignItems: 'center',
-                      color: 'var(--text-muted)',
+                      color: '#94A3B8',
                     }}
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showPassword ? <EyeOff style={{ width: '16px', height: '16px' }} /> : <Eye style={{ width: '16px', height: '16px' }} />}
                   </button>
                 </div>
               </div>
-
-              {/* Role selector — register only (hidden when using slider, slider already sets it) */}
-              {isRegister && (
-                <input type="hidden" value={userType} />
-              )}
             </form>
           </div>
 
-          {/* ── Submit button ── */}
-          <div className="login-action-row flex flex-col" style={{ marginTop: '0.85rem', gap: '0.6rem' }}>
+          {/* Submit button & toggle row */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.5rem' }}>
             <button
               type="submit"
               form="login-auth-form"
@@ -427,28 +576,32 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.5rem',
-                padding: '0.65rem 1.25rem',
-                borderRadius: '10px',
-                background: `linear-gradient(135deg, ${activeRole.accent}, ${activeRole.accent}bb)`,
-                color: '#fff',
-                fontSize: '0.85rem',
+                padding: '0.75rem 1.25rem',
+                borderRadius: '12px',
+                background: '#10B981',
+                color: '#FFFFFF',
+                fontSize: '0.9rem',
                 fontWeight: 700,
                 border: 'none',
                 cursor: isLoading ? 'not-allowed' : 'pointer',
                 opacity: isLoading ? 0.75 : 1,
-                boxShadow: `0 6px 22px ${activeRole.accent}44, inset 0 1px 0 rgba(255,255,255,0.15)`,
-                transition: 'all 0.3s ease',
-                letterSpacing: '0.01em',
+                boxShadow: '0 4px 14px rgba(16, 185, 129, 0.25)',
+                transition: 'all 0.2s ease',
               }}
               onMouseEnter={(e) => {
-                if (!isLoading)
-                  (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(-1px)';
+                if (!isLoading) {
+                  e.currentTarget.style.background = '#059669';
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 6px 20px rgba(16, 185, 129, 0.35)';
+                }
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.transform = 'translateY(0)';
+                e.currentTarget.style.background = '#10B981';
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 14px rgba(16, 185, 129, 0.25)';
               }}
             >
-              {isRegister ? <UserPlus className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
+              {isRegister ? <UserPlus style={{ width: '18px', height: '18px' }} /> : <LogIn style={{ width: '18px', height: '18px' }} />}
               {isLoading
                 ? 'Processing…'
                 : isRegister
@@ -456,11 +609,22 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                   : `Sign In as ${activeRole.label}`}
             </button>
 
-            <div className="text-center">
+            <div style={{ textAlign: 'center' }}>
               <button
                 type="button"
                 onClick={() => setIsRegister(!isRegister)}
-                style={{ fontSize: '0.78rem', fontWeight: 600, color: activeRole.accent, cursor: 'pointer', transition: 'color 0.3s ease', background: 'none', border: 'none' }}
+                style={{
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  color: '#10B981',
+                  cursor: 'pointer',
+                  background: 'none',
+                  border: 'none',
+                  outline: 'none',
+                  transition: 'color 0.2s',
+                }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = '#059669')}
+                onMouseLeave={(e) => (e.currentTarget.style.color = '#10B981')}
               >
                 {isRegister
                   ? 'Already have an account? Sign In'
@@ -468,25 +632,20 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               </button>
             </div>
           </div>
-
         </div>
 
-        {/* Subtle role indicator below card */}
+        {/* Footer */}
         <div
           style={{
-            marginTop: '0.6rem',
+            marginTop: '2rem',
             textAlign: 'center',
-            fontSize: '0.65rem',
-            color: 'var(--text-muted)',
-            fontFamily: 'JetBrains Mono, monospace',
-            letterSpacing: '0.05em',
+            fontSize: '0.7rem',
+            color: '#94A3B8',
+            fontWeight: 500,
+            lineHeight: 1.4,
           }}
         >
-          role://
-          <span style={{ color: activeRole.accent, fontWeight: 700, transition: 'color 0.3s ease' }}>
-            {activeRole.id}
-          </span>
-          @mediverify · blockchain secured
+          Powered by MediVerify Distributed Ledger. Session secured with Cryptographic Blockchain.
         </div>
       </div>
     </div>
