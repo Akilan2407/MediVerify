@@ -95,7 +95,13 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
     """
 
     # Paths that receive the stricter auth sub-limit
-    _AUTH_PREFIX = "/api/auth/"
+    _AUTH_PREFIXES = ("/api/auth/", "/api/provider/token")
+
+    # Paths that receive a dedicated provider rate-limit bucket
+    # (separate from the global bucket so provider traffic doesn't
+    # starve regular user traffic — and vice-versa)
+    _PROVIDER_PREFIX = "/api/provider/"
+    _PROVIDER_LIMIT_PER_MINUTE = 100  # configurable if needed
 
     def __init__(
         self,
@@ -109,8 +115,9 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
 
         # buckets: ip → {"tokens": float, "last": monotonic_time}
         # Two dicts — one per limit tier — so auth and global don't share tokens.
-        self._global_buckets: dict[str, dict] = {}
-        self._auth_buckets:   dict[str, dict] = {}
+        self._global_buckets:   dict[str, dict] = {}
+        self._auth_buckets:     dict[str, dict] = {}
+        self._provider_buckets: dict[str, dict] = {}
         self._lock = threading.Lock()
 
         logger.info(
@@ -165,8 +172,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                 headers={"Retry-After": "60"},
             )
 
-        # Apply the stricter auth sub-limit for login/register paths
-        if request.url.path.startswith(self._AUTH_PREFIX):
+        # Apply the stricter auth sub-limit for login/register/token paths
+        if request.url.path.startswith(self._AUTH_PREFIXES):
             if not self._consume(self._auth_buckets, ip, self._auth_limit):
                 logger.warning("Rate limited (auth): ip=%s path=%s", ip, request.url.path)
                 return JSONResponse(
@@ -174,6 +181,20 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     content={
                         "error": "Too Many Requests",
                         "detail": "Authentication rate limit exceeded. Please wait before retrying.",
+                        "code": 429,
+                    },
+                    headers={"Retry-After": "60"},
+                )
+
+        # Apply the dedicated provider rate limit for all /api/provider/* paths
+        if request.url.path.startswith(self._PROVIDER_PREFIX):
+            if not self._consume(self._provider_buckets, ip, self._PROVIDER_LIMIT_PER_MINUTE):
+                logger.warning("Rate limited (provider): ip=%s path=%s", ip, request.url.path)
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "error": "Too Many Requests",
+                        "detail": "Provider API rate limit exceeded (100 req/min). Please slow down.",
                         "code": 429,
                     },
                     headers={"Retry-After": "60"},

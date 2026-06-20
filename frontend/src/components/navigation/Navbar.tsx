@@ -10,13 +10,6 @@ interface NavbarProps {
   onLogout: () => void;
 }
 
-/** Role → dashboard route mapping */
-const ROLE_ROUTES: Record<string, string> = {
-  patient: '/dashboard/patient',
-  hospital: '/dashboard/hospital',
-  insurer: '/dashboard/insurer',
-  admin: '/dashboard/admin',
-};
 
 const ROLE_COLORS: Record<string, string> = {
   patient: '#10B981',
@@ -36,7 +29,6 @@ const ROLE_COLORS: Record<string, string> = {
  */
 export const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
   const navigate = useNavigate();
-  const dashRoute = ROLE_ROUTES[user.user_type] ?? '/';
   const roleColor = ROLE_COLORS[user.user_type] ?? 'var(--accent-primary)';
 
   const handleLogout = () => {
@@ -71,29 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
           text-transform: uppercase;
           transition: all 0.2s ease;
         }
-        .nav-dashboard-link {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.4rem;
-          padding: 0.35rem 0.8rem;
-          border-radius: 8px;
-          font-size: 0.78rem;
-          font-weight: 600;
-          text-decoration: none;
-          color: var(--text-secondary);
-          border: 1px solid transparent;
-          transition: all 0.18s ease;
-        }
-        .nav-dashboard-link:hover {
-          background: var(--bg-elevated);
-          border-color: var(--border);
-          color: var(--text-primary);
-        }
-        .nav-dashboard-link.active {
-          background: var(--bg-elevated);
-          border-color: var(--accent-primary);
-          color: var(--accent-primary);
-        }
+
         .nav-logout-btn {
           display: inline-flex;
           align-items: center;
@@ -179,18 +149,7 @@ export const Navbar: React.FC<NavbarProps> = ({ user, onLogout }) => {
             <BackButton />
           </div>
 
-          {/* ══ CENTER — Dashboard NavLink ══ */}
-          <nav aria-label="Main navigation" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <NavLink
-              to={dashRoute}
-              id="nav-dashboard-link"
-              className={({ isActive }) =>
-                `nav-dashboard-link${isActive ? ' active' : ''}`
-              }
-            >
-              {user.user_type.charAt(0).toUpperCase() + user.user_type.slice(1)} Dashboard
-            </NavLink>
-          </nav>
+
 
           {/* ══ RIGHT — User info + Logout ══ */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', flexShrink: 0 }}>

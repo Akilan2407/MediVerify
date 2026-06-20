@@ -49,6 +49,7 @@ from api.routers import users as users_router
 from api.routers import claims as claims_router
 from api.routers import health as health_router
 from api.routers import ws as ws_router
+from api.routers import provider as provider_router
 
 logger = logging.getLogger(__name__)
 
@@ -122,17 +123,20 @@ def create_app() -> FastAPI:
             "## Endpoints\n"
             "| Method | Path | Purpose |\n"
             "|--------|------|---------|\n"
-            "| GET    | `/health`                    | Liveness probe |\n"
-            "| GET    | `/health/db`                 | DB readiness probe |\n"
-            "| GET    | `/health/chain`              | Chain length + tip |\n"
-            "| POST   | `/ledger/add`                | Hash and store a bill |\n"
-            "| GET    | `/ledger/verify/{hash}`      | Verify bill authenticity |\n"
-            "| GET    | `/ledger/audit`              | Full chain integrity audit |\n"
-            "| GET    | `/audit/report`              | Deep-scan integrity report |\n"
-            "| POST   | `/audit/report/trigger`      | Trigger background scan |\n"
-            "| GET    | `/audit/report/cached`       | Last cached audit result |\n"
-            "| GET    | `/audit/log`                 | Paginated audit event trail |\n"
-            "| WS     | `/ws/claims?token=<jwt>`     | Real-time claim updates |\n"
+            "| GET    | `/health`                         | Liveness probe |\n"
+            "| GET    | `/health/db`                      | DB readiness probe |\n"
+            "| GET    | `/health/chain`                   | Chain length + tip |\n"
+            "| POST   | `/ledger/add`                     | Hash and store a bill |\n"
+            "| GET    | `/ledger/verify/{hash}`           | Verify bill authenticity |\n"
+            "| GET    | `/ledger/audit`                   | Full chain integrity audit |\n"
+            "| GET    | `/audit/report`                   | Deep-scan integrity report |\n"
+            "| POST   | `/audit/report/trigger`           | Trigger background scan |\n"
+            "| GET    | `/audit/report/cached`            | Last cached audit result |\n"
+            "| GET    | `/audit/log`                      | Paginated audit event trail |\n"
+            "| WS     | `/ws/claims?token=<jwt>`          | Real-time claim updates |\n"
+            "| POST   | `/api/provider/token`             | **[Provider]** Exchange client credentials for JWT |\n"
+            "| POST   | `/api/provider/records`           | **[Provider]** Push a medical record |\n"
+            "| GET    | `/api/provider/records/{id}`      | **[Provider]** Retrieve a pushed record |\n"
         ),
         version="1.0.0",
         contact={"name": "MediVerify Team"},
@@ -170,6 +174,9 @@ def create_app() -> FastAPI:
     # User / claims endpoints (scoped under /api)
     app.include_router(users_router.router, prefix="/api")
     app.include_router(claims_router.router, prefix="/api")
+
+    # Third-Party Provider API (scoped under /api)
+    app.include_router(provider_router.router, prefix="/api")
 
     # WebSocket endpoint for real-time push notifications
     app.include_router(ws_router.router)
