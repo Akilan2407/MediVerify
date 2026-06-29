@@ -16,7 +16,7 @@ import { SystemAnalytics } from '../components/admin/SystemAnalytics';
 import { StandardPricingManager } from '../components/admin/StandardPricingManager';
 import { ActivityLog } from '../components/admin/ActivityLog';
 import { StatusBadge } from '../components/shared/StatusBadge';
-import { Claim } from '../types';
+import { Claim, User } from '../types';
 
 type AdminTab = 'overview' | 'users' | 'verifications' | 'pricing' | 'logs' | 'analytics';
 
@@ -35,7 +35,11 @@ const KpiCard: React.FC<{
   </div>
 );
 
-export const AdminDashboard: React.FC = () => {
+interface AdminDashboardProps {
+  currentUser: User;
+}
+
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) => {
   const { data: claims = [], isLoading, refetch: refetchClaims } = useUserClaims();
   const { data: users = [], refetch: refetchUsers } = useUsers();
   const { data: pricing = [] } = usePricingList();
@@ -94,7 +98,7 @@ export const AdminDashboard: React.FC = () => {
     { id: 'logs', label: 'Audit Trail', icon: <ScrollText className="w-4 h-4" /> },
   ];
 
-  const initials = 'SYS';
+  const initials = (currentUser.full_name || 'ADMIN').split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
 
   return (
     <div className="dash-shell role-admin">
@@ -103,7 +107,7 @@ export const AdminDashboard: React.FC = () => {
         {/* Role banner */}
         <div className="sidebar-role-banner">
           <div className="sidebar-role-avatar">{initials}</div>
-          <div className="sidebar-role-name">System Admin</div>
+          <div className="sidebar-role-name">{currentUser.full_name}</div>
           <div className="sidebar-role-label">Admin Portal</div>
         </div>
 

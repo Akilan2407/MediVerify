@@ -11,7 +11,9 @@ import {
   DeepAuditResponse,
 } from '../types';
 
-const ROOT_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+// In development, use relative URLs so the Vite proxy handles requests (no CORS).
+// In production, set VITE_BACKEND_URL to the deployed backend base URL.
+const ROOT_URL = import.meta.env.VITE_BACKEND_URL || '';
 const API_URL = `${ROOT_URL}/api`;
 
 // ── Authenticated instance for /api/* routes ──────────────────────────────

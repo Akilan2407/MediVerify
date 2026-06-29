@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Layers, CheckCircle, ShieldAlert, Clock,
   Plus, Inbox, FileText, Settings, ArrowRight,
-  MessageSquare, User, Lock, Bell, Wallet
+  User, Lock, Bell, Wallet
 } from 'lucide-react';
 import { useUserClaims, useHospitals } from '../hooks/useClaims';
 import { StatusBadge } from '../components/shared/StatusBadge';
@@ -13,6 +13,7 @@ import { ClaimDetails } from '../components/patient/ClaimDetails';
 import { DocumentGallery } from '../components/patient/DocumentGallery';
 import { toast } from 'react-toastify';
 import { User as UserType, Claim } from '../types';
+
 
 type PatView = 'overview' | 'submit' | 'documents' | 'settings';
 
@@ -49,25 +50,8 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
   const [currentView, setCurrentView] = useState<PatView>('overview');
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const pendingClaims = claims.filter(c => c.claim_status === 'pending');
-      if (pendingClaims.length > 0) {
-        const target = pendingClaims[0];
-        toast.info(
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem', fontSize: '0.78rem' }}>
-            <span style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <MessageSquare style={{ width: 14, height: 14, color: '#38bdf8' }} /> Status Update
-            </span>
-            <span>Claim {target.claim_number} moved to APPROVED.</span>
-          </div>,
-          { autoClose: 5000 }
-        );
-        refetch();
-      }
-    }, 25000);
-    return () => clearTimeout(timer);
-  }, [claims, refetch]);
+
+
 
   if (isLoading) {
     return (

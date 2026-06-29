@@ -577,6 +577,10 @@ class Database:
             # Map numeric values
             claim["total_amount"] = float(claim["total_amount"])
             claim["fraud_score"] = float(claim["fraud_score"])
+            # Convert datetime to ISO string for JSON serialization
+            if hasattr(claim.get("created_at"), "isoformat"):
+                claim["created_at"] = claim["created_at"].isoformat()
+
             
             cur.execute(items_sql, (claim_id,))
             items = []
@@ -641,6 +645,8 @@ class Database:
                 d = dict(r)
                 d["total_amount"] = float(d["total_amount"])
                 d["fraud_score"]  = float(d["fraud_score"])
+                if hasattr(d.get("created_at"), "isoformat"):
+                    d["created_at"] = d["created_at"].isoformat()
                 claims.append(d)
             return claims
 
@@ -660,8 +666,13 @@ class Database:
                 d = dict(r)
                 d["total_amount"] = float(d["total_amount"])
                 d["fraud_score"] = float(d["fraud_score"])
+                if hasattr(d.get("created_at"), "isoformat"):
+                    d["created_at"] = d["created_at"].isoformat()
                 claims.append(d)
             return claims
+
+
+
 
     def update_claim_status(
         self,

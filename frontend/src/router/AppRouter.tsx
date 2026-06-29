@@ -79,7 +79,7 @@ export const AppRouter: React.FC<AppRouterProps> = ({ onLoginSuccess }) => {
         path="/dashboard/insurer"
         element={
           <ProtectedRoute allowedRole="insurer">
-            <InsurerDashboard />
+            <InsurerDashboard currentUser={authService.getCurrentUser()!} />
           </ProtectedRoute>
         }
       />
@@ -87,7 +87,7 @@ export const AppRouter: React.FC<AppRouterProps> = ({ onLoginSuccess }) => {
         path="/dashboard/admin"
         element={
           <ProtectedRoute allowedRole="admin">
-            <AdminDashboard />
+            <AdminDashboard currentUser={authService.getCurrentUser()!} />
           </ProtectedRoute>
         }
       />

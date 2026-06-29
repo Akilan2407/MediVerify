@@ -11,7 +11,7 @@ import { FraudReport } from '../components/insurer/FraudReport';
 import { BlockchainVerification } from '../components/insurer/BlockchainVerification';
 import { HospitalPerformanceReport } from '../components/insurer/HospitalPerformanceReport';
 import { FraudScoreIndicator } from '../components/shared/FraudScoreIndicator';
-import { Claim } from '../types';
+import { Claim, User } from '../types';
 
 type InsView = 'queue' | 'fraud' | 'hospitals' | 'blockchain';
 
@@ -30,7 +30,11 @@ const KpiCard: React.FC<{
   </div>
 );
 
-export const InsurerDashboard: React.FC = () => {
+interface InsurerDashboardProps {
+  currentUser: User;
+}
+
+export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser }) => {
   const { data: claims = [], isLoading, refetch } = useUserClaims();
   const { data: performance = [] } = useHospitalPerformance();
 
@@ -81,8 +85,10 @@ export const InsurerDashboard: React.FC = () => {
       {/* ── Sidebar ── */}
       <aside className="sidebar animate-slide-left">
         <div className="sidebar-role-banner">
-          <div className="sidebar-role-avatar">INS</div>
-          <div className="sidebar-role-name">Insurer Adjuster</div>
+          <div className="sidebar-role-avatar">
+            {(currentUser.full_name || 'IN').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+          </div>
+          <div className="sidebar-role-name">{currentUser.full_name}</div>
           <div className="sidebar-role-label">Insurer Portal</div>
         </div>
 

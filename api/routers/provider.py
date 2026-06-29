@@ -36,6 +36,7 @@ from api.provider_auth import (
     verify_provider_token,
 )
 from api.dependencies import get_claims_service
+from ledger.audit import AuditLogger
 from api.schemas.provider import (
     ProviderRecordCreate,
     ProviderRecordResponse,
@@ -117,7 +118,7 @@ def _get_provider_service(
     return ProviderService(
         db=claims_svc._db,
         ledger=claims_svc._ledger,
-        audit_logger=claims_svc._audit_logger,
+        audit_logger=AuditLogger(claims_svc._db),
     )
 
 
