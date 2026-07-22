@@ -2008,3 +2008,70 @@ textarea.form-input {
   color: var(--accent-primary);
   letter-spacing: -0.02em;
 }
+
+/* ============================================================
+   LANDING PAGE AESTHETIC CLASSES
+   ============================================================ */
+.hero-header {
+  position: relative;
+  padding: 4rem 2rem 3rem;
+  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.95)), url('https://images.unsplash.com/photo-1551076805-e18690c5e53b?auto=format&fit=crop&w=1920&q=80') center/cover;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.hero-header h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  fontWeight: 800;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-header p {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 600px;
+}
+
+.horizontal-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  background: var(--bg-elevated);
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 80px; /* Below Navbar */
+  z-index: 40;
+}
+
+.horizontal-tabs button {
+  background: transparent;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.horizontal-tabs button:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.horizontal-tabs button.active {
+  background: var(--fill-violet);
+  color: var(--accent-primary);
+}

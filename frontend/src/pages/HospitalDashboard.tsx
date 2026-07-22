@@ -24,13 +24,15 @@ const KpiCard: React.FC<{
   color: string; meta?: string; delay?: string;
 }> = ({ label, value, icon, color, meta, delay }) => (
   <div
-    className={`kpi-card animate-slide-up ${delay ?? ''}`}
-    style={{ '--kpi-color': color } as React.CSSProperties}
+    className={`card animate-slide-up ${delay ?? ''}`}
+    style={{ borderTop: `4px solid ${color}`, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
   >
-    <span className="kpi-card-label">{label}</span>
-    <span className="kpi-card-value">{value}</span>
-    {meta && <span className="kpi-card-meta">{meta}</span>}
-    <div className="kpi-card-icon" style={{ color }}>{icon}</div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-secondary)' }}>{label}</span>
+      <div style={{ color }}>{icon}</div>
+    </div>
+    <span style={{ fontSize: '2.5rem', fontWeight: 800, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-primary)' }}>{value}</span>
+    {meta && <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{meta}</span>}
   </div>
 );
 
@@ -44,18 +46,9 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
 
   if (isLoading) {
     return (
-      <div className="dash-shell role-hospital">
-        <div className="sidebar animate-pulse" style={{ gap: '0.5rem' }}>
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-9 rounded-lg" style={{ background: 'var(--bg-elevated)' }} />
-          ))}
-        </div>
-        <div className="dash-content">
-          <div className="kpi-ribbon">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="kpi-card animate-pulse" style={{ height: '96px', background: 'var(--bg-elevated)' }} />
-            ))}
-          </div>
+      <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
+        <div className="hero-header animate-pulse" style={{ height: '200px' }} />
+        <div style={{ maxWidth: '1200px', margin: '3rem auto', padding: '0 2rem' }}>
           <div className="h-64 rounded-xl animate-pulse" style={{ background: 'var(--bg-elevated)' }} />
         </div>
       </div>
@@ -77,233 +70,123 @@ export const HospitalDashboard: React.FC<HospitalDashboardProps> = ({ currentUse
     { id: 'verification', label: 'Accreditation', icon: <BadgeCheck className="w-4 h-4" /> },
   ];
 
-  const initials = (currentUser.full_name || 'HP').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-
   return (
-    <div className="dash-shell role-hospital">
-      {/* ── Sidebar ── */}
-      <aside className="sidebar animate-slide-left">
-        <div className="sidebar-role-banner">
-          <div className="sidebar-role-avatar">{initials}</div>
-          <div className="sidebar-role-name">{currentUser.full_name}</div>
-          <div className="sidebar-role-label">Hospital Provider</div>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column' }}>
+      
+      {/* ── HERO HEADER ── */}
+      <header className="hero-header">
+        <div style={{ display: 'inline-block', background: '#0EA5E9', color: '#fff', padding: '0.4rem 1rem', fontWeight: 800, fontSize: '0.9rem', letterSpacing: '0.05em', marginBottom: '1rem', borderRadius: '4px' }}>
+          HOSPITAL PROVIDER CONSOLE
         </div>
+        <h1>{currentUser.full_name || 'Hospital Dashboard'}</h1>
+        <p>Submit claims to the blockchain ledger and verify accreditation status securely.</p>
+        
+        {/* Verification Status Badge inline in hero */}
+        <div style={{ marginTop: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-elevated)', padding: '0.5rem 1rem', borderRadius: '999px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: currentUser.is_verified ? '#10B981' : '#F59E0B', boxShadow: `0 0 8px ${currentUser.is_verified ? '#10B981' : '#F59E0B'}` }} />
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+            {currentUser.is_verified ? 'VERIFIED PROVIDER' : 'PENDING VERIFICATION'}
+          </span>
+        </div>
+      </header>
 
-        <span className="sidebar-section-label">Navigation</span>
-
+      {/* ── HORIZONTAL TABS ── */}
+      <nav className="horizontal-tabs">
         {navItems.map(item => (
           <button
             key={item.id}
             onClick={() => setCurrentView(item.id)}
-            className={`sidebar-item ${currentView === item.id ? 'active' : ''}`}
+            className={currentView === item.id ? 'active' : ''}
+            style={currentView === item.id ? { '--fill-violet': 'rgba(14,165,233,0.1)', color: '#0EA5E9' } as React.CSSProperties : {}}
           >
-            <span className="sidebar-icon">{item.icon}</span>
-            {item.label}
+            {item.icon} {item.label}
           </button>
         ))}
+      </nav>
 
-        <div className="sidebar-divider" />
-        <span className="sidebar-section-label">Status</span>
+      {/* ── CONTENT ── */}
+      <main style={{ flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '3rem 2rem' }}>
+        
+        {/* VIEW: OVERVIEW */}
+        {currentView === 'overview' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+            
+            {/* KPI Ribbon */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
+              <KpiCard label="Submitted Claims" value={totalClaims} icon={<Send />} color="#0EA5E9" meta="Total volume" />
+              <KpiCard label="Approval Rate" value={`${approvalRate}%`} icon={<BadgeCheck />} color={approvalRate > 80 ? '#10B981' : '#F59E0B'} meta={`${approvedClaims} approved`} />
+              <KpiCard label="Pending Processing" value={pendingClaims} icon={<Clock />} color="#F59E0B" meta="In queue" />
+              <KpiCard label="Risk & Rejections" value={`${riskRate}%`} icon={<ShieldAlert />} color={riskRate > 15 ? '#EF4444' : '#10B981'} meta={`${rejectedClaims + fraudClaims} flagged`} />
+            </div>
 
-        {/* Verification status */}
-        <div style={{ padding: '0.75rem', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-sm)', margin: '0.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-            <div style={{
-              width: 8, height: 8, borderRadius: '50%',
-              background: currentUser.is_verified ? '#10B981' : '#F59E0B',
-              boxShadow: `0 0 6px ${currentUser.is_verified ? '#10B981' : '#F59E0B'}`,
-            }} />
-            <span style={{ fontSize: '0.70rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-              {currentUser.is_verified ? 'VERIFIED' : 'PENDING'}
-            </span>
-          </div>
-          <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', fontFamily: 'JetBrains Mono, monospace' }}>
-            ID: {currentUser.user_id.slice(0, 8)}…
-          </div>
-        </div>
-      </aside>
-
-      {/* ── Content ── */}
-      <div className="dash-content">
-        {/* Page header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-          <div className="dash-page-header">
-            <h1 className="dash-page-title">
-              {navItems.find(n => n.id === currentView)?.label ?? 'Hospital'}
-            </h1>
-            <p className="dash-page-subtitle">Hospital Provider Console · Claims Workflow & Accreditation</p>
-          </div>
-          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            {currentUser.is_verified ? (
-              <div className="pill pill-green">
-                <CheckCircle className="w-3 h-3" /> Verified Provider
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+              <div className="card" style={{ borderTop: '4px solid #0EA5E9' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1.5rem' }}>Approval Trends (30 Days)</h3>
+                <div style={{ height: '300px' }}>
+                  <ApprovalRateChart claims={claims} />
+                </div>
               </div>
-            ) : (
-              <div className="pill pill-yellow animate-soft-pulse">
-                <Clock className="w-3 h-3" /> Pending Verification
-              </div>
-            )}
-            {currentView === 'overview' && (
-              <button onClick={() => setCurrentView('batch')} className="btn btn-primary">
-                <Send className="w-4 h-4" /> Submit Batch
-              </button>
-            )}
-          </div>
-        </div>
 
-        {/* ── BATCH SUBMIT ── */}
-        {currentView === 'batch' && (
-          <div className="animate-slide-up">
-            <BatchClaimSubmission hospitalId={currentUser.user_id} onSuccess={refetch} />
+              <div className="card" style={{ borderTop: '4px solid #8B5CF6' }}>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1.5rem' }}>Recent Submissions</h3>
+                {claims.length === 0 ? (
+                  <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>No recent claims</div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                    {claims.slice(0, 5).map(claim => (
+                      <div key={claim.claim_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'var(--bg-primary)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
+                        <div>
+                          <div style={{ fontSize: '0.95rem', fontWeight: 700, fontFamily: 'JetBrains Mono', color: 'var(--text-primary)' }}>{claim.claim_number}</div>
+                          <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>${claim.total_amount.toFixed(2)} • {new Date(claim.created_at).toLocaleDateString()}</div>
+                        </div>
+                        <StatusBadge status={claim.claim_status} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
 
-        {/* ── ACCREDITATION ── */}
-        {currentView === 'verification' && (
-          <div className="animate-slide-up">
-            <HospitalVerificationForm
+        {/* VIEW: BATCH */}
+        {currentView === 'batch' && (
+          <div className="card animate-slide-up" style={{ borderTop: '4px solid #0EA5E9' }}>
+            <div style={{ marginBottom: '2rem' }}>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Batch Claim Submission</h2>
+              <p style={{ color: 'var(--text-secondary)' }}>Upload a CSV of claims to instantly cryptographically hash and submit them to the ledger.</p>
+            </div>
+            <BatchClaimSubmission
+              hospitalId={currentUser.user_id}
               hospitalName={currentUser.full_name}
-              isVerified={currentUser.is_verified || false}
-              onSubmitVerification={refetch}
+              onSuccess={refetch}
             />
           </div>
         )}
 
-        {/* ── BILLING REPORT ── */}
+        {/* VIEW: BILLING */}
         {currentView === 'billing' && (
-          <div className="animate-slide-up">
+          <div className="card animate-slide-up" style={{ borderTop: '4px solid #10B981' }}>
+            <div style={{ marginBottom: '2rem' }}>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Price Validation Audit</h2>
+              <p style={{ color: 'var(--text-secondary)' }}>Compare your submitted claims against the standardized ledger pricing to detect discrepancies.</p>
+            </div>
             <BillValidationReport claims={claims} pricingMap={pricingMap} />
           </div>
         )}
 
-        {/* ── OVERVIEW ── */}
-        {currentView === 'overview' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            {/* KPI Ribbon */}
-            <div className="kpi-ribbon">
-              <KpiCard label="Total Submitted" value={totalClaims} icon={<Building2 style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="All-time claims" delay="anim-delay-1" />
-              <KpiCard label="Approved" value={approvedClaims} icon={<CheckCircle style={{ width: 40, height: 40 }} />} color="#10B981" meta={`${approvalRate}% approval rate`} delay="anim-delay-2" />
-              <KpiCard label="Pending Review" value={pendingClaims} icon={<Clock style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Awaiting insurer" delay="anim-delay-3" />
-              <KpiCard label="Rejected / Fraud" value={rejectedClaims + fraudClaims} icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta={`${riskRate}% risk rate`} delay="anim-delay-4" />
+        {/* VIEW: VERIFICATION */}
+        {currentView === 'verification' && (
+          <div className="card animate-slide-up" style={{ borderTop: '4px solid #F59E0B' }}>
+            <div style={{ marginBottom: '2rem' }}>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Institutional Accreditation</h2>
+              <p style={{ color: 'var(--text-secondary)' }}>Manage your cryptographic identity and upload required compliance documents.</p>
             </div>
-
-            {/* Accreditation banner if not verified */}
-            {!currentUser.is_verified && (
-              <div className="glass-card" style={{ borderLeft: '3px solid #F59E0B', background: 'rgba(245,158,11,0.04)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flex: 1, minWidth: 0 }}>
-                    <Stethoscope style={{ width: 20, height: 20, color: '#F59E0B', flexShrink: 0 }} />
-                    <div>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                        Accreditation Pending
-                      </div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                        Complete verification to unlock full claiming privileges
-                      </div>
-                    </div>
-                  </div>
-                  <button onClick={() => setCurrentView('verification')} className="btn btn-outline" style={{ fontSize: '0.80rem', padding: '0.5rem 1rem' }}>
-                    Complete Now →
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Two-column layout */}
-            <div className="content-grid">
-              {/* Claims table */}
-              <div className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.1rem' }}>
-                  <h4 className="section-title" style={{ marginBottom: 0 }}>Recent Submissions</h4>
-                  <span style={{ fontSize: '0.70rem', padding: '0.2rem 0.6rem', borderRadius: '999px', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', background: 'var(--bg-elevated)', color: 'var(--text-muted)' }}>
-                    {Math.min(claims.length, 8)} / {totalClaims}
-                  </span>
-                </div>
-                {claims.length > 0 ? (
-                  <div className="data-table-wrap">
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          <th>Claim</th>
-                          <th>Patient</th>
-                          <th className="text-right">Amount</th>
-                          <th>Risk Score</th>
-                          <th>Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {claims.slice(0, 8).map(claim => (
-                          <tr key={claim.claim_id}>
-                            <td className="td-bold td-mono">{claim.claim_number}</td>
-                            <td className="td-secondary">{claim.patient_name || claim.patient_id}</td>
-                            <td className="td-mono text-right">${claim.total_amount.toFixed(2)}</td>
-                            <td style={{ minWidth: '8rem' }}><FraudScoreIndicator score={claim.fraud_score} /></td>
-                            <td><StatusBadge status={claim.claim_status} /></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="empty-state">
-                    <Inbox className="w-10 h-10 empty-state-icon" />
-                    <p>No claims submitted yet. Use <strong>Submit Claims</strong> to get started.</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Right column */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <ApprovalRateChart
-                  approvedCount={approvedClaims}
-                  rejectedCount={rejectedClaims + fraudClaims}
-                  pendingCount={pendingClaims}
-                />
-
-                <div className="card">
-                  <h4 className="section-title">Provider Summary</h4>
-                  <div className="info-block">
-                    {[
-                      { label: 'Hospital ID', value: currentUser.user_id.slice(0, 12) + '…', mono: true },
-                      { label: 'Approval Rate', value: `${approvalRate}%`, color: '#10B981' },
-                      { label: 'Risk Rate', value: `${riskRate}%`, color: riskRate > 20 ? '#EF4444' : '#10B981' },
-                      { label: 'Total Revenue', value: `$${claims.filter(c => c.claim_status === 'approved').reduce((s, c) => s + c.total_amount, 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}`, color: '#10B981' },
-                    ].map(row => (
-                      <div className="info-block-row" key={row.label}>
-                        <span>{row.label}</span>
-                        <span style={{ color: row.color, fontFamily: row.mono ? 'JetBrains Mono, monospace' : undefined, fontSize: row.mono ? '0.70rem' : undefined }}>
-                          {row.value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Trend indicators */}
-                <div className="card">
-                  <h4 className="section-title">Performance Trend</h4>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    {[
-                      { label: 'Approval Rate', value: approvalRate, good: true, icon: <TrendingUp className="w-4 h-4" style={{ color: '#10B981' }} /> },
-                      { label: 'Fraud Rate', value: riskRate, good: riskRate < 15, icon: riskRate < 15 ? <TrendingDown className="w-4 h-4" style={{ color: '#10B981' }} /> : <TrendingUp className="w-4 h-4" style={{ color: '#EF4444' }} /> },
-                    ].map(item => (
-                      <div key={item.label}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', marginBottom: '0.35rem' }}>
-                          <span style={{ color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>{item.icon}{item.label}</span>
-                          <span style={{ fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: item.good ? '#10B981' : '#EF4444' }}>{item.value}%</span>
-                        </div>
-                        <div style={{ height: 6, borderRadius: 999, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
-                          <div style={{ height: '100%', width: `${Math.min(item.value, 100)}%`, borderRadius: 999, background: item.good ? '#10B981' : '#EF4444', transition: 'width 0.6s ease' }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+            <HospitalVerificationForm hospitalId={currentUser.user_id} isVerified={currentUser.is_verified} />
           </div>
         )}
-      </div>
+
+      </main>
     </div>
   );
 };

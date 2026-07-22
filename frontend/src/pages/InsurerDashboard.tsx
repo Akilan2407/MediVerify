@@ -20,13 +20,15 @@ const KpiCard: React.FC<{
   color: string; meta?: string; delay?: string;
 }> = ({ label, value, icon, color, meta, delay }) => (
   <div
-    className={`kpi-card animate-slide-up ${delay ?? ''}`}
-    style={{ '--kpi-color': color } as React.CSSProperties}
+    className={`card animate-slide-up ${delay ?? ''}`}
+    style={{ borderTop: `4px solid ${color}`, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
   >
-    <span className="kpi-card-label">{label}</span>
-    <span className="kpi-card-value">{value}</span>
-    {meta && <span className="kpi-card-meta">{meta}</span>}
-    <div className="kpi-card-icon" style={{ color }}>{icon}</div>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-secondary)' }}>{label}</span>
+      <div style={{ color }}>{icon}</div>
+    </div>
+    <span style={{ fontSize: '2.5rem', fontWeight: 800, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-primary)' }}>{value}</span>
+    {meta && <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{meta}</span>}
   </div>
 );
 
@@ -43,18 +45,9 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
 
   if (isLoading) {
     return (
-      <div className="dash-shell role-insurer">
-        <div className="sidebar animate-pulse" style={{ gap: '0.5rem' }}>
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-9 rounded-lg" style={{ background: 'var(--bg-elevated)' }} />
-          ))}
-        </div>
-        <div className="dash-content">
-          <div className="kpi-ribbon">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="kpi-card animate-pulse" style={{ height: '96px', background: 'var(--bg-elevated)' }} />
-            ))}
-          </div>
+      <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
+        <div className="hero-header animate-pulse" style={{ height: '200px' }} />
+        <div style={{ maxWidth: '1200px', margin: '3rem auto', padding: '0 2rem' }}>
           <div className="h-64 rounded-xl animate-pulse" style={{ background: 'var(--bg-elevated)' }} />
         </div>
       </div>
@@ -81,191 +74,138 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
   ];
 
   return (
-    <div className="dash-shell role-insurer">
-      {/* ── Sidebar ── */}
-      <aside className="sidebar animate-slide-left">
-        <div className="sidebar-role-banner">
-          <div className="sidebar-role-avatar">
-            {(currentUser.full_name || 'IN').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
-          </div>
-          <div className="sidebar-role-name">{currentUser.full_name}</div>
-          <div className="sidebar-role-label">Insurer Portal</div>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column' }}>
+      
+      {/* ── HERO HEADER ── */}
+      <header className="hero-header">
+        <div style={{ display: 'inline-block', background: '#F59E0B', color: '#fff', padding: '0.4rem 1rem', fontWeight: 800, fontSize: '0.9rem', letterSpacing: '0.05em', marginBottom: '1rem', borderRadius: '4px' }}>
+          INSURER ADJUDICATION
         </div>
+        <h1>{currentUser.full_name || 'Insurer Dashboard'}</h1>
+        <p>Review claims instantly with real-time AI fraud risk scoring and cryptographic proof.</p>
+        
+        <div style={{ marginTop: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-elevated)', padding: '0.5rem 1rem', borderRadius: '999px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#10B981', boxShadow: `0 0 8px #10B981` }} />
+          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+            NODE SYNCED
+          </span>
+        </div>
+      </header>
 
-        <span className="sidebar-section-label">Navigation</span>
-
+      {/* ── HORIZONTAL TABS ── */}
+      <nav className="horizontal-tabs">
         {navItems.map(item => (
           <button
             key={item.id}
             onClick={() => { setCurrentView(item.id); setSelectedClaim(null); }}
-            className={`sidebar-item ${currentView === item.id && !selectedClaim ? 'active' : ''}`}
+            className={currentView === item.id && !selectedClaim ? 'active' : ''}
+            style={currentView === item.id && !selectedClaim ? { '--fill-violet': 'rgba(245,158,11,0.1)', color: '#F59E0B' } as React.CSSProperties : {}}
           >
-            <span className="sidebar-icon">{item.icon}</span>
-            {item.label}
-            {item.badge ? <span className="sidebar-badge">{item.badge}</span> : null}
+            {item.icon} {item.label}
+            {item.badge ? (
+              <span style={{ background: '#EF4444', color: '#fff', padding: '0.1rem 0.4rem', borderRadius: '999px', fontSize: '0.7rem' }}>
+                {item.badge}
+              </span>
+            ) : null}
           </button>
         ))}
+      </nav>
 
-        <div className="sidebar-divider" />
-        <span className="sidebar-section-label">Live Feed</span>
-
-        <div style={{ padding: '0.75rem', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-sm)', margin: '0.25rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-            <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#0EA5E9', boxShadow: '0 0 6px #0EA5E9', animation: 'soft-pulse 2s infinite' }} />
-            <span style={{ fontSize: '0.70rem', fontWeight: 700, color: 'var(--text-secondary)' }}>LIVE AUDIT</span>
-          </div>
-          <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-            {pendingCount} claims queued
-          </div>
-          {fraudCount > 0 && (
-            <div style={{ fontSize: '0.65rem', color: '#f87171', marginTop: '0.2rem', fontWeight: 700 }}>
-              ⚠ {fraudCount} fraud detected
-            </div>
-          )}
-        </div>
-      </aside>
-
-      {/* ── Content ── */}
-      <div className="dash-content">
+      {/* ── CONTENT ── */}
+      <main style={{ flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '3rem 2rem' }}>
+        
         {selectedClaim ? (
-          <ClaimDetailReview
-            claim={selectedClaim}
-            onBack={() => { setSelectedClaim(null); refetch(); }}
-          />
+          <div className="card animate-slide-up" style={{ borderTop: '4px solid #F59E0B' }}>
+            <ClaimDetailReview
+              claim={selectedClaim}
+              onBack={() => { setSelectedClaim(null); refetch(); }}
+            />
+          </div>
         ) : (
           <>
-            {/* Page header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-              <div className="dash-page-header">
-                <h1 className="dash-page-title">
-                  {navItems.find(n => n.id === currentView)?.label ?? 'Insurer'}
-                </h1>
-                <p className="dash-page-subtitle">Insurer Adjuster Portal · Claims Audit & Crypto Anchor</p>
-              </div>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <div className="pill pill-blue">
-                  <Activity className="w-3 h-3" /> Live
-                </div>
-                {fraudCount > 0 && (
-                  <div className="pill pill-red animate-soft-pulse">
-                    <AlertTriangle className="w-3 h-3" /> {fraudCount} Fraud Detected
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* ── CLAIMS QUEUE ── */}
+            {/* VIEW: QUEUE */}
             {currentView === 'queue' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
+                
                 {/* KPI Ribbon */}
-                <div className="kpi-ribbon">
-                  <KpiCard label="Awaiting Review" value={pendingCount} icon={<Clock style={{ width: 40, height: 40 }} />} color="#F59E0B" meta="Pending insurer decision" delay="anim-delay-1" />
-                  <KpiCard label="Detected Fraud" value={fraudCount} icon={<ShieldAlert style={{ width: 40, height: 40 }} />} color="#EF4444" meta="Flagged by AI engine" delay="anim-delay-2" />
-                  <KpiCard label="Audit Savings" value={`$${savingsAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })}`} icon={<DollarSign style={{ width: 40, height: 40 }} />} color="#10B981" meta="Fraud prevented" delay="anim-delay-3" />
-                  <KpiCard label="Detection Rate" value={`${detectionRate}%`} icon={<BarChart2 style={{ width: 40, height: 40 }} />} color="#0EA5E9" meta="Fraud detection accuracy" delay="anim-delay-4" />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
+                  <KpiCard label="Pending Review" value={pendingCount} icon={<Clock />} color="#F59E0B" meta="Awaiting decision" />
+                  <KpiCard label="High Risk Flags" value={fraudCount} icon={<ShieldAlert />} color="#EF4444" meta="Requires audit" />
+                  <KpiCard label="Detection Rate" value={`${detectionRate}%`} icon={<Activity />} color="#0EA5E9" meta="Fraud catch rate" />
+                  <KpiCard label="Fraud Prevented" value={`$${(savingsAmount / 1000).toFixed(1)}k`} icon={<DollarSign />} color="#10B981" meta="Estimated savings" />
                 </div>
 
-                <div className="content-grid">
-                  {/* Claims queue */}
-                  <ClaimsQueue claims={claims} onReview={(claim) => setSelectedClaim(claim)} />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '2rem' }}>
+                  {/* Left: Queue Table */}
+                  <div className="card" style={{ borderTop: '4px solid #F59E0B' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                      <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Claims Awaiting Decision</h3>
+                    </div>
+                    <ClaimsQueue claims={claims} onReview={setSelectedClaim} />
+                  </div>
 
-                  {/* Right sidebar */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    {/* Critical risk panel */}
-                    <div className="card">
-                      <h4 className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                        <AlertTriangle className="w-4 h-4 animate-soft-pulse" style={{ color: 'var(--danger)' }} />
-                        Critical Risk Claims
-                        <span className="pill pill-red" style={{ marginLeft: 'auto' }}>&gt; 70%</span>
-                      </h4>
-                      {highRiskPending.length > 0 ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                  {/* Right: High Risk Panel */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                    <div className="card" style={{ borderTop: '4px solid #EF4444' }}>
+                      <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#EF4444' }}>
+                        <AlertTriangle className="w-5 h-5" /> High Priority Audits
+                      </h3>
+                      {highRiskPending.length === 0 ? (
+                        <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1rem' }}>No high-risk claims pending.</div>
+                      ) : (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                           {highRiskPending.map(claim => (
-                            <div
-                              key={claim.claim_id}
-                              onClick={() => setSelectedClaim(claim)}
-                              style={{
-                                background: 'rgba(239,68,68,0.04)',
-                                border: '1px solid rgba(239,68,68,0.16)',
-                                borderRadius: 'var(--radius-sm)',
-                                padding: '0.75rem',
-                                cursor: 'pointer',
-                                transition: 'all 0.16s',
-                              }}
-                              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(239,68,68,0.09)')}
-                              onMouseLeave={e => (e.currentTarget.style.background = 'rgba(239,68,68,0.04)')}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-                                <span style={{ fontSize: '0.78rem', fontWeight: 700, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-primary)' }}>
-                                  {claim.claim_number}
-                                </span>
-                                <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#f87171' }}>
-                                  {Math.round(claim.fraud_score * 100)}%
-                                </span>
+                            <div key={claim.claim_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '0.8rem', borderBottom: '1px solid var(--border)', cursor: 'pointer' }} onClick={() => setSelectedClaim(claim)}>
+                              <div>
+                                <div style={{ fontSize: '0.9rem', fontWeight: 700, fontFamily: 'JetBrains Mono', color: 'var(--text-primary)' }}>{claim.claim_number}</div>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>${claim.total_amount.toFixed(2)}</div>
                               </div>
-                              <FraudScoreIndicator score={claim.fraud_score} />
-                              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '0.4rem', fontSize: '0.70rem', color: 'var(--text-muted)' }}>
-                                <span>Billed: ${claim.total_amount.toFixed(2)}</span>
-                                <span style={{ display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                                  <Eye className="w-3 h-3" /> Review
-                                </span>
-                              </div>
+                              <FraudScoreIndicator score={claim.fraud_score} size="sm" />
                             </div>
                           ))}
                         </div>
-                      ) : (
-                        <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                          No critical pending claims. System healthy.
-                        </p>
                       )}
-                    </div>
-
-                    {/* Quick stats */}
-                    <div className="card">
-                      <h4 className="section-title">Quick Stats</h4>
-                      <div className="info-block">
-                        {[
-                          { label: 'Total Claims', value: totalCount.toString() },
-                          { label: 'Approved', value: claims.filter(c => c.claim_status === 'approved').length.toString(), color: '#10B981' },
-                          { label: 'Avg Amount', value: `$${totalCount > 0 ? (claims.reduce((s, c) => s + c.total_amount, 0) / totalCount).toFixed(0) : 0}` },
-                          { label: 'High Risk', value: highRiskPending.length.toString(), color: '#EF4444' },
-                        ].map(row => (
-                          <div className="info-block-row" key={row.label}>
-                            <span>{row.label}</span>
-                            <span style={{ color: row.color, fontFamily: 'JetBrains Mono, monospace', fontSize: '0.78rem', fontWeight: 700 }}>{row.value}</span>
-                          </div>
-                        ))}
-                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* ── FRAUD PROFILES ── */}
+            {/* VIEW: FRAUD PROFILES */}
             {currentView === 'fraud' && (
-              <div className="animate-slide-up" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <div className="card animate-slide-up" style={{ borderTop: '4px solid #EF4444' }}>
+                <div style={{ marginBottom: '2rem' }}>
+                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Fraud Detection Analytics</h2>
+                  <p style={{ color: 'var(--text-secondary)' }}>Deep dive into systemic fraud patterns across the network.</p>
+                </div>
                 <FraudReport claims={claims} />
-                <BlockchainVerification claims={claims} />
               </div>
             )}
 
-            {/* ── HOSPITALS ── */}
+            {/* VIEW: HOSPITALS */}
             {currentView === 'hospitals' && (
-              <div className="animate-slide-up">
-                <HospitalPerformanceReport performanceData={performance} />
+              <div className="card animate-slide-up" style={{ borderTop: '4px solid #8B5CF6' }}>
+                <div style={{ marginBottom: '2rem' }}>
+                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Hospital Provider Network</h2>
+                  <p style={{ color: 'var(--text-secondary)' }}>Monitor provider risk levels, submission volumes, and credentialing status.</p>
+                </div>
+                <HospitalPerformanceReport data={performance} />
               </div>
             )}
 
-            {/* ── BLOCKCHAIN ── */}
+            {/* VIEW: BLOCKCHAIN */}
             {currentView === 'blockchain' && (
-              <div className="animate-slide-up">
-                <BlockchainVerification claims={claims} />
+              <div className="card animate-slide-up" style={{ borderTop: '4px solid #10B981' }}>
+                <div style={{ marginBottom: '2rem' }}>
+                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Cryptographic Ledger Verification</h2>
+                  <p style={{ color: 'var(--text-secondary)' }}>Instantly audit any medical bill by querying the tamper-evident hash chain.</p>
+                </div>
+                <BlockchainVerification />
               </div>
             )}
           </>
         )}
-      </div>
+      </main>
     </div>
   );
 };
