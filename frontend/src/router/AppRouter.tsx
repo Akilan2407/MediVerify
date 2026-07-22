@@ -47,8 +47,6 @@ interface AppRouterProps {
 }
 
 export const AppRouter: React.FC<AppRouterProps> = ({ onLoginSuccess }) => {
-  const user = authService.getCurrentUser();
-
   return (
     <Routes>
       {/* ── Public Routes ── */}

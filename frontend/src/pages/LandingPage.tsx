@@ -11,8 +11,6 @@ import {
   CheckCircle2,
   Globe,
   Activity,
-  Sun,
-  Moon,
   Hash,
   Eye,
   AlertTriangle,

@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
 import {
-  Cpu, Activity, Database, Clock, Users, FileText,
-  ShieldAlert, BadgeCheck, LayoutGrid, Settings,
-  TrendingUp, Zap, CheckCircle2, ArrowRight,
-  UserCog, ListChecks, DollarSign, ScrollText
-} from 'lucide-react';
-import {
   useUserClaims, useUsers, usePricingList,
-  useVerifyHospital, useUpdateUserRole, useAuditLogs, useLedgerOverview
+  useVerifyHospital, useUpdateUserRole, useAuditLogs
 } from '../hooks/useClaims';
 import { UserManagement } from '../components/admin/UserManagement';
 import { VerificationQueue } from '../components/admin/VerificationQueue';
@@ -15,27 +9,9 @@ import { FraudCaseInvestigation } from '../components/admin/FraudCaseInvestigati
 import { SystemAnalytics } from '../components/admin/SystemAnalytics';
 import { StandardPricingManager } from '../components/admin/StandardPricingManager';
 import { ActivityLog } from '../components/admin/ActivityLog';
-import { StatusBadge } from '../components/shared/StatusBadge';
 import { Claim, User } from '../types';
 
 type AdminTab = 'overview' | 'users' | 'verifications' | 'pricing' | 'logs' | 'analytics';
-
-const KpiCard: React.FC<{
-  label: string; value: string | number; icon: React.ReactNode;
-  color: string; meta?: string; delay?: string;
-}> = ({ label, value, icon, color, meta, delay }) => (
-  <div
-    className={`card animate-slide-up ${delay ?? ''}`}
-    style={{ borderTop: `4px solid ${color}`, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
-  >
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-secondary)' }}>{label}</span>
-      <div style={{ color }}>{icon}</div>
-    </div>
-    <span style={{ fontSize: '2.5rem', fontWeight: 800, fontFamily: 'JetBrains Mono, monospace', color: 'var(--text-primary)' }}>{value}</span>
-    {meta && <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{meta}</span>}
-  </div>
-);
 
 interface AdminDashboardProps {
   currentUser: User;
@@ -46,7 +22,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
   const { data: users = [], refetch: refetchUsers } = useUsers();
   const { data: pricing = [] } = usePricingList();
   const { data: logs = [] } = useAuditLogs();
-  const { data: ledgerOverview } = useLedgerOverview();
 
   const verifyHospitalMutation = useVerifyHospital();
   const updateRoleMutation = useUpdateUserRole();
@@ -54,220 +29,148 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [investigatingClaim, setInvestigatingClaim] = useState<Claim | null>(null);
 
-  if (isLoading) {
-    return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}>
-        <div className="hero-header animate-pulse" style={{ height: '200px' }} />
-        <div style={{ maxWidth: '1200px', margin: '3rem auto', padding: '0 2rem' }}>
-          <div className="h-64 rounded-xl animate-pulse" style={{ background: 'var(--bg-elevated)' }} />
-        </div>
-      </div>
-    );
-  }
+  if (isLoading) return <div style={{ minHeight: '100vh', background: 'var(--paper)' }}></div>;
 
   const pendingHospitals = users.filter(u => u.user_type === 'hospital' && !u.is_verified);
-  const recentFraudCases = claims
-    .filter(c => c.claim_status === 'fraud_detected' || c.fraud_score > 0.6)
-    .slice(0, 8);
+  const recentFraudCases = claims.filter(c => c.claim_status === 'fraud_detected' || c.fraud_score > 0.6);
 
-  const handleUpdateRole = async (userId: string, newRole: string) => {
-    try { await updateRoleMutation.mutateAsync({ userId, newRole }); refetchUsers(); } catch { }
-  };
-
-  const handleToggleVerification = async (userId: string, currentStatus: boolean) => {
-    try { await verifyHospitalMutation.mutateAsync({ hospitalId: userId, isVerified: currentStatus }); refetchUsers(); } catch { }
-  };
-
-  const handleApproveHospital = async (hospitalId: string) => {
-    try { await verifyHospitalMutation.mutateAsync({ hospitalId, isVerified: true }); refetchUsers(); } catch { }
-  };
-
-  const navItems: { id: AdminTab; label: string; icon: React.ReactNode; badge?: number }[] = [
-    { id: 'overview', label: 'Control Center', icon: <LayoutGrid className="w-4 h-4" /> },
-    { id: 'analytics', label: 'System Analytics', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'users', label: 'User Nodes', icon: <UserCog className="w-4 h-4" /> },
-    { id: 'verifications', label: 'Verification Queue', icon: <ListChecks className="w-4 h-4" />, badge: pendingHospitals.length || undefined },
-    { id: 'pricing', label: 'Code Pricing', icon: <DollarSign className="w-4 h-4" /> },
-    { id: 'logs', label: 'Audit Trail', icon: <ScrollText className="w-4 h-4" /> },
+  const navItems: { id: AdminTab; label: string }[] = [
+    { id: 'overview', label: 'Control Center' },
+    { id: 'analytics', label: 'System Analytics' },
+    { id: 'users', label: 'User Nodes' },
+    { id: 'verifications', label: 'Verification Queue' },
+    { id: 'pricing', label: 'Code Pricing' },
+    { id: 'logs', label: 'Audit Trail' },
   ];
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', display: 'flex', flexDirection: 'column' }}>
-      
-      {/* ── HERO HEADER ── */}
-      <header className="hero-header">
-        <div style={{ display: 'inline-block', background: '#25c2a1', color: '#fff', padding: '0.4rem 1rem', fontWeight: 800, fontSize: '0.9rem', letterSpacing: '0.05em', marginBottom: '1rem', borderRadius: '4px' }}>
-          SYSTEM ADMINISTRATION
+    <div className="app">
+      {/* LEDGER RAIL */}
+      <aside className="rail">
+        <div className="brand">
+          <div className="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.5 9.5l5 5"/></svg>
+          </div>
+          <div>
+            <div className="brand-name">MediVerify</div>
+            <div className="brand-sub">Chain-of-Custody</div>
+          </div>
         </div>
-        <h1>{currentUser.full_name || 'Admin Dashboard'}</h1>
-        <p>Monitor blockchain integrity, manage nodes, and oversee global system analytics.</p>
-        
-        <div style={{ marginTop: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'var(--bg-elevated)', padding: '0.5rem 1rem', borderRadius: '999px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-          <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#10B981', boxShadow: '0 0 8px #10B981' }} />
-          <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-            NODE ACTIVE · 99.98% UPTIME
-          </span>
+
+        <nav className="nav">
+          {navItems.map(item => (
+            <button
+              key={item.id}
+              onClick={() => { setActiveTab(item.id); setInvestigatingClaim(null); }}
+              className={activeTab === item.id && !investigatingClaim ? 'active' : ''}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="chain-feed">
+          <div className="chain-label">— Latest Blocks</div>
+          <div className="chain-track">
+            <div className="block"><b>#48213</b>a91f...c72e confirmed</div>
+            <div className="block"><b>#48212</b>7cd0...44ab confirmed</div>
+            <div className="block"><b>#48211</b>15e9...ff31 confirmed</div>
+          </div>
+          
+          <div style={{ marginTop: '20px' }}>
+             <button onClick={() => {
+                import('../services/api').then(({ authService }) => {
+                  authService.logout();
+                  window.location.href = '/';
+                });
+              }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
+                Sign Out
+              </button>
+          </div>
         </div>
-      </header>
+      </aside>
 
-      {/* ── HORIZONTAL TABS ── */}
-      <nav className="horizontal-tabs">
-        {navItems.map(item => (
-          <button
-            key={item.id}
-            onClick={() => { setActiveTab(item.id); setInvestigatingClaim(null); }}
-            className={activeTab === item.id && !investigatingClaim ? 'active' : ''}
-            style={activeTab === item.id && !investigatingClaim ? { '--fill-violet': 'rgba(37,194,161,0.1)', color: '#25c2a1' } as React.CSSProperties : {}}
-          >
-            {item.icon} {item.label}
-            {item.badge ? (
-              <span style={{ background: '#F59E0B', color: '#fff', padding: '0.1rem 0.4rem', borderRadius: '999px', fontSize: '0.7rem' }}>
-                {item.badge}
-              </span>
-            ) : null}
-          </button>
-        ))}
-      </nav>
+      {/* MAIN */}
+      <main className="main">
+        <div className="tear-header">
+          <div>
+            <div className="role-tag">System Administration</div>
+            <h1 className="tear-title">{currentUser.full_name}'s Control Center</h1>
+          </div>
+          <div className="stamp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5"/></svg>
+            <span>ACTIVE</span>
+          </div>
+        </div>
 
-      {/* ── CONTENT ── */}
-      <main style={{ flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '3rem 2rem' }}>
-        
         {investigatingClaim ? (
-          <div className="card animate-slide-up" style={{ borderTop: '4px solid #EF4444' }}>
-            <FraudCaseInvestigation
-              claim={investigatingClaim}
-              onBack={() => { setInvestigatingClaim(null); refetchClaims(); }}
-            />
+          <div className="panel" style={{ padding: '24px' }}>
+            <FraudCaseInvestigation claim={investigatingClaim} onBack={() => { setInvestigatingClaim(null); refetchClaims(); }} />
           </div>
         ) : (
           <>
-            {/* VIEW: OVERVIEW */}
             {activeTab === 'overview' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-                
-                {/* KPI Ribbon */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
-                  <KpiCard label="Network Nodes" value={users.length} icon={<Database />} color="#25c2a1" meta="Active participants" />
-                  <KpiCard label="Total Ledgers" value={claims.length} icon={<Layers />} color="#0EA5E9" meta="Processed claims" />
-                  <KpiCard label="Pending Hospitals" value={pendingHospitals.length} icon={<Users />} color="#F59E0B" meta="Awaiting verification" />
-                  <KpiCard label="High Risk Flags" value={recentFraudCases.length} icon={<ShieldAlert />} color="#EF4444" meta="Requires audit" />
+              <>
+                <div className="stats">
+                  <div className="stat-card">
+                    <div className="stat-label">Network Nodes</div>
+                    <div className="stat-value">{users.length}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Total Ledgers</div>
+                    <div className="stat-value">{claims.length}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">Pending Verifications</div>
+                    <div className="stat-value" style={{ color: 'var(--amber)' }}>{pendingHospitals.length}</div>
+                  </div>
+                  <div className="stat-card">
+                    <div className="stat-label">High Risk Flags</div>
+                    <div className="stat-value red">{recentFraudCases.length}</div>
+                  </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '2rem' }}>
-                  {/* Left: System Analytics */}
-                  <div className="card" style={{ borderTop: '4px solid #25c2a1' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-                      <h3 style={{ fontSize: '1.2rem', fontWeight: 800 }}>System Health & Analytics</h3>
-                    </div>
-                    <SystemAnalytics claims={claims} />
+                <div className="panel">
+                  <div className="panel-head">
+                    <h2>Urgent Audits</h2>
                   </div>
-
-                  {/* Right: Security & Alerts Panel */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                    
-                    {/* Node Status */}
-                    <div className="card" style={{ borderTop: '4px solid #10B981' }}>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#10B981' }}>
-                        <Activity className="w-5 h-5" /> Network Status
-                      </h3>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                        {[
-                          { label: 'Consensus Rate', value: '100%', color: '#10B981' },
-                          { label: 'Avg Block Time', value: '0.4s', color: '#0EA5E9' },
-                          { label: 'Active Channels', value: '3', color: '#8B5CF6' },
-                        ].map(row => (
-                          <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', paddingBottom: '0.4rem', borderBottom: '1px solid var(--border)' }}>
-                            <span style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{row.label}</span>
-                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: row.color, fontFamily: 'JetBrains Mono' }}>{row.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Fraud Alerts */}
-                    <div className="card" style={{ borderTop: '4px solid #EF4444' }}>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#EF4444' }}>
-                        <AlertTriangle className="w-5 h-5" /> Urgent Audits
-                      </h3>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Claim ID</th>
+                        <th>Risk Score</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
                       {recentFraudCases.length === 0 ? (
-                        <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1rem', fontSize: '0.9rem' }}>No urgent cases.</div>
+                        <tr><td colSpan={3} style={{ textAlign: 'center', padding: '20px', color: 'var(--ink-soft)' }}>No urgent cases.</td></tr>
                       ) : (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-                          {recentFraudCases.slice(0, 4).map(claim => (
-                            <div key={claim.claim_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', background: 'var(--bg-primary)', padding: '0.75rem', borderRadius: '4px', border: '1px solid var(--border)' }} onClick={() => setInvestigatingClaim(claim)}>
-                              <div>
-                                <div style={{ fontSize: '0.85rem', fontWeight: 700, fontFamily: 'JetBrains Mono' }}>{claim.claim_number}</div>
-                                <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Risk Score: {Math.round(claim.fraud_score * 100)}/100</div>
-                              </div>
-                              <ArrowRight className="w-4 h-4 text-gray-400" />
-                            </div>
-                          ))}
-                        </div>
+                        recentFraudCases.slice(0, 5).map(claim => (
+                          <tr key={claim.claim_id}>
+                            <td><span className="claim-id">{claim.claim_number}</span></td>
+                            <td>
+                              <span className="risk high">
+                                {Math.round(claim.fraud_score * 100)}/100
+                              </span>
+                            </td>
+                            <td>
+                              <button className="btn btn-reject" onClick={() => setInvestigatingClaim(claim)}>Investigate</button>
+                            </td>
+                          </tr>
+                        ))
                       )}
-                    </div>
-                  </div>
+                    </tbody>
+                  </table>
                 </div>
-              </div>
+              </>
             )}
 
-            {/* VIEW: USERS */}
-            {activeTab === 'users' && (
-              <div className="card animate-slide-up" style={{ borderTop: '4px solid #8B5CF6' }}>
-                <div style={{ marginBottom: '2rem' }}>
-                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>User Node Directory</h2>
-                  <p style={{ color: 'var(--text-secondary)' }}>Manage all network participants, reassign roles, and audit access.</p>
-                </div>
-                <UserManagement users={users} onUpdateRole={handleUpdateRole} />
-              </div>
-            )}
-
-            {/* VIEW: VERIFICATIONS */}
-            {activeTab === 'verifications' && (
-              <div className="card animate-slide-up" style={{ borderTop: '4px solid #F59E0B' }}>
-                <div style={{ marginBottom: '2rem' }}>
-                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Hospital Credentialing</h2>
-                  <p style={{ color: 'var(--text-secondary)' }}>Review and approve pending institutional nodes.</p>
-                </div>
-                <VerificationQueue
-                  hospitals={users.filter(u => u.user_type === 'hospital')}
-                  onToggleVerification={handleToggleVerification}
-                  onApprove={handleApproveHospital}
-                />
-              </div>
-            )}
-
-            {/* VIEW: PRICING */}
-            {activeTab === 'pricing' && (
-              <div className="card animate-slide-up" style={{ borderTop: '4px solid #0EA5E9' }}>
-                <div style={{ marginBottom: '2rem' }}>
-                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Standard Code Pricing</h2>
-                  <p style={{ color: 'var(--text-secondary)' }}>Maintain the universal pricing ledger for automated upcoding detection.</p>
-                </div>
-                <StandardPricingManager pricing={pricing} onUpdate={refetchClaims} />
-              </div>
-            )}
-
-            {/* VIEW: LOGS */}
-            {activeTab === 'logs' && (
-              <div className="card animate-slide-up" style={{ borderTop: '4px solid #10B981' }}>
-                <div style={{ marginBottom: '2rem' }}>
-                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>System Audit Trail</h2>
-                  <p style={{ color: 'var(--text-secondary)' }}>Immutable logs of every critical action performed on the network.</p>
-                </div>
-                <ActivityLog logs={logs} />
-              </div>
-            )}
-
-            {/* VIEW: ANALYTICS */}
-            {activeTab === 'analytics' && (
-              <div className="card animate-slide-up" style={{ borderTop: '4px solid #25c2a1' }}>
-                <div style={{ marginBottom: '2rem' }}>
-                  <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>Global Analytics</h2>
-                  <p style={{ color: 'var(--text-secondary)' }}>Deep insights into ledger performance and fraud vectors.</p>
-                </div>
-                <SystemAnalytics claims={claims} />
-              </div>
-            )}
+            {activeTab === 'analytics' && <div className="panel" style={{ padding: '24px' }}><SystemAnalytics /></div>}
+            {activeTab === 'users' && <div className="panel" style={{ padding: '24px' }}><UserManagement users={users} onUpdateRole={async (id, role) => { await updateRoleMutation.mutateAsync({ userId: id, newRole: role }); refetchUsers(); }} onToggleVerification={async (id, status) => { await verifyHospitalMutation.mutateAsync({ hospitalId: id, isVerified: status }); refetchUsers(); }} /></div>}
+            {activeTab === 'verifications' && <div className="panel" style={{ padding: '24px' }}><VerificationQueue pendingHospitals={users.filter(u => u.user_type === 'hospital' && !u.is_verified)} onApproveHospital={async (id) => { await verifyHospitalMutation.mutateAsync({ hospitalId: id, isVerified: true }); refetchUsers(); }} /></div>}
+            {activeTab === 'pricing' && <div className="panel" style={{ padding: '24px' }}><StandardPricingManager pricing={pricing} /></div>}
+            {activeTab === 'logs' && <div className="panel" style={{ padding: '24px' }}><ActivityLog logs={logs} /></div>}
           </>
         )}
       </main>
