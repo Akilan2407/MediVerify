@@ -5,25 +5,29 @@ import hashlib
 import hmac
 import json
 import logging
-import os
 import time
 import uuid
 from typing import Any, List, Optional
 
 from fastapi import HTTPException, status
+from ledger.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
-# ── JWT secret — MUST be set in environment, never hardcoded ──────────────────
-_raw_secret = os.environ.get("JWT_SECRET_KEY")
-if not _raw_secret:
-    # Fall back to a default only in development (warn loudly)
-    _raw_secret = "CHANGE_ME_set_JWT_SECRET_KEY_in_dot_env"
-    logger.warning(
-        "JWT_SECRET_KEY environment variable is not set! "
-        "Using an insecure default — DO NOT use this in production."
-    )
-SECRET_KEY: str = _raw_secret
+# ── JWT secret loaded from centralized settings (Pydantic-validated) ──────────
+def _get_jwt_secret() -> str:
+    """Get JWT secret from centralized settings, validated at startup."""
+    settings = get_settings()
+    if "CHANGE_ME" in settings.jwt_secret_key:
+        logger.error(
+            "JWT_SECRET_KEY is not properly configured! "
+            "Set JWT_SECRET_KEY environment variable before running in production."
+        )
+        raise ValueError(
+            "JWT_SECRET_KEY must be set to a secure random string before running in production. "
+            "Set the JWT_SECRET_KEY environment variable."
+        )
+    return settings.jwt_secret_key
 
 # Token lifetime in seconds (24 hours)
 JWT_EXPIRY_SECONDS = 86_400
@@ -35,6 +39,12 @@ JWT_EXPIRY_SECONDS = 86_400
 
 def encode_jwt(payload: dict) -> str:
     """Sign and encode a JWT with a 24-hour expiry."""
+    try:
+        secret = _get_jwt_secret()
+    except ValueError as exc:
+        logger.error("Cannot encode JWT: %s", exc)
+        raise ValueError(f"JWT configuration error: {exc}") from exc
+
     full_payload = {
         **payload,
         "iat": int(time.time()),
@@ -48,7 +58,7 @@ def encode_jwt(payload: dict) -> str:
     payload_b64 = base64.urlsafe_b64encode(payload_json.encode()).decode().rstrip("=")
 
     sig = hmac.new(
-        SECRET_KEY.encode(),
+        secret.encode(),
         f"{header_b64}.{payload_b64}".encode(),
         hashlib.sha256,
     ).digest()
@@ -61,19 +71,26 @@ def decode_jwt(token: str) -> dict:
     try:
         parts = token.split(".")
         if len(parts) != 3:
+            logger.debug("JWT token has incorrect format (expected 3 parts, got %d)", len(parts))
             return {}
         header_b64, payload_b64, signature_b64 = parts
 
+        try:
+            secret = _get_jwt_secret()
+        except ValueError:
+            logger.error("Cannot decode JWT: secret not configured")
+            return {}
+
         # 1. Verify HMAC signature
         sig_check = hmac.new(
-            SECRET_KEY.encode(),
+            secret.encode(),
             f"{header_b64}.{payload_b64}".encode(),
             hashlib.sha256,
         ).digest()
         sig_check_b64 = base64.urlsafe_b64encode(sig_check).decode().rstrip("=")
 
         if not hmac.compare_digest(signature_b64, sig_check_b64):
-            logger.warning("JWT signature verification failed")
+            logger.warning("JWT signature verification failed for token")
             return {}
 
         # 2. Decode payload — restore Base64 padding
@@ -85,13 +102,13 @@ def decode_jwt(token: str) -> dict:
 
         # 3. Check expiry
         if payload.get("exp", 0) < time.time():
-            logger.warning("JWT token has expired")
+            logger.debug("JWT token has expired (exp: %s)", payload.get("exp"))
             return {}
 
         return payload
 
     except Exception as exc:
-        logger.warning("JWT decode failed: %s", exc)
+        logger.warning("JWT decode failed: %s", exc, exc_info=True)
         return {}
 
 
@@ -218,8 +235,32 @@ class UsersService:
     def list_users(self) -> List[dict]:
         return self._db.fetch_all_users()
 
+    def list_users_paginated(self, skip: int, limit: int) -> dict:
+        """Return paginated list of all users."""
+        all_users = self._db.fetch_all_users()
+        total = len(all_users)
+        paginated = all_users[skip:skip + limit]
+        return {
+            "total": total,
+            "skip": skip,
+            "limit": limit,
+            "users": paginated,
+        }
+
     def list_hospitals(self) -> List[dict]:
         return [u for u in self._db.fetch_all_users() if u["user_type"] == "hospital"]
+
+    def list_hospitals_paginated(self, skip: int, limit: int) -> dict:
+        """Return paginated list of hospital users."""
+        all_hospitals = [u for u in self._db.fetch_all_users() if u["user_type"] == "hospital"]
+        total = len(all_hospitals)
+        paginated = all_hospitals[skip:skip + limit]
+        return {
+            "total": total,
+            "skip": skip,
+            "limit": limit,
+            "users": paginated,
+        }
 
     def verify_hospital(self, hospital_id: str, is_verified: bool) -> dict:
         success = self._db.update_user_verification(hospital_id, is_verified)

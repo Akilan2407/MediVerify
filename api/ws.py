@@ -108,3 +108,19 @@ class ConnectionManager:
     def connected_users(self) -> List[str]:
         """Return a list of user_ids currently connected."""
         return list(self._connections.keys())
+
+    async def disconnect_all(self) -> None:
+        """Gracefully close all WebSocket connections."""
+        async with self._lock:
+            all_conns = []
+            for conns in self._connections.values():
+                all_conns.extend(conns)
+            self._connections.clear()
+
+        for ws in all_conns:
+            try:
+                await ws.close(code=1000, reason="Server shutting down")
+            except Exception as exc:
+                logger.warning("Error closing WebSocket on shutdown: %s", exc)
+
+        logger.info("All %d WebSocket connections closed", len(all_conns))

@@ -203,23 +203,47 @@ class Database:
     # ------------------------------------------------------------------
 
     def connect(self) -> None:
+        """Establish database connection pool and initialize schema."""
         logger.info(
             "Opening PostgreSQL pool (min=%d, max=%d) …",
             self._pool_min, self._pool_max,
         )
-        self._pool = psycopg2.pool.ThreadedConnectionPool(
-            self._pool_min,
-            self._pool_max,
-            self._dsn,
-        )
-        self._init_schema()
-        self._seed_data()
-        logger.info("Pool open and schema verified.")
+        try:
+            self._pool = psycopg2.pool.ThreadedConnectionPool(
+                self._pool_min,
+                self._pool_max,
+                self._dsn,
+            )
+        except psycopg2.OperationalError as exc:
+            logger.error("Failed to connect to PostgreSQL: %s", exc, exc_info=True)
+            raise RuntimeError(
+                f"Database connection failed: {exc}. "
+                "Please check LEDGER_DATABASE_URL and database availability."
+            ) from exc
+        except Exception as exc:
+            logger.error("Unexpected error during database connection: %s", exc, exc_info=True)
+            raise RuntimeError(f"Database initialization failed: {exc}") from exc
+
+        try:
+            self._init_schema()
+            self._seed_data()
+            logger.info("✅ Database pool established and schema verified.")
+        except Exception as exc:
+            logger.error("Failed to initialize schema: %s", exc, exc_info=True)
+            if self._pool:
+                self._pool.closeall()
+                self._pool = None
+            raise RuntimeError(f"Schema initialization failed: {exc}") from exc
 
     def close(self) -> None:
+        """Close all database connections gracefully."""
         if self._pool and not self._pool.closed:
-            self._pool.closeall()
-            logger.info("PostgreSQL connection pool closed.")
+            try:
+                self._pool.closeall()
+                logger.info("✅ PostgreSQL connection pool closed.")
+            except Exception as exc:
+                logger.error("Error closing connection pool: %s", exc, exc_info=True)
+        self._pool = None
 
     def __enter__(self) -> "Database":
         self.connect()
@@ -252,9 +276,14 @@ class Database:
     # ------------------------------------------------------------------
 
     def _init_schema(self) -> None:
-        with self._cursor() as cur:
-            cur.execute(_CREATE_TABLE_SQL)
-        logger.debug("Schema initialised.")
+        """Initialize database schema if not already present."""
+        try:
+            with self._cursor() as cur:
+                cur.execute(_CREATE_TABLE_SQL)
+            logger.debug("✅ Database schema initialized successfully")
+        except Exception as exc:
+            logger.error("Failed to initialize schema: %s", exc, exc_info=True)
+            raise RuntimeError(f"Schema initialization failed: {exc}") from exc
 
     def _seed_data(self) -> None:
         """Seed default standard pricing and static users (admin, hospital, insurer) if empty."""

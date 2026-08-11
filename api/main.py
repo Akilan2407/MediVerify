@@ -60,53 +60,90 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """Manage application-wide resources."""
+    """Manage application-wide resources with proper error handling and cleanup."""
 
-    # ── 1. Load and validate typed settings ──────────────────────────────────
-    settings = get_settings()
-    configure_logging(settings.ledger_log_level, settings.ledger_log_format)
+    db = None
+    connection_manager = None
 
-    logger.info("🚀 MediVerify API starting up …")
-    logger.info(
-        "Config: log_level=%s log_format=%s rate_limit=%d auth_limit=%d",
-        settings.ledger_log_level,
-        settings.ledger_log_format,
-        settings.rate_limit_per_minute,
-        settings.auth_rate_limit_per_minute,
-    )
+    try:
+        # ── 1. Load and validate typed settings ──────────────────────────────────
+        settings = get_settings()
+        configure_logging(settings.ledger_log_level, settings.ledger_log_format)
 
-    # ── 2. Connect to database ────────────────────────────────────────────────
-    dsn = settings.get_dsn()
-    logger.info("Connecting to PostgreSQL @ %s", dsn.split("@")[-1])  # mask creds
+        logger.info("🚀 MediVerify API starting up …")
+        logger.info(
+            "Config: log_level=%s log_format=%s rate_limit=%d auth_limit=%d",
+            settings.ledger_log_level,
+            settings.ledger_log_format,
+            settings.rate_limit_per_minute,
+            settings.auth_rate_limit_per_minute,
+        )
 
-    db = Database(dsn, pool_min=settings.db_pool_min, pool_max=settings.db_pool_max)
-    db.connect()
+        # ── 2. Connect to database ────────────────────────────────────────────────
+        dsn = settings.get_dsn()
+        logger.info("Connecting to PostgreSQL @ %s", dsn.split("@")[-1])  # mask creds
 
-    # ── 3. Instantiate core services ──────────────────────────────────────────
-    cache              = HashCache(maxsize=4096)
-    ledger             = BlockchainLedger(db)
-    verifier           = BillVerifier(db, ledger, cache)
-    audit_logger       = AuditLogger(db)
-    connection_manager = ConnectionManager()
+        try:
+            db = Database(dsn, pool_min=settings.db_pool_min, pool_max=settings.db_pool_max)
+            db.connect()
+            logger.info("✅ Database connection pool established")
+        except Exception as exc:
+            logger.error("Failed to connect to database: %s", exc, exc_info=True)
+            raise RuntimeError("Database initialization failed") from exc
 
-    # ── 4. Attach everything to app.state ─────────────────────────────────────
-    app.state.db                 = db
-    app.state.ledger             = ledger
-    app.state.verifier           = verifier
-    app.state.audit_logger       = audit_logger
-    app.state.connection_manager = connection_manager
-    app.state.settings           = settings
+        # ── 3. Instantiate core services ──────────────────────────────────────────
+        try:
+            cache              = HashCache(maxsize=4096)
+            ledger             = BlockchainLedger(db)
+            verifier           = BillVerifier(db, ledger, cache)
+            audit_logger       = AuditLogger(db)
+            connection_manager = ConnectionManager()
+        except Exception as exc:
+            logger.error("Failed to instantiate services: %s", exc, exc_info=True)
+            if db:
+                db.close()
+            raise RuntimeError("Service initialization failed") from exc
 
-    logger.info(
-        "✅ Connected. Ledger length = %d block(s).",
-        ledger.chain_length(),
-    )
+        # ── 4. Attach everything to app.state ─────────────────────────────────────
+        app.state.db                 = db
+        app.state.ledger             = ledger
+        app.state.verifier           = verifier
+        app.state.audit_logger       = audit_logger
+        app.state.connection_manager = connection_manager
+        app.state.settings           = settings
 
-    yield  # ← application runs here
+        try:
+            chain_length = ledger.chain_length()
+            logger.info("✅ Connected. Ledger length = %d block(s).", chain_length)
+        except Exception as exc:
+            logger.error("Failed to query chain length: %s", exc, exc_info=True)
+            logger.warning("Proceeding anyway, but chain may be inaccessible")
 
-    logger.info("🛑 MediVerify API shutting down …")
-    db.close()
-    logger.info("Database connection closed.")
+    except Exception as startup_exc:
+        logger.error("Failed to start application: %s", startup_exc, exc_info=True)
+        raise
+
+    try:
+        yield  # ← application runs here
+    finally:
+        # ── Graceful shutdown ──────────────────────────────────────────────────────
+        logger.info("🛑 MediVerify API shutting down …")
+
+        # Clean up WebSocket connections
+        if connection_manager is not None:
+            try:
+                await connection_manager.disconnect_all()
+                logger.info("✅ WebSocket connections closed")
+            except Exception as exc:
+                logger.error("Error closing WebSocket connections: %s", exc, exc_info=True)
+
+        # Close database connection
+        if db is not None:
+            try:
+                db.close()
+                logger.info("✅ Database connection pool closed")
+            except Exception as exc:
+                logger.error("Error closing database: %s", exc, exc_info=True)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -144,6 +181,18 @@ def create_app() -> FastAPI:
         docs_url="/docs",
         redoc_url="/redoc",
     )
+
+    # ── Add security headers middleware ──────────────────────────────────────────
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):
+        """Add security headers to all responses."""
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        response.headers["Content-Security-Policy"] = "default-src 'self'"
+        return response
 
     # ── Middleware stack ───────────────────────────────────────────────────────
     # Order matters: outermost middleware runs first on request, last on response.

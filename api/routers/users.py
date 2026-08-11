@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from api.dependencies import get_users_service, get_current_user
 from api.schemas.users import (
@@ -13,6 +13,7 @@ from api.schemas.users import (
     HospitalVerifyRequest,
     UserVerifyResponse,
     UserRoleUpdateRequest,
+    PaginatedUserResponse,
 )
 from api.services.users_service import UsersService
 
@@ -49,33 +50,37 @@ def login(
 
 @router.get(
     "/users",
-    response_model=List[UserInfo],
+    response_model=PaginatedUserResponse,
     status_code=status.HTTP_200_OK,
-    summary="Get all registered users (Admin only)",
+    summary="Get all registered users with pagination (Admin only)",
 )
 def list_users(
+    skip: int = Query(0, ge=0, description="Number of records to skip"),
+    limit: int = Query(50, ge=1, le=1000, description="Maximum records to return"),
     current_user: dict = Depends(get_current_user),
     svc: UsersService = Depends(get_users_service),
-) -> List[dict]:
+) -> dict:
     if current_user["user_type"] != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Access denied. Administrators only."
         )
-    return svc.list_users()
+    return svc.list_users_paginated(skip, limit)
 
 
 @router.get(
     "/hospitals",
-    response_model=List[UserInfo],
+    response_model=PaginatedUserResponse,
     status_code=status.HTTP_200_OK,
-    summary="Get hospital providers for claim submission",
+    summary="Get hospital providers with pagination",
 )
 def list_hospitals(
+    skip: int = Query(0, ge=0, description="Number of records to skip"),
+    limit: int = Query(50, ge=1, le=1000, description="Maximum records to return"),
     current_user: dict = Depends(get_current_user),
     svc: UsersService = Depends(get_users_service),
-) -> List[dict]:
-    return svc.list_hospitals()
+) -> dict:
+    return svc.list_hospitals_paginated(skip, limit)
 
 
 @router.post(
