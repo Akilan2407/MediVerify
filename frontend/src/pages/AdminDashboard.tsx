@@ -49,7 +49,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
       <aside className="rail">
         <div className="brand">
           <div className="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.5 9.5l5 5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3" /><circle cx="17" cy="17" r="3" /><path d="M9.5 9.5l5 5" /></svg>
           </div>
           <div>
             <div className="brand-name">MediVerify</div>
@@ -76,16 +76,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
             <div className="block"><b>#48212</b>7cd0...44ab confirmed</div>
             <div className="block"><b>#48211</b>15e9...ff31 confirmed</div>
           </div>
-          
+
           <div style={{ marginTop: '20px' }}>
-             <button onClick={() => {
-                import('../services/api').then(({ authService }) => {
-                  authService.logout();
-                  window.location.href = '/';
-                });
-              }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
-                Sign Out
-              </button>
+            <button onClick={() => {
+              import('../services/api').then(({ authService }) => {
+                authService.logout();
+                window.location.href = '/';
+              });
+            }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
+              Sign Out
+            </button>
           </div>
         </div>
       </aside>
@@ -98,7 +98,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentUser }) =
             <h1 className="tear-title">{currentUser.full_name}'s Control Center</h1>
           </div>
           <div className="stamp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5" /></svg>
             <span>ACTIVE</span>
           </div>
         </div>

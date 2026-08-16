@@ -19,7 +19,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 
 // LandingPage no longer needs a prop — navigation is handled via useNavigate
-interface LandingPageProps {}
+interface LandingPageProps { }
 
 /* ─── Animated Counter ─── */
 const AnimatedCounter: React.FC<{ end: number; suffix?: string; duration?: number }> = ({
@@ -444,8 +444,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
         >
           <div
             style={{
-              maxWidth: '1200px',
-              margin: '0 auto',
+              width: '100%',
               padding: '0 2rem',
               height: '80px',
               display: 'flex',

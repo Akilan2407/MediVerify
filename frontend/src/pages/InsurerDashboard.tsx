@@ -40,7 +40,7 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
       <aside className="rail">
         <div className="brand">
           <div className="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.5 9.5l5 5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3" /><circle cx="17" cy="17" r="3" /><path d="M9.5 9.5l5 5" /></svg>
           </div>
           <div>
             <div className="brand-name">MediVerify</div>
@@ -67,16 +67,16 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
             <div className="block"><b>#48212</b>7cd0...44ab confirmed</div>
             <div className="block"><b>#48211</b>15e9...ff31 confirmed</div>
           </div>
-          
+
           <div style={{ marginTop: '20px' }}>
-             <button onClick={() => {
-                import('../services/api').then(({ authService }) => {
-                  authService.logout();
-                  window.location.href = '/';
-                });
-              }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
-                Sign Out
-              </button>
+            <button onClick={() => {
+              import('../services/api').then(({ authService }) => {
+                authService.logout();
+                window.location.href = '/';
+              });
+            }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
+              Sign Out
+            </button>
           </div>
         </div>
       </aside>
@@ -89,7 +89,7 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
             <h1 className="tear-title">{currentUser.full_name}'s Queue</h1>
           </div>
           <div className="stamp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5" /></svg>
             <span>ON CHAIN</span>
           </div>
         </div>
@@ -122,14 +122,14 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
                 <div className="panel-head">
                   <h2>Awaiting Decision</h2>
                   <span className="verify-badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
                     O(1) tip-hash verified
                   </span>
                 </div>
                 <ClaimsQueue claims={claims.filter(c => c.claim_status === 'pending')} onReview={setSelectedClaim} />
               </div>
             )}
-            
+
             {currentView === 'fraud' && <div className="panel" style={{ padding: '20px' }}><FraudReport claims={claims} /></div>}
             {currentView === 'hospitals' && <div className="panel" style={{ padding: '20px' }}><HospitalPerformanceReport performanceData={performance} /></div>}
             {currentView === 'blockchain' && <div className="panel" style={{ padding: '20px' }}><BlockchainVerification claims={claims} /></div>}

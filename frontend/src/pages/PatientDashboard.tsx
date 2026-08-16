@@ -38,7 +38,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
       <aside className="rail">
         <div className="brand">
           <div className="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.5 9.5l5 5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3" /><circle cx="17" cy="17" r="3" /><path d="M9.5 9.5l5 5" /></svg>
           </div>
           <div>
             <div className="brand-name">MediVerify</div>
@@ -65,16 +65,16 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
             <div className="block"><b>#48212</b>7cd0...44ab confirmed</div>
             <div className="block"><b>#48211</b>15e9...ff31 confirmed</div>
           </div>
-          
+
           <div style={{ marginTop: '20px' }}>
-             <button onClick={() => {
-                import('../services/api').then(({ authService }) => {
-                  authService.logout();
-                  window.location.href = '/';
-                });
-              }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
-                Sign Out
-              </button>
+            <button onClick={() => {
+              import('../services/api').then(({ authService }) => {
+                authService.logout();
+                window.location.href = '/';
+              });
+            }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
+              Sign Out
+            </button>
           </div>
         </div>
       </aside>
@@ -87,7 +87,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
             <h1 className="tear-title">{currentUser.full_name}'s File</h1>
           </div>
           <div className="stamp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5" /></svg>
             <span>SECURE</span>
           </div>
         </div>
@@ -116,7 +116,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                     <div className="stat-value red">{fraudClaims}</div>
                   </div>
                 </div>
-                
+
                 <div className="panel">
                   <div className="panel-head">
                     <h2>Recent History</h2>
@@ -135,7 +135,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                       {claims.map((claim) => (
                         <tr key={claim.claim_id}>
                           <td><span className="claim-id">{claim.claim_number}</span></td>
-                          <td>{claim.hospital_name || claim.hospital_id.slice(0,8)}</td>
+                          <td>{claim.hospital_name || claim.hospital_id.slice(0, 8)}</td>
                           <td className="amount">${claim.total_amount.toFixed(2)}</td>
                           <td>
                             <span style={{ fontSize: '11px', textTransform: 'uppercase', fontWeight: 500, letterSpacing: '0.5px', color: claim.claim_status === 'approved' ? 'var(--green)' : 'var(--ink)' }}>
@@ -158,7 +158,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                 <ClaimSubmissionForm patientId={currentUser.user_id} hospitals={hospitals} onSuccess={() => { refetch(); setCurrentView('overview'); }} onCancel={() => setCurrentView('overview')} />
               </div>
             )}
-            
+
             {currentView === 'documents' && <div className="panel" style={{ padding: '24px' }}><DocumentGallery /></div>}
             {currentView === 'settings' && <div className="panel" style={{ padding: '24px' }}>Settings</div>}
           </>
