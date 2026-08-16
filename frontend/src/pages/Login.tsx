@@ -211,31 +211,6 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           flexDirection: 'column',
         }}
       >
-        {/* Back Link */}
-        <button
-          onClick={() => navigate('/')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: '#64748B',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            marginBottom: '1rem',
-            padding: '0',
-            letterSpacing: '0.01em',
-            transition: 'color 0.15s ease',
-            alignSelf: 'flex-start',
-          }}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#10B981')}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#64748B')}
-        >
-          ← Back to Home
-        </button>
-
         {/* Card */}
         <div
           style={{
@@ -250,6 +225,30 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             gap: '1.5rem',
           }}
         >
+          {/* Back Link inside the Card */}
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: '#64748B',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              padding: '0',
+              letterSpacing: '0.01em',
+              transition: 'color 0.15s ease',
+              alignSelf: 'flex-start',
+            }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#10B981')}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#64748B')}
+          >
+            ← Back to Home
+          </button>
+
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div
               style={{
