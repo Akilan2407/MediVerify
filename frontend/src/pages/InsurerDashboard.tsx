@@ -6,6 +6,12 @@ import { FraudReport } from '../components/insurer/FraudReport';
 import { BlockchainVerification } from '../components/insurer/BlockchainVerification';
 import { HospitalPerformanceReport } from '../components/insurer/HospitalPerformanceReport';
 import { Claim, User } from '../types';
+import {
+  ClipboardList,
+  ShieldAlert,
+  Building,
+  Layers,
+} from 'lucide-react';
 
 type InsView = 'queue' | 'fraud' | 'hospitals' | 'blockchain';
 
@@ -20,77 +26,73 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
   const [currentView, setCurrentView] = useState<InsView>('queue');
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
 
-  if (isLoading) return <div style={{ minHeight: '100vh', background: 'var(--paper)' }}></div>;
+  if (isLoading) return <div style={{ minHeight: '100vh', background: 'var(--bg-primary)' }}></div>;
 
   const pendingCount = claims.filter(c => c.claim_status === 'pending').length;
   const fraudCount = claims.filter(c => c.claim_status === 'fraud_detected').length;
   const approvedToday = claims.filter(c => c.claim_status === 'approved').length;
   const chainLength = 48213;
 
-  const navItems: { id: InsView; label: string }[] = [
-    { id: 'queue', label: 'Claims Queue' },
-    { id: 'fraud', label: 'Fraud Reports' },
-    { id: 'hospitals', label: 'Hospital Performance' },
-    { id: 'blockchain', label: 'Blockchain Verification' },
-  ];
+  const navItems = [
+    { id: 'queue', label: 'Claims Queue', icon: ClipboardList },
+    { id: 'fraud', label: 'Fraud Reports', icon: ShieldAlert },
+    { id: 'hospitals', label: 'Hospital Performance', icon: Building },
+    { id: 'blockchain', label: 'Blockchain Verification', icon: Layers },
+  ] as const;
 
   return (
-    <div className="app">
-      {/* LEDGER RAIL */}
-      <aside className="rail">
-        <div className="brand">
-          <div className="brand-mark">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#dfe3ec" strokeWidth="1.6"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.5 9.5l5 5"/></svg>
-          </div>
-          <div>
-            <div className="brand-name">MediVerify</div>
-            <div className="brand-sub">Chain-of-Custody</div>
-          </div>
-        </div>
-
-        <nav className="nav">
-          {navItems.map(item => (
+    <div className="dash-shell">
+      {/* SIDEBAR */}
+      <aside className="sidebar">
+        {navItems.map(item => {
+          const Icon = item.icon;
+          return (
             <button
               key={item.id}
               onClick={() => { setCurrentView(item.id); setSelectedClaim(null); }}
-              className={currentView === item.id && !selectedClaim ? 'active' : ''}
+              className={`sidebar-item ${currentView === item.id && !selectedClaim ? 'active' : ''}`}
             >
+              <div className="sidebar-icon">
+                <Icon style={{ width: '16px', height: '16px' }} />
+              </div>
               {item.label}
             </button>
-          ))}
-        </nav>
+          );
+        })}
 
-        <div className="chain-feed">
-          <div className="chain-label">— Latest Blocks</div>
-          <div className="chain-track">
-            <div className="block"><b>#48213</b>a91f...c72e confirmed</div>
-            <div className="block"><b>#48212</b>7cd0...44ab confirmed</div>
-            <div className="block"><b>#48211</b>15e9...ff31 confirmed</div>
+        {/* Cryptographic metadata in sidebar */}
+        <div style={{ marginTop: 'auto', paddingTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '1px solid var(--border)' }}>
+          <div style={{ fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+            — Latest Blocks
           </div>
-          
-          <div style={{ marginTop: '20px' }}>
-             <button onClick={() => {
-                import('../services/api').then(({ authService }) => {
-                  authService.logout();
-                  window.location.href = '/';
-                });
-              }} style={{ background: 'transparent', border: 'none', color: '#c3c9da', fontSize: '12px', cursor: 'pointer', padding: 0, textDecoration: 'underline' }}>
-                Sign Out
-              </button>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>
+              <span style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>#48213</span> a91f...c72e
+            </div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>
+              <span style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>#48212</span> 7cd0...44ab
+            </div>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'JetBrains Mono, monospace' }}>
+              <span style={{ color: 'var(--accent-primary)', fontWeight: 700 }}>#48211</span> 15e9...ff31
+            </div>
           </div>
         </div>
       </aside>
 
-      {/* MAIN */}
-      <main className="main">
-        <div className="tear-header">
+      {/* MAIN CONTENT */}
+      <main className="dash-content">
+        <div className="flex justify-between items-center pb-6 mb-6" style={{ borderBottom: '1px solid var(--border)' }}>
           <div>
-            <div className="role-tag">Insurer — Claims Review</div>
-            <h1 className="tear-title">{currentUser.full_name}'s Queue</h1>
+            <div className="text-[10px] font-extrabold uppercase tracking-wider text-muted mb-1">Insurer — Claims Review</div>
+            <h1 className="text-2xl font-extrabold" style={{ color: 'var(--text-primary)' }}>{currentUser.full_name}'s Queue</h1>
           </div>
-          <div className="stamp">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M20 6L9 17l-5-5"/></svg>
-            <span>ON CHAIN</span>
+          <div className="px-3 py-1.5 rounded border text-xs font-bold flex items-center gap-1.5" style={{
+            borderColor: 'var(--accent-primary)',
+            color: 'var(--accent-primary)',
+            background: 'var(--fill-sky)'
+          }}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '14px', height: '14px' }}><path d="M20 6L9 17l-5-5" /></svg>
+            <span>ON CHAIN VALIDATION</span>
           </div>
         </div>
 
@@ -98,41 +100,58 @@ export const InsurerDashboard: React.FC<InsurerDashboardProps> = ({ currentUser 
           <ClaimDetailReview claim={selectedClaim} onBack={() => { setSelectedClaim(null); refetch(); }} />
         ) : (
           <>
-            <div className="stats">
-              <div className="stat-card">
-                <div className="stat-label">Pending Review</div>
-                <div className="stat-value">{pendingCount}</div>
+            {/* STATS GRID */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              <div className="p-5 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Pending Review</div>
+                <div className="text-3xl font-extrabold" style={{ color: 'var(--warning)' }}>{pendingCount}</div>
               </div>
-              <div className="stat-card">
-                <div className="stat-label">Approved Today</div>
-                <div className="stat-value green">{approvedToday}</div>
+              <div className="p-5 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Approved Today</div>
+                <div className="text-3xl font-extrabold" style={{ color: 'var(--accent-emerald)' }}>{approvedToday}</div>
               </div>
-              <div className="stat-card">
-                <div className="stat-label">High Risk Flags</div>
-                <div className="stat-value red">{fraudCount}</div>
+              <div className="p-5 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>High Risk Flags</div>
+                <div className="text-3xl font-extrabold" style={{ color: 'var(--danger)' }}>{fraudCount}</div>
               </div>
-              <div className="stat-card">
-                <div className="stat-label">Chain Length</div>
-                <div className="stat-value">{chainLength.toLocaleString()}</div>
+              <div className="p-5 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1" style={{ color: 'var(--text-secondary)' }}>Chain Length</div>
+                <div className="text-3xl font-extrabold mono" style={{ color: 'var(--text-primary)' }}>{chainLength.toLocaleString()}</div>
               </div>
             </div>
 
             {currentView === 'queue' && (
-              <div className="panel">
-                <div className="panel-head">
-                  <h2>Awaiting Decision</h2>
-                  <span className="verify-badge">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <div className="p-6 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <div className="flex justify-between items-center pb-4 mb-4" style={{ borderBottom: '1px solid var(--border)' }}>
+                  <h2 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>Awaiting Decision</h2>
+                  <span className="px-2 py-0.5 rounded border text-[10px] font-bold uppercase flex items-center gap-1" style={{
+                    borderColor: 'var(--accent-emerald)',
+                    color: 'var(--accent-emerald)',
+                    background: 'var(--fill-emerald)',
+                  }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '10px', height: '10px' }}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
                     O(1) tip-hash verified
                   </span>
                 </div>
                 <ClaimsQueue claims={claims.filter(c => c.claim_status === 'pending')} onReview={setSelectedClaim} />
               </div>
             )}
-            
-            {currentView === 'fraud' && <div className="panel" style={{ padding: '20px' }}><FraudReport claims={claims} /></div>}
-            {currentView === 'hospitals' && <div className="panel" style={{ padding: '20px' }}><HospitalPerformanceReport performanceData={performance} /></div>}
-            {currentView === 'blockchain' && <div className="panel" style={{ padding: '20px' }}><BlockchainVerification claims={claims} /></div>}
+
+            {currentView === 'fraud' && (
+              <div className="p-6 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <FraudReport claims={claims} />
+              </div>
+            )}
+            {currentView === 'hospitals' && (
+              <div className="p-6 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <HospitalPerformanceReport performanceData={performance} />
+              </div>
+            )}
+            {currentView === 'blockchain' && (
+              <div className="p-6 rounded-lg border shadow-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-secondary)' }}>
+                <BlockchainVerification claims={claims} />
+              </div>
+            )}
           </>
         )}
       </main>

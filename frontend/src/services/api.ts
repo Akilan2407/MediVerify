@@ -90,12 +90,12 @@ export const authService = {
 
   async getAllUsers(): Promise<User[]> {
     const res = await api.get('/users');
-    return res.data;
+    return res.data.users || [];
   },
 
   async getHospitals(): Promise<User[]> {
     const res = await api.get('/hospitals');
-    return res.data;
+    return res.data.users || [];
   },
 
   async verifyHospital(hospitalId: string, isVerified: boolean): Promise<any> {

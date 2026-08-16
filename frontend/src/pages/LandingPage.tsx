@@ -19,7 +19,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 
 // LandingPage no longer needs a prop — navigation is handled via useNavigate
-interface LandingPageProps {}
+interface LandingPageProps { }
 
 /* ─── Animated Counter ─── */
 const AnimatedCounter: React.FC<{ end: number; suffix?: string; duration?: number }> = ({
@@ -444,8 +444,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
         >
           <div
             style={{
-              maxWidth: '1200px',
-              margin: '0 auto',
+              width: '100%',
               padding: '0 2rem',
               height: '80px',
               display: 'flex',
@@ -531,7 +530,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
       >
         <div
           style={{
-            maxWidth: '1200px',
+            maxWidth: '1440px',
             margin: '0 auto',
             padding: '0 2rem',
             width: '100%',
@@ -571,7 +570,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
             style={{
               fontSize: '1.1rem',
               color: 'var(--text-secondary)',
-              maxWidth: '780px',
+              maxWidth: '1000px',
               lineHeight: 1.6,
               marginBottom: '2rem',
               textShadow: '0 1px 5px rgba(255,255,255,0.8)',
@@ -585,7 +584,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
         <div
           style={{
             width: '100%',
-            maxWidth: '1200px',
+            maxWidth: '1440px',
             margin: '3rem auto 0',
             padding: '0 2rem',
           }}
@@ -636,7 +635,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
       >
         <div
           style={{
-            maxWidth: '1100px',
+            maxWidth: '1440px',
             margin: '0 auto',
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))',
@@ -669,7 +668,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
           FEATURES
       ════════════════════════════════════════ */}
       <section id="features" style={{ padding: '5rem 2rem' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
             <div
               style={{
@@ -702,7 +701,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
             >
               Built for Trust at Every Layer
             </h2>
-            <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', maxWidth: '520px', margin: '0 auto', lineHeight: 1.65 }}>
+            <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', maxWidth: '780px', margin: '0 auto', lineHeight: 1.65 }}>
               From cryptographic hashing to real-time WebSocket alerts, every feature is engineered to eliminate healthcare billing fraud.
             </p>
           </div>
@@ -733,7 +732,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
           borderBottom: '1px solid var(--border)',
         }}
       >
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
             <div
               style={{
@@ -766,7 +765,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
             >
               How MediVerify Works
             </h2>
-            <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', maxWidth: '480px', margin: '0 auto', lineHeight: 1.65 }}>
+            <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', maxWidth: '680px', margin: '0 auto', lineHeight: 1.65 }}>
               A four-step cryptographic pipeline from bill submission to claim decision.
             </p>
           </div>
@@ -815,7 +814,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
           PORTALS / ROLES
       ════════════════════════════════════════ */}
       <section id="portals" style={{ padding: '5rem 2rem' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+        <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
             <div
               style={{
@@ -848,7 +847,7 @@ export const LandingPage: React.FC<LandingPageProps> = () => {
             >
               A Portal for Every Role
             </h2>
-            <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', maxWidth: '480px', margin: '0 auto', lineHeight: 1.65 }}>
+            <p style={{ fontSize: '1rem', color: 'var(--text-secondary)', maxWidth: '680px', margin: '0 auto', lineHeight: 1.65 }}>
               Purpose-built dashboards ensure each stakeholder sees exactly what they need — no more, no less.
             </p>
           </div>

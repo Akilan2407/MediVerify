@@ -206,36 +206,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           position: 'relative',
           zIndex: 1,
           width: '100%',
-          maxWidth: '430px',
+          maxWidth: '540px',
           display: 'flex',
           flexDirection: 'column',
         }}
       >
-        {/* Back Link */}
-        <button
-          onClick={() => navigate('/')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            color: '#64748B',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            marginBottom: '1rem',
-            padding: '0',
-            letterSpacing: '0.01em',
-            transition: 'color 0.15s ease',
-            alignSelf: 'flex-start',
-          }}
-          onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#10B981')}
-          onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#64748B')}
-        >
-          ← Back to Home
-        </button>
-
         {/* Card */}
         <div
           style={{
@@ -243,20 +218,43 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
             borderRadius: '24px',
             border: '1px solid #E2E8F0',
             boxShadow: '0 20px 48px rgba(16, 185, 129, 0.05), 0 1px 3px rgba(0,0,0,0.01)',
-            padding: '2.25rem',
+            padding: '3rem',
             width: '100%',
             display: 'flex',
             flexDirection: 'column',
             gap: '1.5rem',
           }}
         >
-          {/* Brand header */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          {/* Back Link inside the Card */}
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.35rem',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: '#64748B',
+              fontSize: '0.85rem',
+              fontWeight: 600,
+              padding: '0',
+              letterSpacing: '0.01em',
+              transition: 'color 0.15s ease',
+              alignSelf: 'flex-start',
+            }}
+            onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#10B981')}
+            onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.color = '#64748B')}
+          >
+            ← Back to Home
+          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div
               style={{
-                width: '46px',
-                height: '46px',
-                borderRadius: '12px',
+                width: '56px',
+                height: '56px',
+                borderRadius: '14px',
                 background: 'rgba(16, 185, 129, 0.1)',
                 border: '1px solid rgba(16, 185, 129, 0.2)',
                 color: '#10B981',
@@ -266,12 +264,12 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 flexShrink: 0,
               }}
             >
-              <ShieldCheck style={{ width: '24px', height: '24px' }} />
+              <ShieldCheck style={{ width: '30px', height: '30px' }} />
             </div>
             <div>
               <h1
                 style={{
-                  fontSize: '1.4rem',
+                  fontSize: '1.8rem',
                   fontWeight: 800,
                   color: '#1E293B',
                   letterSpacing: '-0.02em',
@@ -281,7 +279,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               >
                 MediVerify
               </h1>
-              <p style={{ fontSize: '0.75rem', color: '#64748B', marginTop: '2px', margin: 0 }}>
+              <p style={{ fontSize: '0.9rem', color: '#64748B', marginTop: '4px', margin: 0 }}>
                 Cryptographic Blockchain · Medical Ledger
               </p>
             </div>
@@ -291,7 +289,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <span
               style={{
-                fontSize: '0.65rem',
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.10em',
@@ -318,7 +316,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '4px',
-                      padding: '0.5rem 0.25rem',
+                      padding: '0.75rem 0.5rem',
                       borderRadius: '16px',
                       border: 'none',
                       background: isActive ? 'rgba(16, 185, 129, 0.15)' : 'transparent',
@@ -328,8 +326,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                       transition: 'all 0.2s ease',
                     }}
                   >
-                    <Icon style={{ width: '16px', height: '16px', flexShrink: 0, color: isActive ? '#059669' : '#94A3B8' }} />
-                    <span style={{ fontSize: '0.7rem', letterSpacing: '0.02em' }}>
+                    <Icon style={{ width: '20px', height: '20px', flexShrink: 0, color: isActive ? '#059669' : '#94A3B8' }} />
+                    <span style={{ fontSize: '0.85rem', letterSpacing: '0.02em' }}>
                       {role.label}
                     </span>
                   </button>
@@ -344,7 +342,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.6rem',
-                padding: '0.6rem 0.85rem',
+                padding: '0.85rem 1.1rem',
                 borderRadius: '8px',
                 background: '#FFFFFF',
                 border: '1px solid #E2E8F0',
@@ -352,9 +350,9 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               }}
             >
               {React.createElement(activeRole.icon, {
-                style: { width: '15px', height: '15px', color: '#64748B', flexShrink: 0 },
+                style: { width: '18px', height: '18px', color: '#64748B', flexShrink: 0 },
               })}
-              <span style={{ fontSize: '0.78rem', color: '#334155', fontWeight: 500 }}>
+              <span style={{ fontSize: '0.95rem', color: '#334155', fontWeight: 500 }}>
                 {activeRole.description}
               </span>
             </div>
@@ -364,7 +362,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
             <span
               style={{
-                fontSize: '0.65rem',
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 textTransform: 'uppercase',
                 letterSpacing: '0.10em',
@@ -384,7 +382,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                   <label
                     style={{
-                      fontSize: '0.65rem',
+                      fontSize: '0.8rem',
                       fontWeight: 700,
                       textTransform: 'uppercase',
                       letterSpacing: '0.07em',
@@ -401,10 +399,10 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                       onChange={(e) => setFullName(e.target.value)}
                       style={{
                         width: '100%',
-                        padding: '0.75rem 1rem 0.75rem 2.75rem',
-                        fontSize: '0.85rem',
+                        padding: '1.1rem 1.25rem 1.1rem 3.5rem',
+                        fontSize: '1.05rem',
                         border: '1px solid #CBD5E1',
-                        borderRadius: '12px',
+                        borderRadius: '14px',
                         background: '#FFFFFF',
                         color: '#1E293B',
                         outline: 'none',
@@ -422,11 +420,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     <User
                       style={{
                         position: 'absolute',
-                        left: '1rem',
+                        left: '1.25rem',
                         top: '50%',
                         transform: 'translateY(-50%)',
-                        width: '16px',
-                        height: '16px',
+                        width: '22px',
+                        height: '22px',
                         color: '#94A3B8',
                         pointerEvents: 'none',
                       }}
@@ -439,7 +437,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <label
                   style={{
-                    fontSize: '0.65rem',
+                    fontSize: '0.8rem',
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     letterSpacing: '0.07em',
@@ -456,10 +454,10 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     onChange={(e) => setEmail(e.target.value)}
                     style={{
                       width: '100%',
-                      padding: '0.75rem 1rem 0.75rem 2.75rem',
-                      fontSize: '0.85rem',
+                      padding: '1.1rem 1.25rem 1.1rem 3.5rem',
+                      fontSize: '1.05rem',
                       border: '1px solid #CBD5E1',
-                      borderRadius: '12px',
+                      borderRadius: '14px',
                       background: '#FFFFFF',
                       color: '#1E293B',
                       outline: 'none',
@@ -477,11 +475,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                   <Mail
                     style={{
                       position: 'absolute',
-                      left: '1rem',
+                      left: '1.25rem',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      width: '16px',
-                      height: '16px',
+                      width: '22px',
+                      height: '22px',
                       color: '#94A3B8',
                       pointerEvents: 'none',
                     }}
@@ -493,7 +491,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <label
                   style={{
-                    fontSize: '0.65rem',
+                    fontSize: '0.8rem',
                     fontWeight: 700,
                     textTransform: 'uppercase',
                     letterSpacing: '0.07em',
@@ -510,10 +508,10 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     onChange={(e) => setPassword(e.target.value)}
                     style={{
                       width: '100%',
-                      padding: '0.75rem 2.75rem 0.75rem 2.75rem',
-                      fontSize: '0.85rem',
+                      padding: '1.1rem 3.5rem 1.1rem 3.5rem',
+                      fontSize: '1.05rem',
                       border: '1px solid #CBD5E1',
-                      borderRadius: '12px',
+                      borderRadius: '14px',
                       background: '#FFFFFF',
                       color: '#1E293B',
                       outline: 'none',
@@ -531,11 +529,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                   <Lock
                     style={{
                       position: 'absolute',
-                      left: '1rem',
+                      left: '1.25rem',
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      width: '16px',
-                      height: '16px',
+                      width: '22px',
+                      height: '22px',
                       color: '#94A3B8',
                       pointerEvents: 'none',
                     }}
@@ -546,7 +544,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                     title={showPassword ? 'Hide password' : 'Show password'}
                     style={{
                       position: 'absolute',
-                      right: '1rem',
+                      right: '1.25rem',
                       top: '50%',
                       transform: 'translateY(-50%)',
                       background: 'none',
@@ -558,7 +556,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                       color: '#94A3B8',
                     }}
                   >
-                    {showPassword ? <EyeOff style={{ width: '16px', height: '16px' }} /> : <Eye style={{ width: '16px', height: '16px' }} />}
+                    {showPassword ? <EyeOff style={{ width: '20px', height: '20px' }} /> : <Eye style={{ width: '20px', height: '20px' }} />}
                   </button>
                 </div>
               </div>
@@ -576,11 +574,11 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.5rem',
-                padding: '0.75rem 1.25rem',
+                padding: '0.95rem 1.5rem',
                 borderRadius: '12px',
                 background: '#10B981',
                 color: '#FFFFFF',
-                fontSize: '0.9rem',
+                fontSize: '1.05rem',
                 fontWeight: 700,
                 border: 'none',
                 cursor: isLoading ? 'not-allowed' : 'pointer',
@@ -601,7 +599,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 e.currentTarget.style.boxShadow = '0 4px 14px rgba(16, 185, 129, 0.25)';
               }}
             >
-              {isRegister ? <UserPlus style={{ width: '18px', height: '18px' }} /> : <LogIn style={{ width: '18px', height: '18px' }} />}
+              {isRegister ? <UserPlus style={{ width: '22px', height: '22px' }} /> : <LogIn style={{ width: '22px', height: '22px' }} />}
               {isLoading
                 ? 'Processing…'
                 : isRegister
@@ -614,7 +612,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
                 type="button"
                 onClick={() => setIsRegister(!isRegister)}
                 style={{
-                  fontSize: '0.8rem',
+                  fontSize: '0.95rem',
                   fontWeight: 600,
                   color: '#10B981',
                   cursor: 'pointer',
@@ -639,7 +637,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
           style={{
             marginTop: '2rem',
             textAlign: 'center',
-            fontSize: '0.7rem',
+            fontSize: '0.85rem',
             color: '#94A3B8',
             fontWeight: 500,
             lineHeight: 1.4,
